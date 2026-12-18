@@ -83,8 +83,8 @@ async function viewCatalog() {
   app.innerHTML = `
     <section class="landing-hero">
       <p class="eyebrow">Cursos on-line com certificado</p>
-      <h1>Capacitação de verdade, no seu ritmo, de onde você estiver</h1>
-      <p>A ${esc(PLATFORM_NAME)} reúne cursos on-line com aulas em vídeo, apostilas, questionários com correção e certificado de conclusão verificável — para você estudar pelo celular ou computador, sem mensalidade para ser aluno.</p>
+      <h1>Invista em você: capacitação de verdade, no seu ritmo, de onde estiver</h1>
+      <p>Chega de curso que não ensina e certificado que ninguém reconhece. Na ${esc(PLATFORM_NAME)} você estuda com aulas em vídeo, apostilas completas e questionários com gabarito comentado — e sai com um <strong>certificado verificável</strong> para comprovar o que aprendeu. Pelo celular ou computador, sem mensalidade para ser aluno.</p>
       <div class="actions">
         <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
         <a class="btn ghost big" href="#/curso/${FEATURED_SLUG}" id="hero-course-link">Conhecer o curso em destaque</a>
@@ -98,14 +98,25 @@ async function viewCatalog() {
     </section>
 
     <section class="section">
-      <h2>O que você ganha</h2>
-      <p class="lead">Tudo o que precisa para aprender e comprovar o que aprendeu, em um só lugar.</p>
+      <h2>Para quem é esta plataforma?</h2>
+      <p class="lead">Se você quer crescer profissionalmente sem depender de horário fixo nem de mensalidade, aqui é o seu lugar.</p>
       <div class="grid">
-        <article class="card benefit"><div class="icon">✓</div><h3>Certificado verificável</h3><p>Ao concluir o curso, você recebe certificado com código que qualquer pessoa pode conferir aqui na plataforma.</p></article>
-        <article class="card benefit"><div class="icon">▸</div><h3>Aulas em vídeo e apostilas</h3><p>Conteúdo em vídeo, textos de leitura e apostilas completas para estudar e revisar quando quiser.</p></article>
-        <article class="card benefit"><div class="icon">?</div><h3>Questionários com gabarito</h3><p>Exercícios de fixação em cada módulo, com nota mínima de aprovação — você sabe exatamente o que já dominou.</p></article>
+        <article class="card benefit"><div class="icon">§</div><h3>Servidores públicos</h3><p>Capacitação continuada com certificado para progressão, avaliação de desempenho e currículo — conteúdo direto das fontes oficiais que regem o seu trabalho.</p></article>
+        <article class="card benefit"><div class="icon">↗</div><h3>Quem busca uma oportunidade</h3><p>Qualificação comprovável para concursos, seleções e o mercado de trabalho: você estuda, é avaliado e recebe o certificado.</p></article>
+        <article class="card benefit"><div class="icon">✎</div><h3>Professores e especialistas</h3><p>Transforme seu conhecimento em curso: publique, matricule alunos, aplique questionários e emita certificados sem montar site.</p></article>
+        <article class="card benefit"><div class="icon">▦</div><h3>Escolas e instituições</h3><p>Capacite equipes inteiras com trilhas organizadas, acompanhamento de progresso e certificados padronizados.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>O que você conquista</h2>
+      <p class="lead">Não é só assistir a aulas: é sair daqui com conhecimento aplicado e comprovação na mão.</p>
+      <div class="grid">
+        <article class="card benefit"><div class="icon">✓</div><h3>Certificado verificável</h3><p>Ao concluir o curso, você recebe certificado com código que qualquer pessoa pode conferir aqui na plataforma — credibilidade de verdade.</p></article>
+        <article class="card benefit"><div class="icon">▸</div><h3>Aulas em vídeo e apostilas</h3><p>Conteúdo em vídeo, leituras guiadas e apostilas completas com ilustrações e exercícios para revisar quando quiser.</p></article>
+        <article class="card benefit"><div class="icon">?</div><h3>Questionários com gabarito comentado</h3><p>Exercícios em cada módulo com explicação de cada alternativa e nota mínima de aprovação — você sabe exatamente o que já dominou.</p></article>
         <article class="card benefit"><div class="icon">≡</div><h3>Trilhas organizadas</h3><p>Módulos em sequência lógica, do fundamento à prática, sem se perder no meio do caminho.</p></article>
-        <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo</h3><p>Estude de madrugada, no intervalo do trabalho ou no fim de semana. Seu progresso fica salvo na sua conta.</p></article>
+        <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo, sem mensalidade</h3><p>Estude de madrugada, no intervalo do trabalho ou no fim de semana. Seu progresso fica salvo — e ser aluno não custa nada.</p></article>
         <article class="card benefit"><div class="icon">✎</div><h3>Fontes oficiais</h3><p>Conteúdo baseado em fontes públicas e verificáveis — legislação, órgãos oficiais e boas práticas reconhecidas.</p></article>
       </div>
     </section>
@@ -176,9 +187,19 @@ async function viewCatalog() {
       <a class="btn big" href="#/cadastro">Criar conta de professor</a>
     </section>
 
+    <section class="section">
+      <h2>Perguntas frequentes</h2>
+      <div class="steps">
+        <div class="step"><h3>Ser aluno custa alguma coisa?</h3><p>Não. Criar conta e estudar é gratuito. Alguns cursos futuros podem ser pagos, sempre com o preço informado antes da matrícula.</p></div>
+        <div class="step"><h3>O certificado é válido?</h3><p>Sim: cada certificado tem código único e pode ser verificado publicamente nesta plataforma, na página “Verificar certificado”.</p></div>
+        <div class="step"><h3>Preciso estudar em horário fixo?</h3><p>Não. As aulas ficam disponíveis na sua conta e você avança no seu ritmo, pelo celular ou computador.</p></div>
+        <div class="step"><h3>Sou professor. Como começo?</h3><p>Crie sua conta como professor, escolha o plano Gratuito e publique seu primeiro curso. Você pode subir de plano quando suas turmas crescerem.</p></div>
+      </div>
+    </section>
+
     <section class="cta-band">
-      <h2>Pronto para começar?</h2>
-      <p>Crie sua conta gratuita agora e seja avisado assim que as inscrições do curso de Competências Digitais abrirem.</p>
+      <h2>Seu próximo passo começa agora</h2>
+      <p>Crie sua conta gratuita em menos de um minuto e seja avisado assim que as inscrições do curso de Competências Digitais abrirem. Sem cartão, sem compromisso.</p>
       <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
     </section>`;
 
