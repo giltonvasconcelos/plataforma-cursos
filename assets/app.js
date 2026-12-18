@@ -30,7 +30,7 @@ function toast(msg) {
 function renderNav() {
   if (!session) {
     topnav.innerHTML = `
-      <a href="#/">Cursos</a>
+      <a href="#/">Início</a>
       <a href="#/planos">Para professores</a>
       <a href="#/entrar">Entrar</a>
       <a class="btn" href="#/cadastro">Criar conta</a>`;
@@ -38,7 +38,7 @@ function renderNav() {
   }
   const role = profile?.role || "aluno";
   topnav.innerHTML = `
-    <a href="#/">Cursos</a>
+    <a href="#/">Início</a>
     <a href="#/minha-area">Minha área</a>
     ${role === "professor" || role === "admin" ? '<a href="#/professor">Professor</a>' : ""}
     ${role === "admin" ? '<a href="#/admin">Admin</a>' : ""}
@@ -57,14 +57,130 @@ async function loadProfile() {
   profile = data;
 }
 
-// ---------- Catálogo ----------
+// ---------- Página inicial pública + catálogo ----------
+const FEATURED_SLUG = "competencias-digitais-servico-publico";
+const PLAN_AUDIENCE = {
+  gratuito: "Para começar: publique seu primeiro curso e teste a plataforma sem custo.",
+  essencial: "Para professores com turmas em andamento que precisam de mais espaço e alunos.",
+  pro: "Para quem vende cursos em escala e não quer limites de cursos nem de alunos.",
+  b2b: "Para escolas, empresas e órgãos públicos que capacitam equipes inteiras.",
+};
+
+function planCard(p) {
+  return `
+    <article class="card plan-card">
+      ${p.highlight ? '<span class="badge ok">Mais escolhido</span>' : ""}
+      <h3>${esc(p.name)}</h3>
+      <p class="price">${p.price_cents === 0 && p.audience === "b2b" ? "Sob consulta" : money(p.price_cents) + esc(p.period_label)}</p>
+      <p class="for">${esc(PLAN_AUDIENCE[p.slug] || "")}</p>
+      <ul>${(p.features || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+      <div class="spacer"></div>
+      <a class="btn ${p.highlight ? "" : "secondary"}" href="#/cadastro">Começar grátis</a>
+    </article>`;
+}
+
 async function viewCatalog() {
   app.innerHTML = `
-    <section class="hero">
-      <h1>Cursos e capacitações</h1>
-      <p>Aprenda com cursos on-line, aulas em vídeo, apostilas, questionários e certificado de conclusão.</p>
+    <section class="landing-hero">
+      <p class="eyebrow">Cursos on-line com certificado</p>
+      <h1>Capacitação de verdade, no seu ritmo, de onde você estiver</h1>
+      <p>A ${esc(PLATFORM_NAME)} reúne cursos on-line com aulas em vídeo, apostilas, questionários com correção e certificado de conclusão verificável — para você estudar pelo celular ou computador, sem mensalidade para ser aluno.</p>
+      <div class="actions">
+        <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
+        <a class="btn ghost big" href="#/curso/${FEATURED_SLUG}" id="hero-course-link">Conhecer o curso em destaque</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>30h</strong><span>curso em destaque</span></div>
+        <div><strong>5 módulos</strong><span>trilha completa</span></div>
+        <div><strong>Certificado</strong><span>com código verificável</span></div>
+        <div><strong>R$ 0</strong><span>para criar sua conta</span></div>
+      </div>
     </section>
-    <div id="catalog"><p class="muted">Carregando cursos…</p></div>`;
+
+    <section class="section">
+      <h2>O que você ganha</h2>
+      <p class="lead">Tudo o que precisa para aprender e comprovar o que aprendeu, em um só lugar.</p>
+      <div class="grid">
+        <article class="card benefit"><div class="icon">✓</div><h3>Certificado verificável</h3><p>Ao concluir o curso, você recebe certificado com código que qualquer pessoa pode conferir aqui na plataforma.</p></article>
+        <article class="card benefit"><div class="icon">▸</div><h3>Aulas em vídeo e apostilas</h3><p>Conteúdo em vídeo, textos de leitura e apostilas completas para estudar e revisar quando quiser.</p></article>
+        <article class="card benefit"><div class="icon">?</div><h3>Questionários com gabarito</h3><p>Exercícios de fixação em cada módulo, com nota mínima de aprovação — você sabe exatamente o que já dominou.</p></article>
+        <article class="card benefit"><div class="icon">≡</div><h3>Trilhas organizadas</h3><p>Módulos em sequência lógica, do fundamento à prática, sem se perder no meio do caminho.</p></article>
+        <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo</h3><p>Estude de madrugada, no intervalo do trabalho ou no fim de semana. Seu progresso fica salvo na sua conta.</p></article>
+        <article class="card benefit"><div class="icon">✎</div><h3>Fontes oficiais</h3><p>Conteúdo baseado em fontes públicas e verificáveis — legislação, órgãos oficiais e boas práticas reconhecidas.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="destaque">
+      <h2>Curso em destaque</h2>
+      <p class="lead">O primeiro curso da plataforma, feito para quem trabalha (ou quer trabalhar) no serviço público.</p>
+      <div class="featured">
+        <div>
+          <span class="badge ok">Primeiro curso · inscrições em breve</span>
+          <h3>Competências Digitais para o Serviço Público</h3>
+          <p class="meta">Do uso seguro do computador e da internet à proteção de dados, ao acesso à informação e ao trabalho com documentos oficiais — a capacitação digital completa para o servidor.</p>
+        </div>
+        <div class="facts">
+          <span class="badge">30 horas</span>
+          <span class="badge">5 módulos</span>
+          <span class="badge">52 aulas</span>
+          <span class="badge">50 questões com gabarito</span>
+          <span class="badge">Certificado de conclusão</span>
+        </div>
+        <div class="modules">
+          <div class="module-box"><strong>Módulo 1</strong>Fundamentos digitais e uso seguro</div>
+          <div class="module-box"><strong>Módulo 2</strong>Segurança da informação no dia a dia</div>
+          <div class="module-box"><strong>Módulo 3</strong>LGPD na prática</div>
+          <div class="module-box"><strong>Módulo 4</strong>Lei de Acesso à Informação</div>
+          <div class="module-box"><strong>Módulo 5</strong>Papel, qualidade e consolidação da informação</div>
+        </div>
+        <ul>
+          <li>Aulas em vídeo, leituras de fontes oficiais e apostila completa de cada módulo</li>
+          <li>Questionário por módulo com nota mínima 7/10 e gabarito comentado</li>
+          <li>Certificado de 30h ao concluir — útil para progressão, currículos e capacitação continuada</li>
+        </ul>
+        <div>
+          <a class="btn big" href="#/curso/${FEATURED_SLUG}" id="featured-cta">Ver o curso</a>
+          <a class="btn secondary big" href="#/cadastro">Criar conta para ser avisado</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Como funciona</h2>
+      <p class="lead">Três passos e você já está estudando.</p>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail. Sem cartão, sem compromisso.</p></div>
+        <div class="step"><div class="num">2</div><h3>Matricule-se e estude</h3><p>Escolha o curso, assista às aulas, leia as apostilas e responda aos questionários no seu ritmo.</p></div>
+        <div class="step"><div class="num">3</div><h3>Receba seu certificado</h3><p>Ao concluir e atingir a nota mínima, seu certificado é emitido com código de verificação pública.</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Cursos disponíveis</h2>
+      <p class="lead">Catálogo atual da plataforma.</p>
+      <div id="catalog"><p class="muted">Carregando cursos…</p></div>
+    </section>
+
+    <section class="section">
+      <h2>Planos para professores e instituições</h2>
+      <p class="lead">Quer ensinar? Crie sua escola on-line, publique cursos e acompanhe seus alunos. Ser aluno é sempre gratuito — os planos são para quem oferece cursos.</p>
+      <div id="home-plans"><p class="muted">Carregando planos…</p></div>
+      <p class="muted">Dúvida sobre qual plano escolher? Comece pelo <strong>Gratuito</strong> e suba de plano quando suas turmas crescerem. <a href="#/planos">Ver detalhes dos planos</a>.</p>
+    </section>
+
+    <section class="teacher-band">
+      <div>
+        <h2>É professor ou representa uma instituição?</h2>
+        <p>Publique seus cursos, matricule turmas, aplique questionários e emita certificados sem montar site nem contratar hospedagem. Comece grátis.</p>
+      </div>
+      <a class="btn big" href="#/cadastro">Criar conta de professor</a>
+    </section>
+
+    <section class="cta-band">
+      <h2>Pronto para começar?</h2>
+      <p>Crie sua conta gratuita agora e seja avisado assim que as inscrições do curso de Competências Digitais abrirem.</p>
+      <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
+    </section>`;
 
   if (!configured) {
     document.getElementById("catalog").innerHTML = `
@@ -73,6 +189,7 @@ async function viewCatalog() {
     return;
   }
 
+  // Catálogo
   const { data: courses, error } = await supabase
     .from("courses")
     .select("id, slug, title, subtitle, category, price_cents, featured, owner:profiles!courses_owner_id_fkey(full_name, school)")
@@ -83,26 +200,38 @@ async function viewCatalog() {
   const box = document.getElementById("catalog");
   if (error) {
     box.innerHTML = `<p class="error">Não foi possível carregar os cursos: ${esc(error.message)}</p>`;
-    return;
+  } else if (!courses.length) {
+    box.innerHTML = `<div class="notice"><strong>Inscrições em breve.</strong> O curso <strong>Competências Digitais para o Serviço Público</strong> (30h) está em preparação final. <a href="#/cadastro">Crie sua conta gratuita</a> para ser avisado na abertura.</div>`;
+    // Sem curso publicado, o destaque leva ao cadastro (aviso de abertura)
+    const cta = document.getElementById("featured-cta");
+    if (cta) { cta.textContent = "Quero ser avisado da abertura"; cta.href = "#/cadastro"; }
+    const hero = document.getElementById("hero-course-link");
+    if (hero) { hero.textContent = "Ver o curso em destaque"; hero.href = "#/"; hero.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("destaque")?.scrollIntoView({ behavior: "smooth" }); }); }
+  } else {
+    box.innerHTML = `<div class="grid">${courses
+      .map(
+        (c) => `
+        <article class="card">
+          <span class="badge">${esc(c.category || "Curso")}</span>
+          <h3>${esc(c.title)}</h3>
+          <p class="meta">${esc(c.subtitle || "")}</p>
+          <p class="meta">com ${esc(c.owner?.school || c.owner?.full_name || "professor")}</p>
+          <div class="spacer"></div>
+          <p class="price">${money(c.price_cents)}</p>
+          <a class="btn" href="#/curso/${esc(c.slug)}">Ver curso</a>
+        </article>`
+      )
+      .join("")}</div>`;
   }
-  if (!courses.length) {
-    box.innerHTML = `<p class="muted">Nenhum curso publicado ainda. Volte em breve.</p>`;
-    return;
+
+  // Planos
+  const plansBox = document.getElementById("home-plans");
+  const { data: plans, error: plansError } = await supabase.from("plans").select("*").eq("active", true).order("sort");
+  if (plansError) {
+    plansBox.innerHTML = `<p class="error">Não foi possível carregar os planos: ${esc(plansError.message)}</p>`;
+  } else {
+    plansBox.innerHTML = `<div class="grid">${(plans || []).map(planCard).join("")}</div>`;
   }
-  box.innerHTML = `<div class="grid">${courses
-    .map(
-      (c) => `
-      <article class="card">
-        <span class="badge">${esc(c.category || "Curso")}</span>
-        <h3>${esc(c.title)}</h3>
-        <p class="meta">${esc(c.subtitle || "")}</p>
-        <p class="meta">com ${esc(c.owner?.school || c.owner?.full_name || "professor")}</p>
-        <div class="spacer"></div>
-        <p class="price">${money(c.price_cents)}</p>
-        <a class="btn" href="#/curso/${esc(c.slug)}">Ver curso</a>
-      </article>`
-    )
-    .join("")}</div>`;
 }
 
 // ---------- Página do curso ----------
@@ -289,19 +418,8 @@ async function viewPlans() {
   const { data: plans, error } = await supabase.from("plans").select("*").eq("active", true).order("sort");
   const box = document.getElementById("plans");
   if (error) return (box.innerHTML = `<p class="error">${esc(error.message)}</p>`);
-  box.innerHTML = `<div class="grid">${(plans || [])
-    .map(
-      (p) => `
-      <article class="card">
-        ${p.highlight ? '<span class="badge ok">Mais escolhido</span>' : ""}
-        <h3>${esc(p.name)}</h3>
-        <p class="price">${p.price_cents === 0 && p.audience === "b2b" ? "Sob consulta" : money(p.price_cents) + esc(p.period_label)}</p>
-        <ul>${(p.features || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-        <div class="spacer"></div>
-        <a class="btn ${p.highlight ? "" : "secondary"}" href="#/cadastro">Começar</a>
-      </article>`
-    )
-    .join("")}</div>`;
+  box.innerHTML = `<div class="grid">${(plans || []).map(planCard).join("")}</div>
+    <p class="muted">Ser aluno é sempre gratuito. Os planos acima são para professores e instituições que oferecem cursos. Na dúvida, comece pelo Gratuito e suba de plano quando precisar.</p>`;
 }
 
 // ---------- Minha área (aluno) ----------

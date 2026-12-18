@@ -122,3 +122,80 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .notice {
   border: 1px solid #e6cf8f; background: #fdf6e0; border-radius: 12px; padding: 16px; margin: 20px 0;
 }
+
+/* ---------- Página inicial pública (apresentação) ---------- */
+.landing-hero {
+  background: linear-gradient(135deg, var(--azul) 0%, var(--azul-claro) 70%);
+  color: #fff; border-radius: 18px; padding: 40px 28px; margin-top: 8px;
+}
+.landing-hero .eyebrow {
+  text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.78rem;
+  color: #bcd2ec; font-weight: 700; margin: 0 0 10px;
+}
+.landing-hero h1 { margin: 0 0 12px; font-size: 2.1rem; line-height: 1.2; max-width: 640px; }
+.landing-hero p { margin: 0 0 22px; color: #dbe7f5; max-width: 620px; font-size: 1.05rem; }
+.landing-hero .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.light { background: #fff; color: var(--azul); }
+.btn.light:hover { background: #e8eef6; }
+.btn.ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.65); }
+.btn.ghost:hover { background: rgba(255,255,255,0.12); }
+.btn.big { padding: 12px 22px; font-size: 1rem; }
+.hero-stats { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 26px; }
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats strong { font-size: 1.3rem; }
+.hero-stats span { color: #bcd2ec; font-size: 0.85rem; }
+
+.section { margin-top: 44px; }
+.section > h2 { color: var(--azul); margin: 0 0 6px; font-size: 1.55rem; }
+.section > .lead { color: var(--muted); margin: 0 0 4px; max-width: 680px; }
+
+.benefit .icon {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: #e8edf3; color: var(--azul); font-weight: 800; font-size: 1.15rem;
+}
+.benefit p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+.featured {
+  background: var(--cartao); border: 2px solid var(--azul-claro); border-radius: 18px;
+  padding: 26px; margin-top: 20px; display: grid; grid-template-columns: 1fr; gap: 14px;
+}
+.featured h3 { margin: 0; color: var(--azul); font-size: 1.45rem; }
+.featured .facts { display: flex; gap: 8px; flex-wrap: wrap; }
+.featured ul { margin: 4px 0; padding-left: 20px; color: var(--texto); }
+.featured ul li { margin: 3px 0; }
+.featured .modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.featured .module-box { border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; background: var(--fundo); font-size: 0.92rem; }
+.featured .module-box strong { color: var(--azul); display: block; margin-bottom: 2px; }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+.step { background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; padding: 18px; }
+.step .num {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--azul-claro); color: #fff; font-weight: 700; margin-bottom: 10px;
+}
+.step h3 { margin: 0 0 6px; color: var(--azul); }
+.step p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+.plan-card ul { margin: 6px 0; padding-left: 18px; }
+.plan-card ul li { margin: 4px 0; font-size: 0.95rem; }
+.plan-card .for { color: var(--muted); font-size: 0.92rem; margin: 0; }
+
+.cta-band {
+  background: var(--azul); color: #fff; border-radius: 18px; padding: 32px 26px;
+  margin-top: 48px; text-align: center;
+}
+.cta-band h2 { margin: 0 0 8px; }
+.cta-band p { margin: 0 auto 20px; color: #dbe7f5; max-width: 560px; }
+
+.teacher-band {
+  background: #eef3f9; border: 1px solid var(--borda); border-radius: 18px;
+  padding: 26px; margin-top: 44px; display: flex; gap: 18px; flex-wrap: wrap;
+  align-items: center; justify-content: space-between;
+}
+.teacher-band h2 { margin: 0 0 6px; color: var(--azul); font-size: 1.35rem; }
+.teacher-band p { margin: 0; color: var(--muted); max-width: 560px; }
+
+@media (max-width: 560px) {
+  .landing-hero { padding: 28px 20px; }
+  .landing-hero h1 { font-size: 1.65rem; }
+}
