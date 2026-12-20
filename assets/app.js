@@ -32,6 +32,7 @@ function renderNav() {
   if (!session) {
     topnav.innerHTML = `
       <a href="#/">Início</a>
+      <a href="#/trilhas">Trilhas</a>
       <a href="#/planos">Para professores</a>
       <a href="#/entrar">Entrar</a>
       <a class="btn" href="#/cadastro">Criar conta</a>`;
@@ -41,6 +42,7 @@ function renderNav() {
   const isInstAdmin = myOrgs.some((m) => m.org?.kind === "instituicao" && m.role === "admin");
   topnav.innerHTML = `
     <a href="#/">Início</a>
+    <a href="#/trilhas">Trilhas</a>
     <a href="#/minha-area">Minha área</a>
     ${role === "professor" || role === "admin" ? '<a href="#/professor">Professor</a>' : ""}
     ${isInstAdmin || role === "admin" ? '<a href="#/instituicao">Instituição</a>' : ""}
@@ -201,6 +203,12 @@ async function viewCatalog() {
     </section>
 
     <section class="section">
+      <h2>Trilhas de aprendizagem</h2>
+      <p class="lead">Programas de capacitação continuada: cursos em sequência, com certificado a cada curso e certificado da trilha ao final — no estilo das trilhas das escolas de governo.</p>
+      <div id="home-tracks"><p class="muted">Carregando trilhas…</p></div>
+    </section>
+
+    <section class="section">
       <h2>Planos para professores e instituições</h2>
       <p class="lead">Quer ensinar? Crie sua escola on-line, publique cursos e acompanhe seus alunos. Ser aluno é sempre gratuito — os planos são para quem oferece cursos.</p>
       <div id="home-plans"><p class="muted">Carregando planos…</p></div>
@@ -274,6 +282,22 @@ async function viewCatalog() {
       .join("")}</div>`;
   }
 
+  // Trilhas
+  const tracksBox = document.getElementById("home-tracks");
+  const { data: tracks, error: tracksError } = await supabase
+    .from("tracks")
+    .select("*, track_courses(count)")
+    .eq("status", "publicado")
+    .order("featured", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (tracksError) {
+    tracksBox.innerHTML = `<p class="error">Não foi possível carregar as trilhas: ${esc(tracksError.message)}</p>`;
+  } else if (!tracks?.length) {
+    tracksBox.innerHTML = `<p class="muted">Nenhuma trilha publicada ainda.</p>`;
+  } else {
+    tracksBox.innerHTML = `<div class="grid">${tracks.map(trackCard).join("")}</div>`;
+  }
+
   // Planos
   const plansBox = document.getElementById("home-plans");
   const { data: plans, error: plansError } = await supabase.from("plans").select("*").eq("active", true).order("sort");
@@ -282,6 +306,136 @@ async function viewCatalog() {
   } else {
     plansBox.innerHTML = `<div class="grid">${(plans || []).map(planCard).join("")}</div>`;
   }
+}
+
+function trackCard(t) {
+  const n = t.track_courses?.[0]?.count ?? 0;
+  return `
+    <article class="card">
+      <span class="badge ok">Trilha</span>
+      <h3>${esc(t.title)}</h3>
+      <p class="meta">${esc(t.subtitle || "")}</p>
+      <p class="meta">${n} curso(s) em sequência · certificado da trilha ao final</p>
+      <p class="price">${money(t.price_cents || 0)}${t.price_cents ? " · pacotes para instituições" : ""}</p>
+      <div class="spacer"></div>
+      <a class="btn" href="#/trilha/${esc(t.slug)}">Ver trilha</a>
+    </article>`;
+}
+
+// ---------- Trilhas ----------
+async function viewTracks() {
+  app.innerHTML = `<section class="hero"><h1>Trilhas de aprendizagem</h1>
+    <p>Programas de capacitação continuada: siga os cursos em sequência e conquiste o certificado da trilha.</p></section>
+    <div id="tracks"><p class="muted">Carregando…</p></div>`;
+  const { data: tracks, error } = await supabase
+    .from("tracks").select("*, track_courses(count)").eq("status", "publicado")
+    .order("featured", { ascending: false }).order("created_at", { ascending: false });
+  const box = document.getElementById("tracks");
+  if (error) return (box.innerHTML = `<p class="error">${esc(error.message)}</p>`);
+  box.innerHTML = tracks?.length ? `<div class="grid">${tracks.map(trackCard).join("")}</div>` : '<p class="muted">Nenhuma trilha publicada ainda.</p>';
+}
+
+async function viewTrack(slug) {
+  app.innerHTML = `<p class="muted">Carregando trilha…</p>`;
+  const { data: track, error } = await supabase.from("tracks").select("*").eq("slug", slug).single();
+  if (error || !track) {
+    app.innerHTML = `<p class="error">Trilha não encontrada.</p><p><a href="#/trilhas">Ver trilhas</a></p>`;
+    return;
+  }
+  const { data: items } = await supabase
+    .from("track_courses")
+    .select("position, required, course:courses(id, slug, title, subtitle, price_cents, status)")
+    .eq("track_id", track.id)
+    .order("position");
+  const courses = (items || []).filter((i) => i.course);
+
+  let myEnrolls = new Map(), myCerts = new Set(), trackCert = null, pendingOrder = false, hasTrackSeat = false;
+  if (session) {
+    const [{ data: enr }, { data: certs }, { data: tc }, { data: orders }] = await Promise.all([
+      supabase.from("enrollments").select("course_id, status").eq("user_id", session.user.id),
+      supabase.from("certificates").select("course_id").eq("user_id", session.user.id),
+      supabase.from("track_certificates").select("*").eq("track_id", track.id).eq("user_id", session.user.id).maybeSingle(),
+      supabase.from("track_orders").select("id").eq("track_id", track.id).eq("user_id", session.user.id).eq("status", "pendente"),
+    ]);
+    (enr || []).forEach((e) => myEnrolls.set(e.course_id, e.status));
+    (certs || []).forEach((c) => myCerts.add(c.course_id));
+    trackCert = tc;
+    pendingOrder = Boolean(orders?.length);
+    const instOrgs = myOrgs.filter((m) => m.org?.kind === "instituicao");
+    for (const m of instOrgs) {
+      const { data: avail } = await supabase.rpc("track_seats_available", { p_org: m.org_id, p_track: track.id });
+      if (avail > 0) { hasTrackSeat = true; break; }
+    }
+  }
+  const required = courses.filter((i) => i.required);
+  const doneReq = required.filter((i) => myCerts.has(i.course.id)).length;
+  const pct = required.length ? Math.round((doneReq / required.length) * 100) : 0;
+
+  app.innerHTML = `
+    <p><a href="#/trilhas">← Trilhas</a></p>
+    <span class="badge ok">Trilha de aprendizagem</span>
+    <h1>${esc(track.title)}</h1>
+    <p class="muted">${esc(track.subtitle || "")}</p>
+    <p>${esc(track.description || "")}</p>
+    <p><span class="badge">${money(track.price_cents || 0)}${track.price_cents ? " (trilha completa)" : ""}</span>
+       <span class="badge">Pacotes para instituições</span></p>
+    <div id="track-buy" style="margin:14px 0"></div>
+    ${session ? `<div class="panel" style="margin:16px 0">
+      <p><strong>Seu progresso:</strong> ${doneReq} de ${required.length} curso(s) obrigatório(s) concluído(s) — ${pct}%</p>
+      <div style="background:#e5ebf5;border-radius:8px;height:12px;overflow:hidden"><div style="background:#1d7a3a;height:100%;width:${pct}%"></div></div>
+      ${trackCert
+        ? `<p style="margin-top:10px"><span class="badge ok">Certificado da trilha emitido</span> Código <strong>${esc(trackCert.code)}</strong></p>`
+        : pct === 100
+          ? `<button class="btn" id="btn-track-cert" style="margin-top:10px">Emitir certificado da trilha</button><p id="tc-msg"></p>`
+          : `<p class="muted" style="margin-top:8px">Conclua os cursos obrigatórios para emitir o certificado da trilha.</p>`}
+    </div>` : `<p><a class="btn" href="#/cadastro">Criar conta para começar a trilha</a></p>`}
+    <h2>Cursos da trilha</h2>
+    ${courses.map((i, idx) => {
+      const c = i.course;
+      const status = myCerts.has(c.id) ? '<span class="badge ok">Concluído ✓</span>'
+        : myEnrolls.get(c.id) === "ativa" ? '<span class="badge warn">Matriculado — em andamento</span>'
+        : myEnrolls.get(c.id) === "pendente" ? '<span class="badge warn">Matrícula pendente</span>'
+        : '<span class="badge">Não iniciado</span>';
+      return `<div class="lesson-row"><span><strong>${idx + 1}. ${esc(c.title)}</strong>${i.required ? "" : ' <span class="badge">opcional</span>'}<br><span class="muted">${esc(c.subtitle || "")}</span></span>
+        <span>${status} <a class="btn" href="#/curso/${esc(c.slug)}">Abrir</a></span></div>`;
+    }).join("") || '<p class="muted">Cursos em preparação.</p>'}`;
+  // Compra individual / vaga da instituição
+  const buyBox = document.getElementById("track-buy");
+  const allEnrolled = courses.length && courses.every((i) => myEnrolls.get(i.course.id) === "ativa");
+  if (!session) {
+    buyBox.innerHTML = `<a class="btn" href="#/cadastro">Criar conta para começar</a>`;
+  } else if (allEnrolled) {
+    buyBox.innerHTML = `<span class="badge ok">Você está matriculado nos cursos da trilha</span>`;
+  } else if (pendingOrder) {
+    buyBox.innerHTML = `<span class="badge warn">Compra aguardando confirmação do pagamento (Pix)</span>`;
+  } else {
+    buyBox.innerHTML = `
+      ${hasTrackSeat ? `<button class="btn" id="btn-track-seat">Usar vaga da minha instituição</button>` : ""}
+      <button class="btn ${hasTrackSeat ? "secondary" : ""}" id="btn-buy-track">${track.price_cents ? `Comprar a trilha — ${money(track.price_cents)}` : "Matricular-se na trilha gratuitamente"}</button>
+      <p class="muted">A compra individual matricula você em todos os cursos da trilha. Instituições podem adquirir pacotes de vagas no painel da instituição.</p>
+      <p id="buy-msg"></p>`;
+    document.getElementById("btn-buy-track").addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      const { data, error: err } = await supabase.rpc("buy_track", { p_track: track.id });
+      if (err) { document.getElementById("buy-msg").innerHTML = `<span class="error">${esc(err.message)}</span>`; e.target.disabled = false; return; }
+      toast(data === "ok" ? "Matrícula na trilha confirmada!" : "Compra registrada. A confirmação do pagamento (Pix) libera os cursos.");
+      viewTrack(slug);
+    });
+    document.getElementById("btn-track-seat")?.addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      const { data, error: err } = await supabase.rpc("enroll_with_track_seat", { p_track: track.id });
+      if (err || data !== "ok") { document.getElementById("buy-msg").innerHTML = `<span class="error">${esc(err?.message || "Sem vaga disponível.")}</span>`; e.target.disabled = false; return; }
+      toast("Matrícula na trilha confirmada pela sua instituição!"); viewTrack(slug);
+    });
+  }
+  document.getElementById("btn-track-cert")?.addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    const { data, error: err } = await supabase.rpc("issue_track_certificate", { p_track: track.id });
+    const msg = document.getElementById("tc-msg");
+    if (err) { msg.innerHTML = `<span class="error">${esc(err.message)}</span>`; e.target.disabled = false; return; }
+    if (String(data).startsWith("ok:")) { toast("Certificado da trilha emitido!"); viewTrack(slug); }
+    else { msg.innerHTML = `<span class="error">Ainda faltam cursos obrigatórios (${esc(String(data).split(":")[1] || "")}).</span>`; e.target.disabled = false; }
+  });
 }
 
 // ---------- Página do curso ----------
@@ -345,7 +499,11 @@ async function viewCourse(slug) {
         ${(lessonsByModule.get(m.id) || [])
           .map(
             (l) => `<div class="lesson-row"><span>${esc(l.title)}</span>${
-              l.is_preview ? '<span class="badge ok">Prévia</span>' : `<span class="badge">${esc(l.kind)}</span>`
+              l.kind === "apostila" && l.external_url
+                ? enrollment?.status === "ativa"
+                  ? `<a class="btn" href="${esc(l.external_url)}" target="_blank" rel="noopener">Baixar apostila</a>`
+                  : '<span class="badge">Apostila para alunos matriculados</span>'
+                : l.is_preview ? '<span class="badge ok">Prévia</span>' : `<span class="badge">${esc(l.kind)}</span>`
             }</div>`
           )
           .join("") || '<p class="muted">Aulas em preparação.</p>'}
@@ -516,8 +674,34 @@ async function viewMyArea() {
     supabase.from("enrollments").select("*, course:courses(title, slug)").eq("user_id", session.user.id).order("created_at", { ascending: false }),
     supabase.from("certificates").select("*, course:courses(title)").eq("user_id", session.user.id),
   ]);
+  // Minhas trilhas: trilhas com algum curso em que estou matriculado/certificado
+  const myCourseIds = new Set([...(enrollments || []).map((e) => e.course_id), ...(certs || []).map((c) => c.course_id)]);
+  let tracksHtml = "";
+  if (myCourseIds.size) {
+    const { data: tcItems } = await supabase
+      .from("track_courses")
+      .select("course_id, required, track:tracks(id, slug, title, status)")
+      .in("course_id", [...myCourseIds]);
+    const trackIds = [...new Set((tcItems || []).map((i) => i.track?.id).filter(Boolean))];
+    if (trackIds.length) {
+      const { data: allItems } = await supabase.from("track_courses").select("track_id, course_id, required").in("track_id", trackIds);
+      const certSet = new Set((certs || []).map((c) => c.course_id));
+      const { data: trackCerts } = await supabase.from("track_certificates").select("track_id, code").eq("user_id", session.user.id);
+      const byTrack = new Map();
+      (tcItems || []).forEach((i) => { if (i.track) byTrack.set(i.track.id, i.track); });
+      tracksHtml = `<h2>Minhas trilhas</h2>` + [...byTrack.values()].map((t) => {
+        const req = (allItems || []).filter((i) => i.track_id === t.id && i.required);
+        const done = req.filter((i) => certSet.has(i.course_id)).length;
+        const pct = req.length ? Math.round((done / req.length) * 100) : 0;
+        const tc = (trackCerts || []).find((x) => x.track_id === t.id);
+        return `<div class="lesson-row"><span><strong>${esc(t.title)}</strong> — ${done}/${req.length} curso(s) (${pct}%)</span>
+          <span>${tc ? `<span class="badge ok">Certificado ${esc(tc.code)}</span>` : ""} <a class="btn" href="#/trilha/${esc(t.slug)}">Continuar</a></span></div>`;
+      }).join("");
+    }
+  }
   const box = document.getElementById("my");
   box.innerHTML = `
+    ${tracksHtml}
     <h2>Meus cursos</h2>
     ${enrollments?.length
       ? enrollments.map((e) => `<div class="lesson-row"><span>${esc(e.course?.title || "Curso")}</span><span class="badge ${e.status === "ativa" ? "ok" : "warn"}">${esc(e.status)}</span></div>`).join("")
@@ -672,17 +856,22 @@ async function viewInstitution() {
     <p class="muted">${esc(inst.org.name)} · CNPJ ${esc(fmtCnpj(inst.org.cnpj))} · Painel da instituição</p>
     <div id="inst"><p class="muted">Carregando…</p></div>`;
 
-  const [{ data: seats }, { data: orders }, { data: courses }, { data: invites }, { data: codes }, { data: enrolls }] = await Promise.all([
+  const [{ data: seats }, { data: trackSeats }, { data: orders }, { data: courses }, { data: tracks }, { data: invites }, { data: codes }, { data: enrolls }] = await Promise.all([
     supabase.from("org_seats").select("*, course:courses(title)").eq("org_id", orgId),
-    supabase.from("seat_orders").select("*, course:courses(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
+    supabase.from("org_track_seats").select("*, track:tracks(title)").eq("org_id", orgId),
+    supabase.from("seat_orders").select("*, course:courses(title), track:tracks(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
     supabase.from("courses").select("id, title, price_cents").eq("status", "publicado").order("title"),
-    supabase.from("org_invites").select("*, course:courses(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
-    supabase.from("org_access_codes").select("*, course:courses(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
+    supabase.from("tracks").select("id, title, price_cents").eq("status", "publicado").order("title"),
+    supabase.from("org_invites").select("*, course:courses(title), track:tracks(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
+    supabase.from("org_access_codes").select("*, course:courses(title), track:tracks(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
     supabase.from("enrollments").select("*, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)").eq("org_id", orgId).order("created_at", { ascending: false }),
   ]);
 
   const usedBy = (courseId) => (enrolls || []).filter((e) => e.course_id === courseId && e.status === "ativa").length;
-  const courseOptions = (courses || []).map((c) => `<option value="${c.id}">${esc(c.title)} (${money(c.price_cents)})</option>`).join("");
+  const trackUsedBy = (trackId) => new Set((enrolls || []).filter((e) => e.track_id === trackId && e.status === "ativa").map((e) => e.user_id)).size;
+  const courseOptions = (courses || []).map((c) => `<option value="c:${c.id}">${esc(c.title)} (${money(c.price_cents)})</option>`).join("");
+  const trackOptions = (tracks || []).map((t) => `<option value="t:${t.id}">Trilha: ${esc(t.title)} (${money(t.price_cents)})</option>`).join("");
+  const allOptions = courseOptions + trackOptions;
 
   // Progresso por aluno
   let progressHtml = "";
@@ -710,48 +899,53 @@ async function viewInstitution() {
 
   const box = document.getElementById("inst");
   box.innerHTML = `
-    <h2>Vagas por curso (assentos)</h2>
-    ${seats?.length
-      ? seats.map((s) => `<div class="lesson-row"><span>${esc(s.course?.title || "")}</span><span class="badge ${s.total - usedBy(s.course_id) > 0 ? "ok" : "warn"}">${usedBy(s.course_id)} de ${s.total} vagas usadas</span></div>`).join("")
-      : '<p class="muted">Nenhuma vaga ainda. Solicite vagas abaixo para começar.</p>'}
+    <h2>Vagas (assentos) — cursos e trilhas</h2>
+    ${seats?.length ? seats.map((s) => `<div class="lesson-row"><span>${esc(s.course?.title || "")}</span><span class="badge ${s.total - usedBy(s.course_id) > 0 ? "ok" : "warn"}">${usedBy(s.course_id)} de ${s.total} vagas usadas</span></div>`).join("") : ""}
+    ${trackSeats?.length ? trackSeats.map((s) => `<div class="lesson-row"><span>Trilha: ${esc(s.track?.title || "")}</span><span class="badge ${s.total - trackUsedBy(s.track_id) > 0 ? "ok" : "warn"}">${trackUsedBy(s.track_id)} de ${s.total} vagas usadas</span></div>`).join("") : ""}
+    ${!seats?.length && !trackSeats?.length ? '<p class="muted">Nenhuma vaga ainda. Solicite vagas abaixo para começar.</p>' : ""}
     <form id="seat-form" class="panel" style="margin:12px 0">
-      <h3>Solicitar vagas</h3>
-      <label for="seat-course">Curso</label><select id="seat-course">${courseOptions}</select>
+      <h3>Solicitar vagas (curso ou pacote de trilha)</h3>
+      <label for="seat-target">Curso ou trilha</label><select id="seat-target">${allOptions}</select>
       <label for="seat-qty">Quantidade de profissionais</label><input id="seat-qty" type="number" min="1" value="10" required />
       <button class="btn" type="submit">Solicitar vagas</button>
-      <p class="muted">O pagamento é por Pix (ou empenho, para órgãos públicos). Após a confirmação, as vagas são liberadas neste painel.</p>
+      <p class="muted">O pagamento é por Pix (ou empenho, para órgãos públicos). Após a confirmação, as vagas são liberadas neste painel. Vaga de trilha matricula o profissional em todos os cursos da trilha.</p>
       <p id="seat-msg"></p>
     </form>
-    ${orders?.length ? `<h3>Pedidos de vagas</h3>${orders.map((o) => `<div class="lesson-row"><span>${esc(o.course?.title || "")} — ${o.quantity} vagas</span><span class="badge ${o.status === "confirmado" ? "ok" : "warn"}">${esc(o.status)}</span></div>`).join("")}` : ""}
+    ${orders?.length ? `<h3>Pedidos de vagas</h3>${orders.map((o) => `<div class="lesson-row"><span>${o.track ? `Trilha: ${esc(o.track.title)}` : esc(o.course?.title || "")} — ${o.quantity} vagas</span><span class="badge ${o.status === "confirmado" ? "ok" : "warn"}">${esc(o.status)}</span></div>`).join("")}` : ""}
 
     <h2>Convidar profissionais</h2>
     <form id="invite-form" class="panel" style="margin:12px 0">
       <label for="inv-email">E-mail do profissional</label><input id="inv-email" type="email" required />
-      <label for="inv-course">Curso (matrícula automática se houver vaga)</label><select id="inv-course"><option value="">Só entrar na instituição</option>${courseOptions}</select>
+      <label for="inv-target">Curso ou trilha (matrícula automática se houver vaga)</label><select id="inv-target"><option value="">Só entrar na instituição</option>${allOptions}</select>
       <button class="btn" type="submit">Registrar convite</button>
-      <p class="muted">O profissional cria a conta com este e-mail e entra automaticamente na instituição (e no curso, se houver vaga).</p>
+      <p class="muted">O profissional cria a conta com este e-mail e entra automaticamente na instituição (e no curso ou na trilha, se houver vaga).</p>
       <p id="inv-msg"></p>
     </form>
-    ${invites?.length ? invites.map((i) => `<div class="lesson-row"><span>${esc(i.email)}${i.course ? ` — ${esc(i.course.title)}` : ""}</span><span class="badge ${i.status === "aceito" ? "ok" : "warn"}">${esc(i.status)}</span></div>`).join("") : ""}
+    ${invites?.length ? invites.map((i) => `<div class="lesson-row"><span>${esc(i.email)}${i.track ? ` — Trilha: ${esc(i.track.title)}` : i.course ? ` — ${esc(i.course.title)}` : ""}</span><span class="badge ${i.status === "aceito" ? "ok" : "warn"}">${esc(i.status)}</span></div>`).join("") : ""}
 
     <h2>Códigos de acesso em lote</h2>
     <p class="muted">Para equipes com dificuldade de cadastro: gere um código, distribua internamente e cada profissional se matricula em Minha área, usando uma vaga.</p>
     <form id="code-gen" class="panel" style="margin:12px 0">
-      <label for="cg-course">Curso</label><select id="cg-course">${courseOptions}</select>
+      <label for="cg-target">Curso ou trilha</label><select id="cg-target">${allOptions}</select>
       <label for="cg-uses">Usos permitidos (nº de profissionais)</label><input id="cg-uses" type="number" min="1" value="10" required />
       <button class="btn" type="submit">Gerar código</button>
       <p id="cg-msg"></p>
     </form>
-    ${codes?.length ? codes.map((c) => `<div class="lesson-row"><span><strong>${esc(c.code)}</strong> — ${esc(c.course?.title || "")}</span><span class="badge">${c.uses}/${c.max_uses} usos</span></div>`).join("") : ""}
+    ${codes?.length ? codes.map((c) => `<div class="lesson-row"><span><strong>${esc(c.code)}</strong> — ${c.track ? `Trilha: ${esc(c.track.title)}` : esc(c.course?.title || "")}</span><span class="badge">${c.uses}/${c.max_uses} usos</span></div>`).join("") : ""}
 
     <h2>Progresso da equipe</h2>
     ${progressHtml || '<p class="muted">Nenhum profissional matriculado ainda.</p>'}`;
 
+  const parseTarget = (v) => {
+    if (!v) return { course_id: null, track_id: null };
+    const [kind, id] = v.split(":");
+    return kind === "t" ? { course_id: null, track_id: Number(id) } : { course_id: Number(id), track_id: null };
+  };
   document.getElementById("seat-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const { error } = await supabase.from("seat_orders").insert({
       org_id: orgId,
-      course_id: Number(document.getElementById("seat-course").value),
+      ...parseTarget(document.getElementById("seat-target").value),
       quantity: Number(document.getElementById("seat-qty").value),
     });
     document.getElementById("seat-msg").innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Pedido registrado. Aguarde a confirmação do pagamento para as vagas serem liberadas.</span>`;
@@ -759,10 +953,9 @@ async function viewInstitution() {
   });
   document.getElementById("invite-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const courseVal = document.getElementById("inv-course").value;
     const { error } = await supabase.from("org_invites").insert({
       org_id: orgId,
-      course_id: courseVal ? Number(courseVal) : null,
+      ...parseTarget(document.getElementById("inv-target").value),
       email: document.getElementById("inv-email").value.trim(),
       member_role: "profissional",
       created_by: session.user.id,
@@ -775,7 +968,7 @@ async function viewInstitution() {
     const code = "EQUIPE-" + Math.random().toString(36).slice(2, 8).toUpperCase();
     const { error } = await supabase.from("org_access_codes").insert({
       org_id: orgId,
-      course_id: Number(document.getElementById("cg-course").value),
+      ...parseTarget(document.getElementById("cg-target").value),
       code,
       max_uses: Number(document.getElementById("cg-uses").value),
     });
@@ -799,9 +992,18 @@ async function viewAdmin() {
   }
   const { data: seatOrders } = await supabase
     .from("seat_orders")
-    .select("id, quantity, created_at, course:courses(title), org:organizations(name, trade_name)")
+    .select("id, quantity, created_at, course:courses(title), track:tracks(title), org:organizations(name, trade_name)")
     .eq("status", "pendente")
     .order("created_at");
+  const { data: trackOrders } = await supabase
+    .from("track_orders")
+    .select("id, amount_cents, created_at, track:tracks(title), buyer:profiles!track_orders_user_id_fkey(full_name)")
+    .eq("status", "pendente")
+    .order("created_at");
+  const [{ data: allTracks }, { data: allCourses }] = await Promise.all([
+    supabase.from("tracks").select("*, track_courses(count)").order("created_at", { ascending: false }),
+    supabase.from("courses").select("id, title, status").order("title"),
+  ]);
   const { data: pending } = await supabase
     .from("enrollments")
     .select("id, created_at, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)")
@@ -819,13 +1021,22 @@ async function viewAdmin() {
     </div>
     <h2>Pedidos de vagas de instituições</h2>
     ${seatOrders?.length
-      ? `<table><tr><th>Instituição</th><th>Curso</th><th>Vagas</th><th>Data</th><th></th></tr>${seatOrders
+      ? `<table><tr><th>Instituição</th><th>Curso/Trilha</th><th>Vagas</th><th>Data</th><th></th></tr>${seatOrders
           .map(
-            (o) => `<tr><td>${esc(o.org?.trade_name || o.org?.name || "")}</td><td>${esc(o.course?.title || "")}</td><td>${o.quantity}</td><td>${new Date(o.created_at).toLocaleDateString("pt-BR")}</td>
+            (o) => `<tr><td>${esc(o.org?.trade_name || o.org?.name || "")}</td><td>${o.track ? `Trilha: ${esc(o.track.title)}` : esc(o.course?.title || "")}</td><td>${o.quantity}</td><td>${new Date(o.created_at).toLocaleDateString("pt-BR")}</td>
             <td><button class="btn" data-seat="${o.id}">Confirmar e liberar vagas</button></td></tr>`
           )
           .join("")}</table>`
       : '<p class="muted">Nenhum pedido de vagas pendente.</p>'}
+    <h2>Compras individuais de trilhas</h2>
+    ${trackOrders?.length
+      ? `<table><tr><th>Aluno</th><th>Trilha</th><th>Valor</th><th>Data</th><th></th></tr>${trackOrders
+          .map(
+            (o) => `<tr><td>${esc(o.buyer?.full_name || "")}</td><td>${esc(o.track?.title || "")}</td><td>${money(o.amount_cents)}</td><td>${new Date(o.created_at).toLocaleDateString("pt-BR")}</td>
+            <td><button class="btn" data-trackorder="${o.id}">Confirmar pagamento</button></td></tr>`
+          )
+          .join("")}</table>`
+      : '<p class="muted">Nenhuma compra de trilha pendente.</p>'}
     <h2>Matrículas aguardando confirmação</h2>
     ${pending?.length
       ? `<table><tr><th>Aluno</th><th>Curso</th><th>Data</th><th></th></tr>${pending
@@ -835,7 +1046,41 @@ async function viewAdmin() {
           )
           .join("")}</table>`
       : '<p class="muted">Nenhuma matrícula pendente.</p>'}
+    <h2>Trilhas de aprendizagem</h2>
+    ${allTracks?.length ? allTracks.map((t) => `<div class="lesson-row"><span><strong>${esc(t.title)}</strong> (${esc(t.slug)}) — ${t.track_courses?.[0]?.count ?? 0} curso(s) · ${money(t.price_cents || 0)}</span><span class="badge ${t.status === "publicado" ? "ok" : "warn"}">${esc(t.status)}</span></div>`).join("") : '<p class="muted">Nenhuma trilha ainda.</p>'}
+    <form id="track-form" class="panel" style="margin:12px 0">
+      <h3>Nova trilha</h3>
+      <label for="tr-title">Título</label><input id="tr-title" required />
+      <label for="tr-subtitle">Subtítulo</label><input id="tr-subtitle" />
+      <label for="tr-desc">Descrição</label><textarea id="tr-desc" rows="3"></textarea>
+      <label for="tr-price">Preço da trilha completa (R$ — 0 = gratuita)</label><input id="tr-price" type="number" min="0" step="0.01" value="0" />
+      <label>Cursos da trilha (na ordem da lista; marque os que entram)</label>
+      ${(allCourses || []).map((c) => `<label style="display:block;font-weight:normal"><input type="checkbox" class="tr-course" value="${c.id}" /> ${esc(c.title)} (${esc(c.status)})</label>`).join("")}
+      <label for="tr-status">Status</label>
+      <select id="tr-status"><option value="publicado">Publicada</option><option value="rascunho">Rascunho</option></select>
+      <button class="btn" type="submit">Criar trilha</button>
+      <p id="tr-msg"></p>
+    </form>
     <p class="muted">Gestão completa (planos, professores, relatórios) chega na etapa 2.2.</p>`;
+  document.getElementById("track-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = document.getElementById("tr-title").value.trim();
+    const slug = title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const msg = document.getElementById("tr-msg");
+    const chosen = [...document.querySelectorAll(".tr-course:checked")].map((el) => Number(el.value));
+    if (!chosen.length) return (msg.innerHTML = `<span class="error">Marque ao menos um curso.</span>`);
+    const { data: tr, error } = await supabase.from("tracks").insert({
+      owner_id: session.user.id, slug, title,
+      subtitle: document.getElementById("tr-subtitle").value.trim(),
+      description: document.getElementById("tr-desc").value.trim(),
+      price_cents: Math.round(Number(document.getElementById("tr-price").value || 0) * 100),
+      status: document.getElementById("tr-status").value,
+    }).select("id").single();
+    if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
+    const { error: err2 } = await supabase.from("track_courses").insert(chosen.map((cid, i) => ({ track_id: tr.id, course_id: cid, position: i + 1, required: true })));
+    if (err2) return (msg.innerHTML = `<span class="error">${esc(err2.message)}</span>`);
+    toast("Trilha criada!"); viewAdmin();
+  });
   box.querySelectorAll("[data-confirm]").forEach((btn) =>
     btn.addEventListener("click", async () => {
       btn.disabled = true;
@@ -852,6 +1097,14 @@ async function viewAdmin() {
       btn.disabled = true;
       const { data, error } = await supabase.rpc("confirm_seat_order", { p_order: Number(btn.dataset.seat) });
       toast(error ? `Erro: ${error.message}` : data === "ok" ? "Vagas liberadas para a instituição." : `Não foi possível: ${data}`);
+      if (!error && data === "ok") viewAdmin();
+    })
+  );
+  box.querySelectorAll("[data-trackorder]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      const { data, error } = await supabase.rpc("confirm_track_order", { p_order: Number(btn.dataset.trackorder) });
+      toast(error ? `Erro: ${error.message}` : data === "ok" ? "Compra confirmada: aluno matriculado nos cursos da trilha." : `Não foi possível: ${data}`);
       if (!error && data === "ok") viewAdmin();
     })
   );
@@ -873,8 +1126,13 @@ function viewVerify() {
     const { data, error } = await supabase.rpc("verify_certificate", { p_code: code });
     const msg = document.getElementById("verify-msg");
     if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
-    msg.innerHTML = data?.length
-      ? `<span class="success">Certificado válido:</span> ${esc(data[0].student_name)} concluiu “${esc(data[0].course_title)}” em ${new Date(data[0].issued_at).toLocaleDateString("pt-BR")}.`
+    if (data?.length) {
+      msg.innerHTML = `<span class="success">Certificado válido:</span> ${esc(data[0].student_name)} concluiu “${esc(data[0].course_title)}” em ${new Date(data[0].issued_at).toLocaleDateString("pt-BR")}.`;
+      return;
+    }
+    const { data: tdata } = await supabase.rpc("verify_track_certificate", { p_code: code });
+    msg.innerHTML = tdata?.length
+      ? `<span class="success">Certificado de trilha válido:</span> ${esc(tdata[0].student_name)} concluiu a trilha “${esc(tdata[0].track_title)}” em ${new Date(tdata[0].issued_at).toLocaleDateString("pt-BR")}.`
       : `<span class="error">Código não encontrado.</span>`;
   });
 }
@@ -889,6 +1147,8 @@ function route() {
   }
   switch (page) {
     case "curso": return viewCourse(param);
+    case "trilhas": return configured ? viewTracks() : viewCatalog();
+    case "trilha": return viewTrack(param);
     case "entrar": return configured ? viewLogin() : viewCatalog();
     case "cadastro": return configured ? viewSignup() : viewCatalog();
     case "planos": return configured ? viewPlans() : viewCatalog();
