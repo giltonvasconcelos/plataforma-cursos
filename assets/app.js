@@ -591,6 +591,29 @@ function viewLogin() {
   });
 }
 
+function viewNewPassword() {
+  app.innerHTML = `
+    <form class="panel" id="newpass-form">
+      <h2>Definir nova senha</h2>
+      <p class="muted">Você chegou pelo link de recuperação. Defina a nova senha da sua conta.</p>
+      <label for="newpass">Nova senha (mínimo 8 caracteres)</label><input id="newpass" type="password" required minlength="8" autocomplete="new-password" />
+      <label for="newpass2">Repita a nova senha</label><input id="newpass2" type="password" required minlength="8" autocomplete="new-password" />
+      <button class="btn" type="submit">Salvar nova senha</button>
+      <p id="form-msg"></p>
+    </form>`;
+  document.getElementById("newpass-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const p1 = document.getElementById("newpass").value;
+    const p2 = document.getElementById("newpass2").value;
+    const msg = document.getElementById("form-msg");
+    if (p1 !== p2) return (msg.innerHTML = `<span class="error">As senhas não conferem.</span>`);
+    const { error } = await supabase.auth.updateUser({ password: p1 });
+    if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
+    toast("Senha atualizada. Guarde-a no seu gerenciador de senhas.");
+    location.hash = "#/minha-area";
+  });
+}
+
 function viewSignup() {
   app.innerHTML = `
     <form class="panel" id="signup-form">
@@ -717,7 +740,23 @@ async function viewMyArea() {
       <button class="btn" type="submit">Usar código e me matricular</button>
       <p id="code-msg"></p>
     </form>
+    <h2>Minha conta</h2>
+    <form id="pass-form" class="panel" style="margin:12px 0">
+      <label for="change-pass">Alterar senha (mínimo 8 caracteres)</label>
+      <input id="change-pass" type="password" minlength="8" autocomplete="new-password" />
+      <button class="btn" type="submit">Alterar senha</button>
+      <p id="pass-msg"></p>
+    </form>
     <p class="muted">A sala de aula completa (vídeos, questionários e progresso) chega na etapa 2.1.</p>`;
+  document.getElementById("pass-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const p = document.getElementById("change-pass").value;
+    const msg = document.getElementById("pass-msg");
+    if (p.length < 8) return (msg.innerHTML = `<span class="error">A senha precisa de pelo menos 8 caracteres.</span>`);
+    const { error } = await supabase.auth.updateUser({ password: p });
+    msg.innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Senha alterada. Guarde-a no seu gerenciador de senhas.</span>`;
+    if (!error) e.target.reset();
+  });
   document.getElementById("code-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const code = document.getElementById("access-code").value.trim();
@@ -1150,6 +1189,7 @@ function route() {
     case "trilhas": return configured ? viewTracks() : viewCatalog();
     case "trilha": return viewTrack(param);
     case "entrar": return configured ? viewLogin() : viewCatalog();
+    case "nova-senha": return configured ? viewNewPassword() : viewCatalog();
     case "cadastro": return configured ? viewSignup() : viewCatalog();
     case "planos": return configured ? viewPlans() : viewCatalog();
     case "minha-area": return viewMyArea();
@@ -1170,6 +1210,7 @@ async function init() {
       session = newSession;
       await loadProfile();
       renderNav();
+      if (_event === "PASSWORD_RECOVERY") { location.hash = "#/nova-senha"; return; }
       route();
     });
   }
