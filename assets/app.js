@@ -8,6 +8,7 @@ const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : nu
 
 let session = null;
 let profile = null;
+let myOrgs = []; // [{ org_id, role, org: {id, kind, name, trade_name, cnpj} }]
 
 document.getElementById("platform-name").textContent = PLATFORM_NAME;
 document.getElementById("platform-tagline").textContent = PLATFORM_TAGLINE;
@@ -37,10 +38,12 @@ function renderNav() {
     return;
   }
   const role = profile?.role || "aluno";
+  const isInstAdmin = myOrgs.some((m) => m.org?.kind === "instituicao" && m.role === "admin");
   topnav.innerHTML = `
     <a href="#/">Início</a>
     <a href="#/minha-area">Minha área</a>
     ${role === "professor" || role === "admin" ? '<a href="#/professor">Professor</a>' : ""}
+    ${isInstAdmin || role === "admin" ? '<a href="#/instituicao">Instituição</a>' : ""}
     ${role === "admin" ? '<a href="#/admin">Admin</a>' : ""}
     <a href="#" id="nav-logout">Sair</a>`;
   document.getElementById("nav-logout").addEventListener("click", async (e) => {
@@ -52,10 +55,35 @@ function renderNav() {
 
 async function loadProfile() {
   profile = null;
+  myOrgs = [];
   if (!session) return;
   const { data } = await supabase.from("profiles").select("*").eq("id", session.user.id).single();
   profile = data;
+  // Aceita convites de instituições/empresas pendentes para este e-mail
+  try { await supabase.rpc("accept_my_invites"); } catch (_) {}
+  const { data: orgs } = await supabase
+    .from("org_members")
+    .select("org_id, role, org:organizations(id, kind, name, trade_name, cnpj)")
+    .eq("user_id", session.user.id);
+  myOrgs = orgs || [];
 }
+
+function validCnpj(raw) {
+  const c = String(raw || "").replace(/\D/g, "");
+  if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false;
+  const calc = (len) => {
+    let sum = 0, pos = len - 7;
+    for (let i = len; i >= 1; i--) { sum += Number(c[len - i]) * pos--; if (pos < 2) pos = 9; }
+    const r = sum % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  return calc(12) === Number(c[12]) && calc(13) === Number(c[13]);
+}
+
+const fmtCnpj = (raw) => {
+  const c = String(raw || "").replace(/\D/g, "");
+  return c.length === 14 ? `${c.slice(0,2)}.${c.slice(2,5)}.${c.slice(5,8)}/${c.slice(8,12)}-${c.slice(12)}` : raw;
+};
 
 // ---------- Página inicial pública + catálogo ----------
 const FEATURED_SLUG = "competencias-digitais-servico-publico";
@@ -194,6 +222,7 @@ async function viewCatalog() {
         <div class="step"><h3>O certificado é válido?</h3><p>Sim: cada certificado tem código único e pode ser verificado publicamente nesta plataforma, na página “Verificar certificado”.</p></div>
         <div class="step"><h3>Preciso estudar em horário fixo?</h3><p>Não. As aulas ficam disponíveis na sua conta e você avança no seu ritmo, pelo celular ou computador.</p></div>
         <div class="step"><h3>Sou professor. Como começo?</h3><p>Crie sua conta como professor, escolha o plano Gratuito e publique seu primeiro curso. Você pode subir de plano quando suas turmas crescerem.</p></div>
+        <div class="step"><h3>Ensino como empresa (PJ) ou represento uma instituição?</h3><p>Professores e escolas podem se cadastrar com CNPJ: nota fiscal, Pix na conta da empresa e equipe de instrutores. Instituições compram vagas por curso, convidam os profissionais e acompanham progresso e certificados num painel — inclusive com códigos de acesso em lote.</p></div>
       </div>
     </section>
 
@@ -335,6 +364,14 @@ async function viewCourse(slug) {
   document.getElementById("btn-enroll")?.addEventListener("click", async (e) => {
     e.target.disabled = true;
     const free = course.price_cents === 0;
+    // Curso pago: tenta usar vaga (assento) da instituição do aluno
+    if (!free) {
+      const { data: seatRes } = await supabase.rpc("enroll_with_seat", { p_course: course.id });
+      if (seatRes === "ok") {
+        toast("Matrícula confirmada pela sua instituição!");
+        return viewCourse(slug);
+      }
+    }
     const { error: err } = await supabase.from("enrollments").insert({
       course_id: course.id,
       user_id: session.user.id,
@@ -404,30 +441,58 @@ function viewSignup() {
       <label for="email">E-mail</label><input id="email" type="email" required autocomplete="email" />
       <label for="password">Senha (mínimo 8 caracteres)</label>
       <input id="password" type="password" required minlength="8" autocomplete="new-password" />
-      <label for="role">Quero entrar como</label>
-      <select id="role">
+      <label for="account-kind">Quero entrar como</label>
+      <select id="account-kind">
         <option value="aluno">Aluno — quero fazer cursos</option>
-        <option value="professor">Professor — quero criar e vender cursos</option>
+        <option value="professor_pf">Professor (pessoa física) — quero criar e vender cursos</option>
+        <option value="professor_pj">Professor / escola (pessoa jurídica) — CNPJ, equipe e nota fiscal</option>
+        <option value="instituicao">Instituição — quero capacitar minha equipe com vagas (assentos)</option>
       </select>
+      <div id="pj-fields" hidden>
+        <label for="org-name">Razão social</label><input id="org-name" autocomplete="organization" />
+        <label for="org-trade">Nome fantasia (como aparece para os alunos)</label><input id="org-trade" />
+        <label for="org-cnpj">CNPJ</label><input id="org-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" />
+        <p class="muted">Com CNPJ você emite nota fiscal, recebe por Pix na conta da empresa e pode convidar instrutores para a sua equipe. Instituições podem comprar vagas e acompanhar o progresso dos profissionais.</p>
+      </div>
       <button class="btn" type="submit">Criar conta</button>
       <p class="muted">Ao criar a conta, você concorda com o uso dos seus dados para operar a plataforma (LGPD). Você pode pedir a exclusão da conta a qualquer momento.</p>
       <p id="form-msg"></p>
     </form>`;
+  const kindSel = document.getElementById("account-kind");
+  kindSel.addEventListener("change", () => {
+    document.getElementById("pj-fields").hidden = !["professor_pj", "instituicao"].includes(kindSel.value);
+  });
   document.getElementById("signup-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const { error } = await supabase.auth.signUp({
+    const msg = document.getElementById("form-msg");
+    const kind = kindSel.value;
+    const isPj = ["professor_pj", "instituicao"].includes(kind);
+    const orgName = document.getElementById("org-name").value.trim();
+    const orgTrade = document.getElementById("org-trade").value.trim();
+    const orgCnpj = document.getElementById("org-cnpj").value.trim();
+    if (isPj) {
+      if (!orgName) return (msg.innerHTML = `<span class="error">Informe a razão social.</span>`);
+      if (!validCnpj(orgCnpj)) return (msg.innerHTML = `<span class="error">CNPJ inválido. Confira os números.</span>`);
+    }
+    const role = kind.startsWith("professor") ? "professor" : "aluno";
+    const { data, error } = await supabase.auth.signUp({
       email: document.getElementById("email").value.trim(),
       password: document.getElementById("password").value,
-      options: {
-        data: {
-          full_name: document.getElementById("name").value.trim(),
-          role: document.getElementById("role").value,
-        },
-      },
+      options: { data: { full_name: document.getElementById("name").value.trim(), role } },
     });
-    document.getElementById("form-msg").innerHTML = error
-      ? `<span class="error">${esc(error.message)}</span>`
-      : `<span class="success">Conta criada! Se pedirmos confirmação, verifique seu e-mail e depois entre.</span>`;
+    if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
+    if (isPj && data.session) {
+      const { error: orgErr } = await supabase.rpc("create_organization", {
+        p_kind: kind === "instituicao" ? "instituicao" : "empresa_professor",
+        p_name: orgName, p_trade_name: orgTrade, p_cnpj: orgCnpj.replace(/\D/g, ""),
+      });
+      if (orgErr) return (msg.innerHTML = `<span class="error">Conta criada, mas a organização falhou: ${esc(orgErr.message)} Entre e crie pela área correspondente.</span>`);
+      await loadProfile(); renderNav();
+      msg.innerHTML = `<span class="success">Conta ${kind === "instituicao" ? "da instituição" : "da empresa"} criada! Redirecionando…</span>`;
+      location.hash = kind === "instituicao" ? "#/instituicao" : "#/professor";
+      return;
+    }
+    msg.innerHTML = `<span class="success">Conta criada! Se pedirmos confirmação, verifique seu e-mail e depois entre.</span>`;
   });
 }
 
@@ -461,7 +526,31 @@ async function viewMyArea() {
     ${certs?.length
       ? certs.map((c) => `<div class="lesson-row"><span>${esc(c.course?.title || "")}</span><span class="badge">Código ${esc(c.code)}</span></div>`).join("")
       : '<p class="muted">Nenhum certificado ainda. Conclua um curso para emitir o seu.</p>'}
+    <h2>Recebeu um código da sua instituição?</h2>
+    <form id="code-form" class="panel" style="margin:12px 0">
+      <label for="access-code">Código de acesso</label>
+      <input id="access-code" placeholder="Ex.: TURMA2026" autocomplete="off" />
+      <button class="btn" type="submit">Usar código e me matricular</button>
+      <p id="code-msg"></p>
+    </form>
     <p class="muted">A sala de aula completa (vídeos, questionários e progresso) chega na etapa 2.1.</p>`;
+  document.getElementById("code-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = document.getElementById("access-code").value.trim();
+    const msg = document.getElementById("code-msg");
+    if (!code) return;
+    const { data, error } = await supabase.rpc("redeem_access_code", { p_code: code });
+    if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
+    const texts = {
+      ok: "Matrícula confirmada pela sua instituição! O curso já aparece em Meus cursos.",
+      invalido: "Código não encontrado. Confira e tente de novo.",
+      expirado: "Este código expirou. Peça um novo à sua instituição.",
+      esgotado: "Este código já atingiu o limite de usos. Peça um novo à sua instituição.",
+      sem_assento: "As vagas da sua instituição para este curso acabaram. Avise o responsável pela capacitação.",
+    };
+    msg.innerHTML = data === "ok" ? `<span class="success">${texts.ok}</span>` : `<span class="error">${esc(texts[data] || data)}</span>`;
+    if (data === "ok") { await loadProfile(); renderNav(); setTimeout(viewMyArea, 1200); }
+  });
 }
 
 // ---------- Professor ----------
@@ -477,6 +566,43 @@ async function viewTeacher() {
     supabase.from("subscriptions").select("*, plan:plans(name)").eq("user_id", session.user.id).order("created_at", { ascending: false }),
   ]);
   const box = document.getElementById("t");
+  const company = myOrgs.find((m) => m.org?.kind === "empresa_professor" && m.role === "admin");
+  let companyHtml = "";
+  if (company) {
+    const [{ data: members }, { data: invites }] = await Promise.all([
+      supabase.from("org_members").select("role, member:profiles!org_members_user_id_fkey(full_name)").eq("org_id", company.org_id),
+      supabase.from("org_invites").select("*").eq("org_id", company.org_id).eq("status", "pendente").order("created_at", { ascending: false }),
+    ]);
+    companyHtml = `
+    <h2>Minha empresa (pessoa jurídica)</h2>
+    <div class="panel" style="margin:12px 0">
+      <p><strong>${esc(company.org.trade_name || company.org.name)}</strong></p>
+      <p class="muted">${esc(company.org.name)} · CNPJ ${esc(fmtCnpj(company.org.cnpj))}</p>
+      <h3>Equipe</h3>
+      ${(members || []).map((m) => `<div class="lesson-row"><span>${esc(m.member?.full_name || "")}</span><span class="badge">${esc(m.role)}</span></div>`).join("")}
+      ${(invites || []).map((i) => `<div class="lesson-row"><span>${esc(i.email)} (convite pendente)</span><span class="badge warn">${esc(i.member_role)}</span></div>`).join("")}
+      <form id="team-invite" style="margin-top:12px">
+        <label for="team-email">Convidar instrutor (e-mail)</label>
+        <input id="team-email" type="email" required />
+        <button class="btn" type="submit">Enviar convite</button>
+        <p class="muted">O instrutor cria a conta com este e-mail e entra automaticamente na equipe.</p>
+        <p id="team-msg"></p>
+      </form>
+    </div>`;
+  } else {
+    companyHtml = `
+    <h2>Professor pessoa jurídica</h2>
+    <div class="panel" style="margin:12px 0">
+      <p>Você ensina como empresa ou escola? Cadastre seu CNPJ para emitir nota fiscal, receber por Pix na conta da empresa, montar equipe de instrutores e vender para instituições.</p>
+      <form id="company-form">
+        <label for="c-name">Razão social</label><input id="c-name" required />
+        <label for="c-trade">Nome fantasia</label><input id="c-trade" />
+        <label for="c-cnpj">CNPJ</label><input id="c-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" required />
+        <button class="btn" type="submit">Cadastrar minha empresa</button>
+        <p id="c-msg"></p>
+      </form>
+    </div>`;
+  }
   box.innerHTML = `
     <p><span class="badge">Plano: ${esc(subs?.[0]?.plan?.name || "Professor Gratuito")}</span>
        <span class="badge">${esc(subs?.[0]?.status || "gratuito")}</span></p>
@@ -484,7 +610,178 @@ async function viewTeacher() {
     ${courses?.length
       ? courses.map((c) => `<div class="lesson-row"><span>${esc(c.title)}</span><span class="badge ${c.status === "publicado" ? "ok" : "warn"}">${esc(c.status)}</span></div>`).join("")
       : '<p class="muted">Nenhum curso ainda.</p>'}
+    ${companyHtml}
     <p class="muted">O editor completo de cursos, módulos, aulas e questionários chega na etapa 2.1. Por enquanto, os cursos são criados pela administração.</p>`;
+  document.getElementById("team-invite")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("team-email").value.trim();
+    const { error } = await supabase.from("org_invites").insert({ org_id: company.org_id, email, member_role: "instrutor", created_by: session.user.id });
+    document.getElementById("team-msg").innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Convite registrado para ${esc(email)}.</span>`;
+    if (!error) setTimeout(viewTeacher, 1000);
+  });
+  document.getElementById("company-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cnpj = document.getElementById("c-cnpj").value.trim();
+    const msg = document.getElementById("c-msg");
+    if (!validCnpj(cnpj)) return (msg.innerHTML = `<span class="error">CNPJ inválido. Confira os números.</span>`);
+    const { error } = await supabase.rpc("create_organization", {
+      p_kind: "empresa_professor",
+      p_name: document.getElementById("c-name").value.trim(),
+      p_trade_name: document.getElementById("c-trade").value.trim(),
+      p_cnpj: cnpj.replace(/\D/g, ""),
+    });
+    if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
+    await loadProfile(); renderNav(); viewTeacher();
+  });
+}
+
+// ---------- Instituição (assentos) ----------
+async function viewInstitution() {
+  if (!session) return (location.hash = "#/entrar");
+  const inst = myOrgs.find((m) => m.org?.kind === "instituicao" && m.role === "admin");
+  if (!inst) {
+    app.innerHTML = `
+    <form class="panel" id="inst-form">
+      <h2>Cadastrar minha instituição</h2>
+      <p class="muted">Capacite sua equipe com vagas por curso: você convida os profissionais, acompanha o progresso e recebe os certificados da turma num painel só.</p>
+      <label for="i-name">Razão social / nome do órgão</label><input id="i-name" required />
+      <label for="i-trade">Nome de exibição</label><input id="i-trade" />
+      <label for="i-cnpj">CNPJ</label><input id="i-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00" required />
+      <button class="btn" type="submit">Criar conta da instituição</button>
+      <p id="i-msg"></p>
+    </form>`;
+    document.getElementById("inst-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cnpj = document.getElementById("i-cnpj").value.trim();
+      const msg = document.getElementById("i-msg");
+      if (!validCnpj(cnpj)) return (msg.innerHTML = `<span class="error">CNPJ inválido. Confira os números.</span>`);
+      const { error } = await supabase.rpc("create_organization", {
+        p_kind: "instituicao",
+        p_name: document.getElementById("i-name").value.trim(),
+        p_trade_name: document.getElementById("i-trade").value.trim(),
+        p_cnpj: cnpj.replace(/\D/g, ""),
+      });
+      if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
+      await loadProfile(); renderNav(); viewInstitution();
+    });
+    return;
+  }
+
+  const orgId = inst.org_id;
+  app.innerHTML = `<h1>${esc(inst.org.trade_name || inst.org.name)}</h1>
+    <p class="muted">${esc(inst.org.name)} · CNPJ ${esc(fmtCnpj(inst.org.cnpj))} · Painel da instituição</p>
+    <div id="inst"><p class="muted">Carregando…</p></div>`;
+
+  const [{ data: seats }, { data: orders }, { data: courses }, { data: invites }, { data: codes }, { data: enrolls }] = await Promise.all([
+    supabase.from("org_seats").select("*, course:courses(title)").eq("org_id", orgId),
+    supabase.from("seat_orders").select("*, course:courses(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
+    supabase.from("courses").select("id, title, price_cents").eq("status", "publicado").order("title"),
+    supabase.from("org_invites").select("*, course:courses(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
+    supabase.from("org_access_codes").select("*, course:courses(title)").eq("org_id", orgId).order("created_at", { ascending: false }),
+    supabase.from("enrollments").select("*, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)").eq("org_id", orgId).order("created_at", { ascending: false }),
+  ]);
+
+  const usedBy = (courseId) => (enrolls || []).filter((e) => e.course_id === courseId && e.status === "ativa").length;
+  const courseOptions = (courses || []).map((c) => `<option value="${c.id}">${esc(c.title)} (${money(c.price_cents)})</option>`).join("");
+
+  // Progresso por aluno
+  let progressHtml = "";
+  if (enrolls?.length) {
+    const userIds = [...new Set(enrolls.map((e) => e.user_id))];
+    const [{ data: progress }, { data: certs }, { data: allLessons }] = await Promise.all([
+      supabase.from("lesson_progress").select("lesson_id, user_id").in("user_id", userIds),
+      supabase.from("certificates").select("course_id, user_id, code").in("user_id", userIds),
+      supabase.from("public_lessons").select("id, module_id"),
+    ]);
+    const { data: modules } = await supabase.from("modules").select("id, course_id");
+    const lessonsOfCourse = (cid) => {
+      const mids = new Set((modules || []).filter((m) => m.course_id === cid).map((m) => m.id));
+      return (allLessons || []).filter((l) => mids.has(l.module_id)).length;
+    };
+    progressHtml = enrolls.map((e) => {
+      const total = lessonsOfCourse(e.course_id) || 0;
+      const done = (progress || []).filter((p) => p.user_id === e.user_id).length;
+      const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+      const cert = (certs || []).find((c) => c.user_id === e.user_id && c.course_id === e.course_id);
+      return `<div class="lesson-row"><span>${esc(e.student?.full_name || "")} — ${esc(e.course?.title || "")}</span>
+        <span class="badge ${cert ? "ok" : ""}">${cert ? `Certificado ${esc(cert.code)}` : `${pct}% concluído`}</span></div>`;
+    }).join("");
+  }
+
+  const box = document.getElementById("inst");
+  box.innerHTML = `
+    <h2>Vagas por curso (assentos)</h2>
+    ${seats?.length
+      ? seats.map((s) => `<div class="lesson-row"><span>${esc(s.course?.title || "")}</span><span class="badge ${s.total - usedBy(s.course_id) > 0 ? "ok" : "warn"}">${usedBy(s.course_id)} de ${s.total} vagas usadas</span></div>`).join("")
+      : '<p class="muted">Nenhuma vaga ainda. Solicite vagas abaixo para começar.</p>'}
+    <form id="seat-form" class="panel" style="margin:12px 0">
+      <h3>Solicitar vagas</h3>
+      <label for="seat-course">Curso</label><select id="seat-course">${courseOptions}</select>
+      <label for="seat-qty">Quantidade de profissionais</label><input id="seat-qty" type="number" min="1" value="10" required />
+      <button class="btn" type="submit">Solicitar vagas</button>
+      <p class="muted">O pagamento é por Pix (ou empenho, para órgãos públicos). Após a confirmação, as vagas são liberadas neste painel.</p>
+      <p id="seat-msg"></p>
+    </form>
+    ${orders?.length ? `<h3>Pedidos de vagas</h3>${orders.map((o) => `<div class="lesson-row"><span>${esc(o.course?.title || "")} — ${o.quantity} vagas</span><span class="badge ${o.status === "confirmado" ? "ok" : "warn"}">${esc(o.status)}</span></div>`).join("")}` : ""}
+
+    <h2>Convidar profissionais</h2>
+    <form id="invite-form" class="panel" style="margin:12px 0">
+      <label for="inv-email">E-mail do profissional</label><input id="inv-email" type="email" required />
+      <label for="inv-course">Curso (matrícula automática se houver vaga)</label><select id="inv-course"><option value="">Só entrar na instituição</option>${courseOptions}</select>
+      <button class="btn" type="submit">Registrar convite</button>
+      <p class="muted">O profissional cria a conta com este e-mail e entra automaticamente na instituição (e no curso, se houver vaga).</p>
+      <p id="inv-msg"></p>
+    </form>
+    ${invites?.length ? invites.map((i) => `<div class="lesson-row"><span>${esc(i.email)}${i.course ? ` — ${esc(i.course.title)}` : ""}</span><span class="badge ${i.status === "aceito" ? "ok" : "warn"}">${esc(i.status)}</span></div>`).join("") : ""}
+
+    <h2>Códigos de acesso em lote</h2>
+    <p class="muted">Para equipes com dificuldade de cadastro: gere um código, distribua internamente e cada profissional se matricula em Minha área, usando uma vaga.</p>
+    <form id="code-gen" class="panel" style="margin:12px 0">
+      <label for="cg-course">Curso</label><select id="cg-course">${courseOptions}</select>
+      <label for="cg-uses">Usos permitidos (nº de profissionais)</label><input id="cg-uses" type="number" min="1" value="10" required />
+      <button class="btn" type="submit">Gerar código</button>
+      <p id="cg-msg"></p>
+    </form>
+    ${codes?.length ? codes.map((c) => `<div class="lesson-row"><span><strong>${esc(c.code)}</strong> — ${esc(c.course?.title || "")}</span><span class="badge">${c.uses}/${c.max_uses} usos</span></div>`).join("") : ""}
+
+    <h2>Progresso da equipe</h2>
+    ${progressHtml || '<p class="muted">Nenhum profissional matriculado ainda.</p>'}`;
+
+  document.getElementById("seat-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { error } = await supabase.from("seat_orders").insert({
+      org_id: orgId,
+      course_id: Number(document.getElementById("seat-course").value),
+      quantity: Number(document.getElementById("seat-qty").value),
+    });
+    document.getElementById("seat-msg").innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Pedido registrado. Aguarde a confirmação do pagamento para as vagas serem liberadas.</span>`;
+    if (!error) setTimeout(viewInstitution, 1200);
+  });
+  document.getElementById("invite-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const courseVal = document.getElementById("inv-course").value;
+    const { error } = await supabase.from("org_invites").insert({
+      org_id: orgId,
+      course_id: courseVal ? Number(courseVal) : null,
+      email: document.getElementById("inv-email").value.trim(),
+      member_role: "profissional",
+      created_by: session.user.id,
+    });
+    document.getElementById("inv-msg").innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Convite registrado.</span>`;
+    if (!error) setTimeout(viewInstitution, 1000);
+  });
+  document.getElementById("code-gen").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = "EQUIPE-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const { error } = await supabase.from("org_access_codes").insert({
+      org_id: orgId,
+      course_id: Number(document.getElementById("cg-course").value),
+      code,
+      max_uses: Number(document.getElementById("cg-uses").value),
+    });
+    document.getElementById("cg-msg").innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Código gerado: <strong>${code}</strong></span>`;
+    if (!error) setTimeout(viewInstitution, 1500);
+  });
 }
 
 // ---------- Admin ----------
@@ -496,10 +793,15 @@ async function viewAdmin() {
   }
   app.innerHTML = `<h1>Administração</h1><div id="a"><p class="muted">Carregando…</p></div>`;
   const counts = {};
-  for (const table of ["profiles", "courses", "enrollments", "leads", "payments"]) {
+  for (const table of ["profiles", "courses", "enrollments", "leads", "payments", "organizations"]) {
     const { count } = await supabase.from(table).select("*", { count: "exact", head: true });
     counts[table] = count ?? 0;
   }
+  const { data: seatOrders } = await supabase
+    .from("seat_orders")
+    .select("id, quantity, created_at, course:courses(title), org:organizations(name, trade_name)")
+    .eq("status", "pendente")
+    .order("created_at");
   const { data: pending } = await supabase
     .from("enrollments")
     .select("id, created_at, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)")
@@ -513,7 +815,17 @@ async function viewAdmin() {
       <article class="card"><h3>${counts.enrollments}</h3><p class="meta">matrículas</p></article>
       <article class="card"><h3>${counts.leads}</h3><p class="meta">interessados (leads)</p></article>
       <article class="card"><h3>${counts.payments}</h3><p class="meta">pagamentos</p></article>
+      <article class="card"><h3>${counts.organizations}</h3><p class="meta">organizações (PJ/instituições)</p></article>
     </div>
+    <h2>Pedidos de vagas de instituições</h2>
+    ${seatOrders?.length
+      ? `<table><tr><th>Instituição</th><th>Curso</th><th>Vagas</th><th>Data</th><th></th></tr>${seatOrders
+          .map(
+            (o) => `<tr><td>${esc(o.org?.trade_name || o.org?.name || "")}</td><td>${esc(o.course?.title || "")}</td><td>${o.quantity}</td><td>${new Date(o.created_at).toLocaleDateString("pt-BR")}</td>
+            <td><button class="btn" data-seat="${o.id}">Confirmar e liberar vagas</button></td></tr>`
+          )
+          .join("")}</table>`
+      : '<p class="muted">Nenhum pedido de vagas pendente.</p>'}
     <h2>Matrículas aguardando confirmação</h2>
     ${pending?.length
       ? `<table><tr><th>Aluno</th><th>Curso</th><th>Data</th><th></th></tr>${pending
@@ -533,6 +845,14 @@ async function viewAdmin() {
         .eq("id", btn.dataset.confirm);
       toast(error ? `Erro: ${error.message}` : "Matrícula liberada.");
       if (!error) viewAdmin();
+    })
+  );
+  box.querySelectorAll("[data-seat]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      const { data, error } = await supabase.rpc("confirm_seat_order", { p_order: Number(btn.dataset.seat) });
+      toast(error ? `Erro: ${error.message}` : data === "ok" ? "Vagas liberadas para a instituição." : `Não foi possível: ${data}`);
+      if (!error && data === "ok") viewAdmin();
     })
   );
 }
@@ -574,6 +894,7 @@ function route() {
     case "planos": return configured ? viewPlans() : viewCatalog();
     case "minha-area": return viewMyArea();
     case "professor": return viewTeacher();
+    case "instituicao": return viewInstitution();
     case "admin": return viewAdmin();
     case "verificar": return configured ? viewVerify() : viewCatalog();
     default: return viewCatalog();
