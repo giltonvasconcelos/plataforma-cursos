@@ -1206,9 +1206,11 @@ async function init() {
     const { data } = await supabase.auth.getSession();
     session = data.session;
     await loadProfile();
+    if (session) document.dispatchEvent(new Event("pwa:logado"));
     supabase.auth.onAuthStateChange(async (_event, newSession) => {
       session = newSession;
       await loadProfile();
+      if (session && _event === "SIGNED_IN") document.dispatchEvent(new Event("pwa:logado"));
       renderNav();
       if (_event === "PASSWORD_RECOVERY") { location.hash = "#/nova-senha"; return; }
       route();
@@ -1221,31 +1223,80 @@ async function init() {
 window.addEventListener("hashchange", route);
 init();
 
-/* ---------- PWA: botão de instalação ---------- */
+/* ---------- PWA: botão de instalação + convite (banner) ---------- */
 (function () {
   let deferredPrompt = null;
   const wrap = () => document.getElementById("install-wrap");
-  const btn = () => document.getElementById("btn-instalar");
+  const banner = () => document.getElementById("install-banner");
   const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const CHAVE_DISPENSA = "pwa-banner-dispensado-em";
+  const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000; // 14 dias
+  let bannerMostrado = false;
+
+  function dispensadoRecentemente() {
+    try {
+      const t = Number(localStorage.getItem(CHAVE_DISPENSA) || 0);
+      return t > 0 && (Date.now() - t) < COOLDOWN_MS;
+    } catch (e) { return false; }
+  }
+  function registrarDispensa() {
+    try { localStorage.setItem(CHAVE_DISPENSA, String(Date.now())); } catch (e) {}
+  }
+  function podeMostrar() {
+    return !standalone && !bannerMostrado && !dispensadoRecentemente() && (deferredPrompt || isIOS);
+  }
+  function mostrarBanner() {
+    if (!podeMostrar() || !banner()) return;
+    if (isIOS && !deferredPrompt) {
+      const sub = document.getElementById("install-banner-sub");
+      if (sub) sub.textContent = "Toque em Compartilhar e depois em Adicionar à Tela de Início.";
+      const b = document.getElementById("btn-banner-instalar");
+      if (b) b.hidden = true;
+    }
+    banner().hidden = false;
+    bannerMostrado = true;
+  }
+  function esconderBanner() { if (banner()) banner().hidden = true; }
+
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
     if (!standalone && wrap()) wrap().hidden = false;
+    // Momento oportuno: se a pessoa já está logada, convida logo; senão, aguarda engajamento
+    if (window.__pwaLogado) setTimeout(mostrarBanner, 1500);
   });
   document.addEventListener("click", async (e) => {
-    if (e.target && e.target.id === "btn-instalar" && deferredPrompt) {
+    if (!e.target) return;
+    if ((e.target.id === "btn-instalar" || e.target.id === "btn-banner-instalar") && deferredPrompt) {
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice.catch(() => null);
-      if (choice && choice.outcome === "accepted" && wrap()) wrap().hidden = true;
+      if (choice && choice.outcome === "accepted") {
+        if (wrap()) wrap().hidden = true;
+        esconderBanner();
+      } else {
+        registrarDispensa();
+        esconderBanner();
+      }
       deferredPrompt = null;
     }
+    if (e.target.id === "btn-banner-depois") {
+      registrarDispensa();
+      esconderBanner();
+    }
   });
-  window.addEventListener("appinstalled", () => { if (wrap()) wrap().hidden = true; });
+  window.addEventListener("appinstalled", () => { if (wrap()) wrap().hidden = true; esconderBanner(); });
   if (isIOS && !standalone) {
     const hint = document.getElementById("ios-hint");
     if (hint) hint.hidden = false;
   }
+  // Convite após login (momento de maior engajamento)
+  document.addEventListener("pwa:logado", () => {
+    window.__pwaLogado = true;
+    setTimeout(mostrarBanner, 1500);
+  });
+  // Sem login: convite após 25s de navegação (evita interromper a chegada)
+  setTimeout(mostrarBanner, 25000);
 })();
 
 /* ---------- PWA: aviso de conexão ---------- */
