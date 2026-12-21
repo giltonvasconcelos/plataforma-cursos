@@ -1220,3 +1220,47 @@ async function init() {
 
 window.addEventListener("hashchange", route);
 init();
+
+/* ---------- PWA: botão de instalação ---------- */
+(function () {
+  let deferredPrompt = null;
+  const wrap = () => document.getElementById("install-wrap");
+  const btn = () => document.getElementById("btn-instalar");
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!standalone && wrap()) wrap().hidden = false;
+  });
+  document.addEventListener("click", async (e) => {
+    if (e.target && e.target.id === "btn-instalar" && deferredPrompt) {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice.catch(() => null);
+      if (choice && choice.outcome === "accepted" && wrap()) wrap().hidden = true;
+      deferredPrompt = null;
+    }
+  });
+  window.addEventListener("appinstalled", () => { if (wrap()) wrap().hidden = true; });
+  if (isIOS && !standalone) {
+    const hint = document.getElementById("ios-hint");
+    if (hint) hint.hidden = false;
+  }
+})();
+
+/* ---------- PWA: aviso de conexão ---------- */
+(function () {
+  function avisar() {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    if (!navigator.onLine) {
+      t.textContent = "Você está sem conexão. Alguns conteúdos podem não carregar.";
+      t.hidden = false;
+    } else {
+      t.hidden = true;
+    }
+  }
+  window.addEventListener("offline", avisar);
+  window.addEventListener("online", avisar);
+  document.addEventListener("DOMContentLoaded", avisar);
+})();

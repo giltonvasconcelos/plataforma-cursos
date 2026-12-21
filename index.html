@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Plataforma de Cursos</title>
   <meta name="description" content="Cursos, treinamentos e capacitações com certificado." />
+  <meta name="theme-color" content="#16324f" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cursos GV" />
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
@@ -25,7 +32,14 @@
 
   <footer class="footer">
     <p><span id="footer-name">Plataforma de Cursos</span> · <a href="#/planos">Planos para professores</a> · <a href="#/verificar">Verificar certificado</a> · <a href="privacidade.html">Privacidade (LGPD)</a> · <a href="termos.html">Termos de Uso</a></p>
+    <p id="install-wrap" hidden><button id="btn-instalar" class="btn btn-sm" type="button">Instalar aplicativo</button></p>
+    <p id="ios-hint" class="small" hidden>Para instalar no iPhone: toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>.</p>
   </footer>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+  </script>
 
   <div id="toast" class="toast" hidden></div>
 
