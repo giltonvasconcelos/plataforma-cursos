@@ -1244,13 +1244,17 @@ init();
     try { localStorage.setItem(CHAVE_DISPENSA, String(Date.now())); } catch (e) {}
   }
   function podeMostrar() {
-    return !standalone && !bannerMostrado && !dispensadoRecentemente() && (deferredPrompt || isIOS);
+    return !standalone && !bannerMostrado && !dispensadoRecentemente();
   }
   function mostrarBanner() {
     if (!podeMostrar() || !banner()) return;
-    if (isIOS && !deferredPrompt) {
+    if (!deferredPrompt) {
+      // Sem prompt nativo (ex.: iPhone ou navegador que ainda não liberou a instalação):
+      // o convite vira instrução, sem botão que não funcionaria
       const sub = document.getElementById("install-banner-sub");
-      if (sub) sub.textContent = "Toque em Compartilhar e depois em Adicionar à Tela de Início.";
+      if (sub) sub.textContent = isIOS
+        ? "Toque em Compartilhar e depois em Adicionar à Tela de Início."
+        : "Toque no menu do navegador (⋮) e escolha Instalar aplicativo.";
       const b = document.getElementById("btn-banner-instalar");
       if (b) b.hidden = true;
     }
