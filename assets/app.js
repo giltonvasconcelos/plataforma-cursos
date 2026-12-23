@@ -33,6 +33,7 @@ function renderNav() {
   if (!session) {
     topnav.innerHTML = `
       <a href="#/">Início</a>
+      <a href="#/cursos">Cursos</a>
       <a href="#/trilhas">Trilhas</a>
       <a href="#/planos">Para professores</a>
       <a href="#/entrar">Entrar</a>
@@ -43,6 +44,7 @@ function renderNav() {
   const isInstAdmin = myOrgs.some((m) => m.org?.kind === "instituicao" && m.role === "admin");
   topnav.innerHTML = `
     <a href="#/">Início</a>
+    <a href="#/cursos">Cursos</a>
     <a href="#/trilhas">Trilhas</a>
     <a href="#/minha-area">Minha área</a>
     ${role === "professor" || role === "admin" ? '<a href="#/professor">Professor</a>' : ""}
@@ -331,10 +333,58 @@ function trackCard(t) {
 }
 
 // ---------- Trilhas ----------
+
+async function viewCourses() {
+  app.innerHTML = `
+    <section class="landing-hero">
+      <p class="eyebrow">Catálogo</p>
+      <h1>Cursos disponíveis</h1>
+      <p>Capacitação on-line com aulas em vídeo, apostilas, questionários com gabarito comentado e certificado verificável. Estude pelo celular ou computador, no seu ritmo.</p>
+      <div class="hero-selos"><span class="hero-selo"><b>+</b> certificado verificável</span><span class="hero-selo"><b>+</b> progresso salvo</span><span class="hero-selo"><b>+</b> conta gratuita</span></div>
+    </section>
+    <section class="section"><h2>Todos os cursos</h2>
+      <p class="lead">Escolha um curso para ver módulos, carga horária e se matricular.</p>
+      <div id="catalog"><p class="muted">Carregando cursos…</p></div>
+    </section>
+    <section class="section"><h2>Como funciona</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail, sem cartão.</p></div>
+        <div class="step"><div class="num">2</div><h3>Matricule-se e estude</h3><p>Aulas, apostilas e questionários por módulo, com nota mínima 6,0 e refazer liberado.</p></div>
+        <div class="step"><div class="num">3</div><h3>Receba o certificado</h3><p>Certificado com código que qualquer pessoa pode verificar na plataforma.</p></div>
+      </div>
+    </section>
+    <section class="cta-band"><h2>Não sabe por onde começar?</h2>
+      <p>Faça o diagnóstico gratuito de competências digitais e receba a indicação do ponto de partida.</p>
+      <a class="btn light big" href="https://forms.gle/yjiPD1kvsv84UaHt6" target="_blank" rel="noopener">Fazer o diagnóstico</a>
+    </section>`;
+  const { data: courses, error } = await supabase.from("courses")
+    .select("id, slug, title, subtitle, category, price_cents, featured, owner:profiles!courses_owner_id_fkey(full_name, school)")
+    .eq("status", "publicado").order("featured", { ascending: false }).order("created_at", { ascending: false });
+  const box = document.getElementById("catalog");
+  if (error) box.innerHTML = `<p class="error">Não foi possível carregar os cursos: ${esc(error.message)}</p>`;
+  else if (!courses.length) box.innerHTML = '<p class="muted">Nenhum curso publicado ainda.</p>';
+  else box.innerHTML = `<div class="grid">${courses.map((c) => `<article class="card"><span class="badge">${esc(c.category || "Curso")}</span><h3>${esc(c.title)}</h3><p class="meta">${esc(c.subtitle || "")}</p><p class="meta">com ${esc(c.owner?.school || c.owner?.full_name || "professor")}</p><div class="spacer"></div><p class="price">${money(c.price_cents)}</p><a class="btn" href="#/curso/${esc(c.slug)}">Ver curso</a></article>`).join("")}</div>`;
+}
+
 async function viewTracks() {
-  app.innerHTML = `<section class="hero"><h1>Trilhas de aprendizagem</h1>
-    <p>Programas de capacitação continuada: siga os cursos em sequência e conquiste o certificado da trilha.</p></section>
-    <div id="tracks"><p class="muted">Carregando…</p></div>`;
+  app.innerHTML = `
+    <section class="landing-hero">
+      <p class="eyebrow">Capacitação continuada</p>
+      <h1>Trilhas de aprendizagem</h1>
+      <p>Programas completos, no estilo das escolas de governo: cursos em sequência lógica, certificado a cada curso e certificado da trilha ao final.</p>
+      <div class="hero-selos"><span class="hero-selo"><b>+</b> sequência guiada</span><span class="hero-selo"><b>+</b> certificado por curso</span><span class="hero-selo"><b>+</b> certificado da trilha</span></div>
+    </section>
+    <section class="section"><h2>Trilhas disponíveis</h2>
+      <p class="lead">Escolha uma trilha para ver os cursos que a compõem e se matricular no programa completo.</p>
+      <div id="tracks"><p class="muted">Carregando…</p></div>
+    </section>
+    <section class="section"><h2>Por que seguir uma trilha?</h2>
+      <div class="grid">
+        <article class="card benefit"><div class="icon">≡</div><h3>Ordem certa de estudo</h3><p>Você não precisa adivinhar o próximo passo: a sequência já vem organizada, do fundamento à prática.</p></article>
+        <article class="card benefit"><div class="icon">✓</div><h3>Comprovação completa</h3><p>Certificado verificável em cada curso e, ao concluir todos, o certificado da trilha inteira.</p></article>
+        <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo</h3><p>Progresso salvo na sua conta: pare e continue de onde estava, pelo celular ou computador.</p></article>
+      </div>
+    </section>`;
   const { data: tracks, error } = await supabase
     .from("tracks").select("*, track_courses(count)").eq("status", "publicado")
     .order("featured", { ascending: false }).order("created_at", { ascending: false });
@@ -1170,9 +1220,25 @@ function viewSignup() {
 
 // ---------- Planos ----------
 async function viewPlans() {
-  app.innerHTML = `<section class="hero"><h1>Planos para professores</h1>
-    <p>Crie sua escola on-line, publique cursos e acompanhe seus alunos. Comece grátis.</p></section>
-    <div id="plans"><p class="muted">Carregando planos…</p></div>`;
+  app.innerHTML = `
+    <section class="landing-hero">
+      <p class="eyebrow">Para quem ensina</p>
+      <h1>Planos para professores e instituições</h1>
+      <p>Crie sua escola on-line, publique cursos, matricule turmas, aplique questionários e emita certificados verificáveis — sem montar site nem contratar hospedagem.</p>
+      <div class="hero-selos"><span class="hero-selo"><b>+</b> comece grátis</span><span class="hero-selo"><b>+</b> Pix e nota fiscal PJ</span><span class="hero-selo"><b>+</b> painel de alunos</span></div>
+      <div class="actions"><a class="btn light big" href="#/cadastro">Criar conta de professor</a></div>
+    </section>
+    <section class="section"><h2>Escolha seu plano</h2>
+      <p class="lead">Ser aluno é sempre gratuito. Os planos são para quem oferece cursos — comece pelo Gratuito e suba quando suas turmas crescerem.</p>
+      <div id="plans"><p class="muted">Carregando planos…</p></div>
+    </section>
+    <section class="section"><h2>O que a plataforma faz por você</h2>
+      <div class="grid">
+        <article class="card benefit"><div class="icon">▸</div><h3>Sala de aula pronta</h3><p>Aulas em vídeo e texto, apostilas, questionários com nota mínima e progresso por aluno.</p></article>
+        <article class="card benefit"><div class="icon">✓</div><h3>Certificados verificáveis</h3><p>Cada certificado tem código público de verificação, com a identidade da sua escola.</p></article>
+        <article class="card benefit"><div class="icon">▦</div><h3>Turmas e instituições</h3><p>Vagas para equipes inteiras, códigos de acesso em lote e acompanhamento de progresso.</p></article>
+      </div>
+    </section>`;
   const { data: plans, error } = await supabase.from("plans").select("*").eq("active", true).order("sort");
   const box = document.getElementById("plans");
   if (error) return (box.innerHTML = `<p class="error">${esc(error.message)}</p>`);
@@ -1747,6 +1813,7 @@ function route() {
     case "curso": return viewCourse(param);
     case "sala": return configured ? viewClassroom(param, sub === "aula" ? subParam : null) : viewCatalog();
     case "certificado": return configured ? viewCertificate(param) : viewCatalog();
+    case "cursos": return configured ? viewCourses() : viewCatalog();
     case "trilhas": return configured ? viewTracks() : viewCatalog();
     case "trilha": return viewTrack(param);
     case "entrar": return configured ? viewLogin() : viewCatalog();
