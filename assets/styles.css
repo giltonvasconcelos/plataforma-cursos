@@ -319,3 +319,8 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .card{border-radius:18px}
 .btn{border-radius:999px}
 @media(max-width:700px){.landing-hero{padding:36px 22px}.landing-hero h1{font-size:2rem}}
+
+/* Home fiel a previa aprovada */
+.landing-hero{border-radius:0;margin:-24px calc(50% - 50vw) 0;padding:64px max(5%,calc(50vw - 640px)) 72px}
+.landing-hero h1{font-size:3.2rem}
+@media(max-width:700px){.landing-hero{padding:44px 6% 52px}.landing-hero h1{font-size:2.25rem}}
