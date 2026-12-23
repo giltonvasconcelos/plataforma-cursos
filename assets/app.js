@@ -122,6 +122,7 @@ async function viewCatalog() {
       <p class="eyebrow">Cursos on-line com certificado</p>
       <h1>Invista em você: capacitação de verdade, no seu ritmo, de onde estiver</h1>
       <p>Chega de curso que não ensina e certificado que ninguém reconhece. Na ${esc(PLATFORM_NAME)} você estuda com aulas em vídeo, apostilas completas e questionários com gabarito comentado — e sai com um <strong>certificado verificável</strong> para comprovar o que aprendeu. Pelo celular ou computador, sem mensalidade para ser aluno.</p>
+      <div class="hero-selos"><span class="hero-selo"><b>+</b> certificado 30h</span><span class="hero-selo"><b>+</b> no seu ritmo</span><span class="hero-selo"><b>+</b> pelo celular</span></div>
       <div class="actions">
         <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
         <a class="btn ghost big" href="#/curso/${FEATURED_SLUG}" id="hero-course-link">Conhecer o curso em destaque</a>
