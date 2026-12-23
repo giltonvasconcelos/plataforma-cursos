@@ -1538,6 +1538,55 @@ async function viewAdmin() {
     .select("id, created_at, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)")
     .eq("status", "pendente")
     .order("created_at");
+
+  // Alunos matriculados e progresso (admin)
+  const { data: enrollsAll } = await supabase
+    .from("enrollments")
+    .select("id, user_id, course_id, status, created_at, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)")
+    .order("created_at", { ascending: false });
+  let alunosHtml = '<p class="muted">Nenhuma matrícula ainda.</p>';
+  if (enrollsAll?.length) {
+    const userIds = [...new Set(enrollsAll.map((e) => e.user_id))];
+    const [{ data: progress }, { data: certs }, { data: attempts }, { data: allLessons }, { data: modules }] = await Promise.all([
+      supabase.from("lesson_progress").select("lesson_id, user_id").in("user_id", userIds),
+      supabase.from("certificates").select("course_id, user_id, code").in("user_id", userIds),
+      supabase.from("quiz_attempts").select("user_id, score, total, passed").in("user_id", userIds),
+      supabase.from("public_lessons").select("id, module_id"),
+      supabase.from("modules").select("id, course_id"),
+    ]);
+    const lessonsOfCourse = (cid) => {
+      const mids = new Set((modules || []).filter((m) => m.course_id === cid).map((m) => m.id));
+      return new Set((allLessons || []).filter((l) => mids.has(l.module_id)).map((l) => l.id));
+    };
+    const linhas = enrollsAll.map((e) => {
+      const ids = lessonsOfCourse(e.course_id);
+      const total = ids.size;
+      const done = (progress || []).filter((pr) => pr.user_id === e.user_id && ids.has(pr.lesson_id)).length;
+      const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
+      const cert = (certs || []).find((c) => c.user_id === e.user_id && c.course_id === e.course_id);
+      const tent = (attempts || []).filter((a) => a.user_id === e.user_id);
+      const aprov = tent.filter((a) => a.passed).length;
+      return { nome: e.student?.full_name || "(sem nome)", curso: e.course?.title || "", status: e.status,
+        data: new Date(e.created_at).toLocaleDateString("pt-BR"), done, total, pct,
+        cert: cert ? cert.code : "", tent: tent.length, aprov };
+    });
+    alunosHtml = `
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+        <input id="busca-aluno" type="search" placeholder="Buscar aluno ou curso…" style="flex:1;min-width:220px" />
+        <button class="btn secondary" id="exportar-alunos" type="button">Exportar CSV</button>
+      </div>
+      <div style="overflow-x:auto"><table id="tabela-alunos">
+        <tr><th>Aluno</th><th>Curso</th><th>Matrícula</th><th>Status</th><th>Progresso</th><th>Questionários</th><th>Certificado</th></tr>
+        ${linhas.map((l) => `<tr data-busca="${esc((l.nome + " " + l.curso).toLowerCase())}">
+          <td>${esc(l.nome)}</td><td>${esc(l.curso)}</td><td>${l.data}</td>
+          <td><span class="badge ${l.status === "ativa" ? "ok" : "warn"}">${esc(l.status)}</span></td>
+          <td><div style="background:#e3ebf5;border-radius:999px;height:10px;min-width:110px"><div style="background:#2e9e63;height:10px;border-radius:999px;width:${l.pct}%"></div></div>
+          <small>${l.done}/${l.total} aulas · ${l.pct}%</small></td>
+          <td>${l.tent} tentativa(s) · ${l.aprov} aprovação(ões)</td>
+          <td>${l.cert ? `<span class="badge ok">${esc(l.cert)}</span>` : "—"}</td></tr>`).join("")}
+      </table></div>`;
+    window.__alunosLinhas = linhas;
+  }
   const box = document.getElementById("a");
   box.innerHTML = `
     <div class="grid">
@@ -1548,6 +1597,8 @@ async function viewAdmin() {
       <article class="card"><h3>${counts.payments}</h3><p class="meta">pagamentos</p></article>
       <article class="card"><h3>${counts.organizations}</h3><p class="meta">organizações (PJ/instituições)</p></article>
     </div>
+    <h2>Alunos matriculados e progresso</h2>
+    ${alunosHtml}
     <h2>Pedidos de vagas de instituições</h2>
     ${seatOrders?.length
       ? `<table><tr><th>Instituição</th><th>Curso/Trilha</th><th>Vagas</th><th>Data</th><th></th></tr>${seatOrders
@@ -1608,6 +1659,23 @@ async function viewAdmin() {
     if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
     const { error: err2 } = await supabase.from("track_courses").insert(chosen.map((cid, i) => ({ track_id: tr.id, course_id: cid, position: i + 1, required: true })));
     if (err2) return (msg.innerHTML = `<span class="error">${esc(err2.message)}</span>`);
+
+  const busca = document.getElementById("busca-aluno");
+  if (busca) busca.addEventListener("input", () => {
+    const q = busca.value.toLowerCase();
+    document.querySelectorAll("#tabela-alunos tr[data-busca]").forEach((tr) => {
+      tr.style.display = tr.dataset.busca.includes(q) ? "" : "none";
+    });
+  });
+  const exp = document.getElementById("exportar-alunos");
+  if (exp) exp.addEventListener("click", () => {
+    const linhas = window.__alunosLinhas || [];
+    const csv = "Aluno;Curso;Matricula;Status;Aulas concluidas;Total de aulas;Progresso %;Tentativas;Aprovacoes;Certificado\n" +
+      linhas.map((l) => [l.nome, l.curso, l.data, l.status, l.done, l.total, l.pct, l.tent, l.aprov, l.cert].join(";")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "alunos-progresso.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
     toast("Trilha criada!"); viewAdmin();
   });
   box.querySelectorAll("[data-confirm]").forEach((btn) =>
