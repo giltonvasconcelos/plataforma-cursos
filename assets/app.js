@@ -185,62 +185,12 @@ async function viewCatalog() {
     </section>
 
     <section class="section">
-      <h2>Para quem é esta plataforma?</h2>
-      <p class="lead">Se você quer crescer profissionalmente sem depender de horário fixo nem de mensalidade, aqui é o seu lugar.</p>
-      <div class="grid">
-        <article class="card benefit"><div class="icon">§</div><h3>Servidores públicos</h3><p>Capacitação continuada com certificado para progressão, avaliação de desempenho e currículo — conteúdo direto das fontes oficiais que regem o seu trabalho.</p></article>
-        <article class="card benefit"><div class="icon">↗</div><h3>Quem busca uma oportunidade</h3><p>Qualificação comprovável para concursos, seleções e o mercado de trabalho: você estuda, é avaliado e recebe o certificado.</p></article>
-        <article class="card benefit"><div class="icon">✎</div><h3>Professores e especialistas</h3><p>Transforme seu conhecimento em curso: publique, matricule alunos, aplique questionários e emita certificados sem montar site.</p></article>
-        <article class="card benefit"><div class="icon">▦</div><h3>Escolas e instituições</h3><p>Capacite equipes inteiras com trilhas organizadas, acompanhamento de progresso e certificados padronizados.</p></article>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2>O que você conquista</h2>
-      <p class="lead">Não é só assistir a aulas: é sair daqui com conhecimento aplicado e comprovação na mão.</p>
-      <div class="grid">
-        <article class="card benefit"><div class="icon">✓</div><h3>Certificado verificável</h3><p>Ao concluir o curso, você recebe certificado com código que qualquer pessoa pode conferir aqui na plataforma — credibilidade de verdade.</p></article>
-        <article class="card benefit"><div class="icon">▸</div><h3>Aulas em vídeo e apostilas</h3><p>Conteúdo em vídeo, leituras guiadas e apostilas completas com ilustrações e exercícios para revisar quando quiser.</p></article>
-        <article class="card benefit"><div class="icon">?</div><h3>Questionários com gabarito comentado</h3><p>Exercícios em cada módulo com explicação de cada alternativa e nota mínima de aprovação — você sabe exatamente o que já dominou.</p></article>
-        <article class="card benefit"><div class="icon">≡</div><h3>Trilhas organizadas</h3><p>Módulos em sequência lógica, do fundamento à prática, sem se perder no meio do caminho.</p></article>
-        <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo, sem mensalidade</h3><p>Estude de madrugada, no intervalo do trabalho ou no fim de semana. Seu progresso fica salvo — e ser aluno não custa nada.</p></article>
-        <article class="card benefit"><div class="icon">✎</div><h3>Fontes oficiais</h3><p>Conteúdo baseado em fontes públicas e verificáveis — legislação, órgãos oficiais e boas práticas reconhecidas.</p></article>
-      </div>
-    </section>
-
-    <section class="section">
       <h2>Como funciona</h2>
       <p class="lead">Três passos e você já está estudando.</p>
       <div class="steps">
         <div class="step"><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail. Sem cartão, sem compromisso.</p></div>
         <div class="step"><div class="num">2</div><h3>Matricule-se e estude</h3><p>Escolha o curso, assista às aulas, leia as apostilas e responda aos questionários no seu ritmo.</p></div>
         <div class="step"><div class="num">3</div><h3>Receba seu certificado</h3><p>Ao concluir e atingir a nota mínima, seu certificado é emitido com código de verificação pública.</p></div>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2>Planos para professores e instituições</h2>
-      <p class="lead">Quer ensinar? Crie sua escola on-line, publique cursos e acompanhe seus alunos. Ser aluno é sempre gratuito — os planos são para quem oferece cursos.</p>
-      <div id="home-plans"><p class="muted">Carregando planos…</p></div>
-      <p class="muted">Dúvida sobre qual plano escolher? Comece pelo <strong>Gratuito</strong> e suba de plano quando suas turmas crescerem. <a href="#/planos">Ver detalhes dos planos</a>.</p>
-    </section>
-
-    <section class="teacher-band">
-      <div>
-        <h2>É professor ou representa uma instituição?</h2>
-        <p>Publique seus cursos, matricule turmas, aplique questionários e emita certificados sem montar site nem contratar hospedagem. Comece grátis.</p>
-      </div>
-      <a class="btn big" href="#/cadastro">Criar conta de professor</a>
-    </section>
-
-    <section class="section">
-      <h2>Perguntas frequentes</h2>
-      <div class="steps">
-        <div class="step"><h3>Ser aluno custa alguma coisa?</h3><p>Não. Criar conta e estudar é gratuito. Alguns cursos futuros podem ser pagos, sempre com o preço informado antes da matrícula.</p></div>
-        <div class="step"><h3>O certificado é válido?</h3><p>Sim: cada certificado tem código único e pode ser verificado publicamente nesta plataforma, na página “Verificar certificado”.</p></div>
-        <div class="step"><h3>Preciso estudar em horário fixo?</h3><p>Não. As aulas ficam disponíveis na sua conta e você avança no seu ritmo, pelo celular ou computador.</p></div>
-        <div class="step"><h3>Sou professor. Como começo?</h3><p>Crie sua conta como professor, escolha o plano Gratuito e publique seu primeiro curso. Você pode subir de plano quando suas turmas crescerem.</p></div>
-        <div class="step"><h3>Ensino como empresa (PJ) ou represento uma instituição?</h3><p>Professores e escolas podem se cadastrar com CNPJ: nota fiscal, Pix na conta da empresa e equipe de instrutores. Instituições compram vagas por curso, convidam os profissionais e acompanham progresso e certificados num painel — inclusive com códigos de acesso em lote.</p></div>
       </div>
     </section>
 
