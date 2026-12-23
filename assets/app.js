@@ -482,7 +482,9 @@ async function viewCourse(slug) {
 
   const cta = !session
     ? `<a class="btn" href="#/cadastro">Criar conta para se matricular</a>`
-    : enrollment?.status === "ativa"
+    : profile?.role === "admin" || course.owner_id === session.user.id
+      ? `<a class="btn big" href="#/sala/${esc(course.slug)}">Entrar na sala de aula →</a> <span class="badge ok">${profile?.role === "admin" ? "Administrador" : "Professor do curso"}</span>`
+      : enrollment?.status === "ativa"
       ? `<a class="btn big" href="#/sala/${esc(course.slug)}">Entrar na sala de aula →</a> <span class="badge ok">Você está matriculado</span>`
       : enrollment?.status === "pendente"
         ? `<span class="badge warn">Matrícula aguardando confirmação do pagamento</span>`
