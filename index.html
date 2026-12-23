@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Cursos GV" />
-  <link rel="stylesheet" href="assets/styles.css?v=20261223-ava6" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261223-ava7" />
 </head>
 <body>
   <header class="topbar">
@@ -48,24 +48,17 @@
   </footer>
   <script>
     if ("serviceWorker" in navigator) {
-      // Atualização automática: quando uma versão nova assume, recarrega uma vez
-      let recarregou = false;
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (recarregou) return;
-        recarregou = true;
-        location.reload();
-      });
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js")
-          .then((reg) => { reg.update().catch(() => {}); })
-          .catch(() => {});
-      });
+      // Limpeza única (23/12/2026): remove service workers e caches antigos
+      navigator.serviceWorker.getRegistrations()
+        .then((regs) => regs.forEach((r) => r.unregister()))
+        .catch(() => {});
+      if ("caches" in window) caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch(() => {});
     }
   </script>
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="assets/supabase-umd.js?v=20261223-ava6"></script>
-  <script type="module" src="assets/app.js?v=20261223-ava6"></script>
+  <script src="assets/supabase-umd.js?v=20261223-ava7"></script>
+  <script type="module" src="assets/app.js?v=20261223-ava7"></script>
 </body>
 </html>
