@@ -3,21 +3,21 @@
    - App shell (HTML/CSS/JS/ícones/páginas legais): cache-first com atualização em segundo plano.
    - Navegações: network-first; sem rede, serve o shell em cache ou a página offline.
    - Supabase (auth/dados) e qualquer API: network-only — nunca cacheia dados nem sessões. */
-const CACHE = "plataforma-cursos-v4-ava";
+const CACHE = "plataforma-cursos-v5-ava";
 const SHELL = [
   "./",
   "./index.html",
   "./offline.html",
   "./manifest.webmanifest",
-  "./assets/styles.css?v=20261223-ava1",
+  "./assets/styles.css?v=20261223-ava2",
   "./assets/config.js",
-  "./assets/supabase-umd.js?v=20261223-ava1",
-  "./assets/quiz-extra.js?v=20261223-ava1",
+  "./assets/supabase-umd.js?v=20261223-ava2",
+  "./assets/quiz-extra.js?v=20261223-ava2",
   "./assets/img/modulo1-seguranca.webp",
   "./assets/img/modulo2-lgpd.webp",
   "./assets/img/modulo3-lai.webp",
   "./assets/img/modulo4-tecnologias.webp",
-  "./assets/app.js?v=20261223-ava1",
+  "./assets/app.js?v=20261223-ava2",
   "./privacidade.html",
   "./termos.html",
   "./icons/icon-192.png",
@@ -57,7 +57,26 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Estáticos da própria origem: cache-first, atualizando em segundo plano
+  // JS/CSS: rede primeiro (versão nova aparece na hora); cache só offline
+  if (/\.(js|css)$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE);
+          return cache.match(req, { ignoreSearch: true });
+        })
+    );
+    return;
+  }
+
+  // Demais estáticos: cache-first, atualizando em segundo plano
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const hit = await cache.match(req, { ignoreSearch: true });
