@@ -3,15 +3,21 @@
    - App shell (HTML/CSS/JS/ícones/páginas legais): cache-first com atualização em segundo plano.
    - Navegações: network-first; sem rede, serve o shell em cache ou a página offline.
    - Supabase (auth/dados) e qualquer API: network-only — nunca cacheia dados nem sessões. */
-const CACHE = "plataforma-cursos-v2";
+const CACHE = "plataforma-cursos-v3-ava";
 const SHELL = [
   "./",
   "./index.html",
   "./offline.html",
   "./manifest.webmanifest",
-  "./assets/styles.css",
+  "./assets/styles.css?v=20261223-ava1",
   "./assets/config.js",
-  "./assets/app.js",
+  "./assets/supabase-umd.js?v=20261223-ava1",
+  "./assets/quiz-extra.js?v=20261223-ava1",
+  "./assets/img/modulo1-seguranca.webp",
+  "./assets/img/modulo2-lgpd.webp",
+  "./assets/img/modulo3-lai.webp",
+  "./assets/img/modulo4-tecnologias.webp",
+  "./assets/app.js?v=20261223-ava1",
   "./privacidade.html",
   "./termos.html",
   "./icons/icon-192.png",

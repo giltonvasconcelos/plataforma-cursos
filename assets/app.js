@@ -1,5 +1,6 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261223-ava1";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -61,6 +62,12 @@ async function loadProfile() {
   if (!session) return;
   const { data } = await supabase.from("profiles").select("*").eq("id", session.user.id).single();
   profile = data;
+  // Nome vazio (contas criadas fora do cadastro): completa a partir dos metadados
+  const metaName = session.user.user_metadata?.full_name || session.user.user_metadata?.nome;
+  if (profile && !profile.full_name && metaName) {
+    const { data: upd } = await supabase.from("profiles").update({ full_name: metaName }).eq("id", session.user.id).select().single();
+    if (upd) profile = upd;
+  }
   // Aceita convites de instituições/empresas pendentes para este e-mail
   try { await supabase.rpc("accept_my_invites"); } catch (_) {}
   const { data: orgs } = await supabase
@@ -156,14 +163,14 @@ async function viewCatalog() {
       <p class="lead">O primeiro curso da plataforma, feito para quem trabalha (ou quer trabalhar) no serviço público.</p>
       <div class="featured">
         <div>
-          <span class="badge ok">Primeiro curso · inscrições em breve</span>
+          <span class="badge ok">Primeiro curso · inscrições abertas</span>
           <h3>Competências Digitais para o Serviço Público</h3>
           <p class="meta">Do uso seguro do computador e da internet à proteção de dados, ao acesso à informação e ao trabalho com documentos oficiais — a capacitação digital completa para o servidor.</p>
         </div>
         <div class="facts">
           <span class="badge">30 horas</span>
           <span class="badge">5 módulos</span>
-          <span class="badge">52 aulas</span>
+          <span class="badge">57 aulas</span>
           <span class="badge">50 questões com gabarito</span>
           <span class="badge">Certificado de conclusão</span>
         </div>
@@ -181,7 +188,7 @@ async function viewCatalog() {
         </ul>
         <div>
           <a class="btn big" href="#/curso/${FEATURED_SLUG}" id="featured-cta">Ver o curso</a>
-          <a class="btn secondary big" href="#/cadastro">Criar conta para ser avisado</a>
+          <a class="btn secondary big" href="#/cadastro">Criar conta e me matricular</a>
         </div>
       </div>
     </section>
@@ -236,7 +243,7 @@ async function viewCatalog() {
 
     <section class="cta-band">
       <h2>Seu próximo passo começa agora</h2>
-      <p>Crie sua conta gratuita em menos de um minuto e seja avisado assim que as inscrições do curso de Competências Digitais abrirem. Sem cartão, sem compromisso.</p>
+      <p>Crie sua conta gratuita em menos de um minuto, matricule-se no curso de Competências Digitais e comece a estudar agora. Sem cartão, sem compromisso.</p>
       <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
     </section>`;
 
@@ -476,7 +483,7 @@ async function viewCourse(slug) {
   const cta = !session
     ? `<a class="btn" href="#/cadastro">Criar conta para se matricular</a>`
     : enrollment?.status === "ativa"
-      ? `<span class="badge ok">Você está matriculado</span>`
+      ? `<a class="btn big" href="#/sala/${esc(course.slug)}">Entrar na sala de aula →</a> <span class="badge ok">Você está matriculado</span>`
       : enrollment?.status === "pendente"
         ? `<span class="badge warn">Matrícula aguardando confirmação do pagamento</span>`
         : `<button class="btn" id="btn-enroll">${course.price_cents === 0 ? "Matricular-se gratuitamente" : "Matricular-se"}</button>`;
@@ -484,6 +491,7 @@ async function viewCourse(slug) {
   app.innerHTML = `
     <p><a href="#/">← Catálogo</a></p>
     <h1>${esc(course.title)}</h1>
+    <p><span class="badge">Carga horária: ${COURSE_HOURS}h</span> <span class="badge">5 módulos de 6h</span> <span class="badge">Nota mínima 6,0 por módulo</span></p>
     <p class="muted">${esc(course.subtitle || "")}</p>
     <p><span class="badge">${esc(course.category || "Curso")}</span>
        <span class="badge">${money(course.price_cents)}</span></p>
@@ -498,10 +506,10 @@ async function viewCourse(slug) {
         <h4>${esc(m.title)}</h4>
         ${(lessonsByModule.get(m.id) || [])
           .map(
-            (l) => `<div class="lesson-row"><span>${esc(l.title)}</span>${
+            (l) => `<div class="lesson-row"><span><a href="#/sala/${esc(course.slug)}/aula/${l.id}">${esc(l.title)}</a></span>${
               l.kind === "apostila" && l.external_url
                 ? enrollment?.status === "ativa"
-                  ? `<a class="btn" href="${esc(l.external_url)}" target="_blank" rel="noopener">Baixar apostila</a>`
+                  ? `<a class="btn" href="#/sala/${esc(course.slug)}/aula/${l.id}">Abrir na sala de aula</a>`
                   : '<span class="badge">Apostila para alunos matriculados</span>'
                 : l.is_preview ? '<span class="badge ok">Prévia</span>' : `<span class="badge">${esc(l.kind)}</span>`
             }</div>`
@@ -557,6 +565,414 @@ async function viewCourse(slug) {
     toast(err ? `Erro: ${err.message}` : "Interesse registrado. Avisaremos você!");
     if (!err) e.target.reset();
   });
+}
+
+// ---------- Sala de aula (AVA) ----------
+const KIND_LABEL = { texto: "Texto", video: "Vídeo", apostila: "Apostila", questionario: "Questionário", link: "Link" };
+const KIND_ICON = { texto: "≡", video: "▸", apostila: "⬇", questionario: "?", link: "↗" };
+// Ilustrações das apostilas do curso, reaproveitadas na sala de aula (posição do módulo)
+const MODULE_ART = {
+  1: { src: "assets/img/modulo1-seguranca.webp", alt: "Servidora em frente ao computador, escudo de proteção e anzol de phishing barrado" },
+  2: { src: "assets/img/modulo2-lgpd.webp", alt: "Profissional de saúde entregando pasta protegida a um cidadão, com escudo e cadeado" },
+  3: { src: "assets/img/modulo3-lai.webp", alt: "Cidadão com lupa examinando gráficos e arquivos em prédio público envidraçado" },
+  4: { src: "assets/img/modulo4-tecnologias.webp", alt: "Equipe trabalhando com painel digital, acessibilidade e assistente robô" },
+  5: { src: "assets/img/modulo4-tecnologias.webp", alt: "Equipe consolidando informações em painel digital" },
+  0: { src: "assets/img/modulo3-lai.webp", alt: "Cidadão examinando informações em prédio público" },
+};
+const COURSE_HOURS = 30; // teto do curso: 5 módulos de 6h
+
+function readingToolbar() {
+  return `<div class="read-tools" role="toolbar" aria-label="Ferramentas de leitura">
+    <button class="btn secondary btn-sm" id="btn-ouvir" type="button">🔊 Ouvir a aula</button>
+    <button class="btn secondary btn-sm" id="btn-parar-ouvir" type="button" hidden>⏹ Parar</button>
+    <span class="read-tools-group" aria-label="Tamanho da letra">
+      <button class="btn secondary btn-sm" id="btn-letra-menos" type="button" aria-label="Diminuir a letra">A−</button>
+      <button class="btn secondary btn-sm" id="btn-letra-mais" type="button" aria-label="Aumentar a letra">A+</button>
+    </span>
+  </div>`;
+}
+
+function bindReadingTools() {
+  const textEl = document.querySelector(".ava-text");
+  if (!textEl) return;
+  let scale = Number(localStorage.getItem("ava-letra") || 100);
+  const apply = () => { textEl.style.fontSize = `${(1.02 * scale) / 100}rem`; localStorage.setItem("ava-letra", scale); };
+  apply();
+  document.getElementById("btn-letra-mais")?.addEventListener("click", () => { scale = Math.min(160, scale + 10); apply(); });
+  document.getElementById("btn-letra-menos")?.addEventListener("click", () => { scale = Math.max(80, scale - 10); apply(); });
+  const btnOuvir = document.getElementById("btn-ouvir");
+  const btnParar = document.getElementById("btn-parar-ouvir");
+  btnOuvir?.addEventListener("click", () => {
+    if (!("speechSynthesis" in window)) { toast("Este navegador não tem leitura em voz alta."); return; }
+    if (speechSynthesis.speaking && !speechSynthesis.paused) { speechSynthesis.pause(); btnOuvir.textContent = "▶ Continuar ouvindo"; return; }
+    if (speechSynthesis.paused) { speechSynthesis.resume(); btnOuvir.textContent = "⏸ Pausar"; return; }
+    const titulo = document.querySelector(".ava-main h2")?.innerText || "";
+    const texto = `${titulo}. ${textEl.innerText}`;
+    const partes = texto.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [texto];
+    partes.forEach((parte) => {
+      const u = new SpeechSynthesisUtterance(parte.trim());
+      u.lang = "pt-BR"; u.rate = 0.95;
+      const voz = speechSynthesis.getVoices().find((v) => v.lang?.startsWith("pt"));
+      if (voz) u.voice = voz;
+      speechSynthesis.speak(u);
+    });
+    btnOuvir.textContent = "⏸ Pausar";
+    if (btnParar) btnParar.hidden = false;
+  });
+  btnParar?.addEventListener("click", () => {
+    speechSynthesis.cancel();
+    btnOuvir.textContent = "🔊 Ouvir a aula";
+    btnParar.hidden = true;
+  });
+}
+
+function fixacaoHtml(modulePosition, lessonPosition) {
+  const banco = FIXACAO[modulePosition];
+  if (!banco?.length) return "";
+  const q = banco[Math.abs(lessonPosition) % banco.length];
+  return `<section class="fixacao" aria-label="Exercício de fixação">
+    <h3>✎ Fixação rápida</h3>
+    <p><strong>${esc(q.question)}</strong></p>
+    <div class="fixacao-opts">
+      ${q.options.map((opt, i) => `<button type="button" class="fixacao-opt" data-i="${i}">${esc(opt)}</button>`).join("")}
+    </div>
+    <p class="fixacao-feedback" hidden></p>
+  </section>`;
+}
+
+function bindFixacao(modulePosition, lessonPosition) {
+  const banco = FIXACAO[modulePosition];
+  if (!banco?.length) return;
+  const q = banco[Math.abs(lessonPosition) % banco.length];
+  const box = document.querySelector(".fixacao");
+  if (!box) return;
+  box.querySelectorAll(".fixacao-opt").forEach((btn) => btn.addEventListener("click", () => {
+    const i = Number(btn.dataset.i);
+    const ok = i === q.correct_index;
+    box.querySelectorAll(".fixacao-opt").forEach((b) => {
+      b.disabled = true;
+      if (Number(b.dataset.i) === q.correct_index) b.classList.add("fixacao-right");
+      else if (b === btn) b.classList.add("fixacao-wrong");
+    });
+    const fb = box.querySelector(".fixacao-feedback");
+    fb.hidden = false;
+    fb.innerHTML = `${ok ? '<span class="success">✓ Isso mesmo!</span>' : '<span class="error">✗ Não foi desta vez.</span>'} ${esc(q.explain)}`;
+  }));
+}
+
+// Markdown mínimo e seguro (escapa HTML antes de formatar)
+function md(src) {
+  const inline = (s) =>
+    esc(s)
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  const lines = String(src || "").split(/\r?\n/);
+  let html = "", list = null, para = [];
+  const flushPara = () => { if (para.length) { html += `<p>${inline(para.join(" "))}</p>`; para = []; } };
+  const flushList = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { flushPara(); flushList(); continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)/);
+    if (h) { flushPara(); flushList(); const n = Math.min(h[1].length + 1, 5); html += `<h${n}>${inline(h[2])}</h${n}>`; continue; }
+    if (/^(-{3,}|\*{3,})$/.test(line)) { flushPara(); flushList(); html += "<hr />"; continue; }
+    if (line.startsWith("> ")) { flushPara(); flushList(); html += `<blockquote>${inline(line.slice(2))}</blockquote>`; continue; }
+    const ul = line.match(/^[-*]\s+(.*)/);
+    const ol = line.match(/^\d+[.)]\s+(.*)/);
+    if (ul || ol) {
+      flushPara();
+      const tag = ul ? "ul" : "ol";
+      if (list !== tag) { flushList(); html += `<${tag}>`; list = tag; }
+      html += `<li>${inline((ul || ol)[1])}</li>`;
+      continue;
+    }
+    flushList();
+    para.push(line);
+  }
+  flushPara(); flushList();
+  return html;
+}
+
+let classroomCache = null;
+async function loadClassroom(slug) {
+  const cacheKey = `${slug}:${session?.user?.id || "visitante"}`;
+  if (classroomCache?.key === cacheKey) return classroomCache.ctx;
+  const { data: course } = await supabase
+    .from("courses")
+    .select("*, owner:profiles!courses_owner_id_fkey(full_name, school)")
+    .eq("slug", slug)
+    .single();
+  if (!course) return null;
+  const { data: modules } = await supabase.from("modules").select("*").eq("course_id", course.id).order("position");
+  const moduleIds = (modules || []).map((m) => m.id);
+  let enrollment = null, progress = new Set(), attempts = [], cert = null;
+  if (session) {
+    const [{ data: enr }, { data: prog }, { data: att }, { data: ct }] = await Promise.all([
+      supabase.from("enrollments").select("*").eq("course_id", course.id).eq("user_id", session.user.id).maybeSingle(),
+      supabase.from("lesson_progress").select("lesson_id").eq("user_id", session.user.id),
+      supabase.from("quiz_attempts").select("*").eq("user_id", session.user.id).order("created_at", { ascending: false }),
+      supabase.from("certificates").select("*").eq("course_id", course.id).eq("user_id", session.user.id).maybeSingle(),
+    ]);
+    enrollment = enr;
+    progress = new Set((prog || []).map((p) => p.lesson_id));
+    attempts = att || [];
+    cert = ct;
+  }
+  const isOwner = session && (course.owner_id === session.user.id || profile?.role === "admin");
+  const enrolled = enrollment?.status === "ativa";
+  // Conteúdo completo só vem do banco para matriculado/dono/admin/prévia (RLS).
+  // Para os demais, a vitrine pública (public_lessons) lista os títulos.
+  let lessons = [];
+  if (enrolled || isOwner) {
+    const { data } = await supabase.from("lessons").select("*").in("module_id", moduleIds).order("position");
+    lessons = data || [];
+  } else {
+    const { data: pub } = await supabase.from("public_lessons").select("*").in("module_id", moduleIds).order("position");
+    lessons = pub || [];
+    const previewIds = lessons.filter((l) => l.is_preview).map((l) => l.id);
+    if (previewIds.length) {
+      const { data: full } = await supabase.from("lessons").select("*").in("id", previewIds);
+      const byId = new Map((full || []).map((l) => [l.id, l]));
+      lessons = lessons.map((l) => byId.get(l.id) || l);
+    }
+  }
+  const ordered = [];
+  (modules || []).forEach((m) => lessons.filter((l) => l.module_id === m.id).forEach((l) => ordered.push(l)));
+  const ctx = { course, modules: modules || [], lessons: ordered, enrollment, enrolled, isOwner, progress, attempts, cert };
+  classroomCache = { key: cacheKey, ctx };
+  return ctx;
+}
+
+function classroomProgress(ctx) {
+  const total = ctx.lessons.length;
+  const done = ctx.lessons.filter((l) => ctx.progress.has(l.id)).length;
+  return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+
+async function markComplete(ctx, lesson) {
+  if (!session || ctx.progress.has(lesson.id)) return;
+  const { error } = await supabase.from("lesson_progress").insert({ lesson_id: lesson.id, user_id: session.user.id });
+  if (!error) ctx.progress.add(lesson.id);
+  return error;
+}
+
+let classroomSeq = 0;
+async function viewClassroom(slug, lessonId) {
+  const seq = ++classroomSeq;
+  app.innerHTML = `<p class="muted">Carregando sala de aula…</p>`;
+  const ctx = await loadClassroom(slug);
+  if (seq !== classroomSeq) return; // navegação mais nova venceu
+  if (!ctx) { app.innerHTML = `<p class="error">Curso não encontrado.</p><p><a href="#/">Voltar ao catálogo</a></p>`; return; }
+  const { course, modules, lessons } = ctx;
+  const canAccess = (l) => ctx.enrolled || ctx.isOwner || l.is_preview;
+  // Retomar de onde parou: primeira aula acessível ainda não concluída
+  let current = lessons.find((l) => String(l.id) === String(lessonId));
+  if (!current) current = lessons.find((l) => canAccess(l) && !ctx.progress.has(l.id)) || lessons.find(canAccess) || lessons[0];
+  const { total, done, pct } = classroomProgress(ctx);
+  const idx = lessons.findIndex((l) => l.id === current?.id);
+  const prev = lessons[idx - 1], next = lessons[idx + 1];
+  const bestAttempt = (lid) => ctx.attempts.filter((a) => a.lesson_id === lid).sort((a, b) => b.score - a.score)[0];
+
+  const sidebar = modules.map((m) => `
+    <div class="ava-module"><h4>${esc(m.title)}</h4>
+    ${lessons.filter((l) => l.module_id === m.id).map((l) => `
+      <a class="ava-lesson ${current?.id === l.id ? "active" : ""} ${canAccess(l) ? "" : "locked"}" href="#/sala/${esc(slug)}/aula/${l.id}">
+        <span class="ava-check">${ctx.progress.has(l.id) ? "✓" : KIND_ICON[l.kind] || "•"}</span>
+        <span class="ava-lesson-title">${esc(l.title)}</span>
+        ${l.is_preview && !ctx.enrolled ? '<span class="badge ok">Prévia</span>' : canAccess(l) ? "" : '<span class="badge">🔒</span>'}
+      </a>`).join("")}
+    </div>`).join("");
+
+  let main = "";
+  if (!current) {
+    main = `<p class="muted">Este curso ainda não tem aulas.</p>`;
+  } else if (!canAccess(current)) {
+    main = `
+      <h2>${esc(current.title)}</h2>
+      <div class="notice"><strong>Aula exclusiva para alunos matriculados.</strong>
+      ${session
+        ? `Você ainda não está matriculado neste curso. <a href="#/curso/${esc(slug)}">Matricule-se na página do curso</a> para liberar todas as aulas, questionários e o certificado.`
+        : `Crie sua conta gratuita e matricule-se para liberar todas as aulas, questionários e o certificado. A aula de prévia está aberta para você conhecer o curso.`}
+      </div>
+      <p>${session ? `<a class="btn" href="#/curso/${esc(slug)}">Ir para a matrícula</a>` : `<a class="btn" href="#/cadastro">Criar conta gratuita</a> <a class="btn secondary" href="#/entrar">Já tenho conta</a>`}</p>`;
+  } else {
+    const doneBadge = ctx.progress.has(current.id) ? '<span class="badge ok">✓ Concluída</span>' : "";
+    let body = "";
+    if (current.kind === "video" && current.youtube_id) {
+      body = `<div class="ava-video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(current.youtube_id)}" title="${esc(current.title)}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <p class="muted small">Não abriu? <a href="https://www.youtube.com/watch?v=${esc(current.youtube_id)}" target="_blank" rel="noopener">Assistir no YouTube</a></p>
+        <div class="ava-text">${md(current.body)}</div>`;
+    } else if (current.kind === "apostila") {
+      body = `<div class="ava-text">${md(current.body)}</div>
+        ${current.external_url ? `<p><a class="btn big" href="${esc(current.external_url)}" target="_blank" rel="noopener">⬇ Abrir / baixar apostila (PDF)</a></p>
+        <p class="muted small">A apostila abre em nova aba. Depois de baixar, marque a aula como concluída.</p>` : '<p class="error">Apostila ainda sem arquivo ligado.</p>'}`;
+    } else if (current.kind === "questionario") {
+      const best = bestAttempt(current.id);
+      body = `<div class="ava-text"><p>Questionário de avaliação do módulo: <strong>18 questões</strong>, nota de 0 a 10, <strong>nota mínima 6,0 para aprovação</strong>. Se não atingir, revise o módulo e refaça — todas as tentativas ficam registradas e vale a melhor nota.</p></div>
+        ${best ? `<p class="muted">Sua melhor nota até agora: <strong>${(Math.round((best.score / best.total) * 100) / 10).toFixed(1).replace(".", ",")}</strong> (${best.score}/${best.total}) ${best.passed ? '<span class="badge ok">Aprovado</span>' : '<span class="badge warn">Abaixo de 6,0</span>'}</p>` : ""}
+        <div id="quiz-box"><p class="muted">Carregando questões…</p></div>`;
+    } else if (current.kind === "link" && current.external_url) {
+      body = `<div class="ava-text">${md(current.body)}</div><p><a class="btn" href="${esc(current.external_url)}" target="_blank" rel="noopener">Abrir material ↗</a></p>`;
+    } else {
+      body = `<div class="ava-text">${md(current.body) || '<p class="muted">Conteúdo em preparação.</p>'}</div>`;
+    }
+    const completeBtn = current.kind === "questionario"
+      ? `<p class="muted small">A aula é concluída automaticamente ao atingir a nota mínima 6,0 no questionário do módulo.</p>`
+      : ctx.progress.has(current.id)
+        ? `<span class="badge ok">✓ Aula concluída</span>`
+        : session
+          ? `<button class="btn" id="btn-complete">Marcar como concluída</button>`
+          : `<p class="muted small">Você está vendo a prévia. <a href="#/cadastro">Crie sua conta</a> e matricule-se para salvar seu progresso.</p>`;
+    const mod = modules.find((m) => m.id === current.module_id);
+    const art = MODULE_ART[mod?.position ?? 0];
+    main = `
+      <p class="muted small">${esc(mod?.title || "")} · ${KIND_LABEL[current.kind] || current.kind} ${doneBadge}</p>
+      <h2>${esc(current.title)}</h2>
+      ${art ? `<figure class="ava-art"><img src="${art.src}" alt="${esc(art.alt)}" loading="lazy" /></figure>` : ""}
+      ${current.kind === "texto" || current.kind === "video" ? readingToolbar() : ""}
+      ${body}
+      ${current.kind === "texto" ? fixacaoHtml(mod?.position ?? 0, current.position) : ""}
+      <div class="ava-actions">${completeBtn}</div>`;
+  }
+
+  const certBox = ctx.cert
+    ? `<div class="notice success-box"><strong>🎓 Certificado emitido!</strong> Código <strong>${esc(ctx.cert.code)}</strong> ·
+       <a href="#/certificado/${esc(ctx.cert.code)}">Ver / imprimir certificado</a> ·
+       <a href="#/verificar">Verificação pública</a></div>`
+    : ctx.enrolled && total > 0 && done === total
+      ? `<div class="notice success-box"><strong>Você concluiu 100% do curso!</strong>
+         Critério: todas as ${total} aulas concluídas e aprovação (nota mínima 6,0) nos questionários dos 5 módulos, dentro da carga de ${COURSE_HOURS}h.
+         <p><button class="btn big" id="btn-cert">Emitir meu certificado</button></p></div>`
+      : ctx.enrolled
+        ? `<p class="muted small">Certificado de ${COURSE_HOURS}h: emitido ao concluir 100% das aulas e aprovar nos questionários dos módulos (nota mínima 6,0). Faltam ${total - done} aula(s).</p>`
+        : "";
+
+  app.innerHTML = `
+    <p><a href="#/curso/${esc(slug)}">← Página do curso</a> · <a href="#/minha-area">Minha área</a></p>
+    <h1>${esc(course.title)}</h1>
+    ${ctx.enrolled || ctx.isOwner ? `
+    <div class="ava-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso no curso">
+      <div class="ava-progress-bar" style="width:${pct}%"></div>
+    </div>
+    <p class="muted small">${done} de ${total} aulas concluídas · ${pct}%</p>` : `<p><span class="badge warn">Você não está matriculado — vendo a prévia aberta</span></p>`}
+    ${certBox}
+    <div class="ava-layout">
+      <aside class="ava-sidebar">${sidebar}</aside>
+      <section class="ava-main panel">${main}
+        <div class="ava-nav">
+          ${prev ? `<a class="btn secondary" href="#/sala/${esc(slug)}/aula/${prev.id}">← Anterior</a>` : "<span></span>"}
+          ${next ? `<a class="btn" href="#/sala/${esc(slug)}/aula/${next.id}">Próxima aula →</a>` : "<span></span>"}
+        </div>
+      </section>
+    </div>`;
+
+  bindReadingTools();
+  bindFixacao(modules.find((m) => m.id === current?.module_id)?.position ?? 0, current?.position ?? 0);
+  document.getElementById("btn-complete")?.addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    const err = await markComplete(ctx, current);
+    if (err) { toast(`Não foi possível salvar: ${err.message}`); e.target.disabled = false; return; }
+    toast("Aula concluída! Progresso salvo.");
+    if (next) location.hash = `#/sala/${slug}/aula/${next.id}`;
+    else viewClassroom(slug, current.id);
+  });
+
+  document.getElementById("btn-cert")?.addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    const { data, error } = await supabase.from("certificates")
+      .insert({ course_id: course.id, user_id: session.user.id }).select().single();
+    if (error) { toast(`Não foi possível emitir: ${error.message}`); e.target.disabled = false; return; }
+    toast("Certificado emitido!");
+    location.hash = `#/certificado/${data.code}`;
+  });
+
+  if (current?.kind === "questionario" && canAccess(current)) renderQuiz(ctx, current, slug, next);
+}
+
+async function renderQuiz(ctx, lesson, slug, next) {
+  const box = document.getElementById("quiz-box");
+  if (!box) return;
+  const { data: dbQuestions, error } = await supabase
+    .from("quiz_questions").select("*").eq("lesson_id", lesson.id).order("position");
+  if (error || !dbQuestions?.length) { box.innerHTML = `<p class="error">Não foi possível carregar as questões${error ? `: ${esc(error.message)}` : ""}.</p>`; return; }
+  // Completa para 15-20 questões com o banco complementar do módulo (18 no total)
+  const modPos = ctx.modules.find((m) => m.id === lesson.module_id)?.position ?? 0;
+  const extras = (EXTRA_QUESTIONS[modPos] || []).map((q, i) => ({ id: `extra-${modPos}-${i}`, ...q }));
+  const questions = [...dbQuestions, ...extras].slice(0, 20);
+  const minGrade = 6.0;
+  box.innerHTML = `
+    <form id="quiz-form">
+      ${questions.map((q, qi) => `
+        <fieldset class="quiz-q" data-q="${q.id}">
+          <legend><strong>${qi + 1}.</strong> ${esc(q.question)}</legend>
+          ${(q.options || []).map((opt, oi) => `
+            <label class="quiz-opt"><input type="radio" name="q${q.id}" value="${oi}" required /> ${esc(opt)}</label>`).join("")}
+          <p class="quiz-feedback" hidden></p>
+        </fieldset>`).join("")}
+      <button class="btn big" type="submit">Enviar respostas e ver a correção</button>
+      <p id="quiz-result"></p>
+    </form>`;
+  document.getElementById("quiz-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    let score = 0;
+    questions.forEach((q) => {
+      const chosen = Number(form.querySelector(`input[name="q${q.id}"]:checked`)?.value);
+      const ok = chosen === q.correct_index;
+      if (ok) score++;
+      const fs = form.querySelector(`fieldset[data-q="${q.id}"]`);
+      fs.classList.toggle("quiz-right", ok);
+      fs.classList.toggle("quiz-wrong", !ok);
+      const fb = fs.querySelector(".quiz-feedback");
+      fb.hidden = false;
+      fb.innerHTML = ok
+        ? `<span class="success">✓ Correto.</span>`
+        : `<span class="error">✗ Não foi desta vez.</span> Resposta certa: <strong>${esc((q.options || [])[q.correct_index] || "")}</strong>`;
+    });
+    const grade = Math.round((score / questions.length) * 100) / 10;
+    const passed = grade >= minGrade;
+    const result = document.getElementById("quiz-result");
+    let saved = "";
+    if (session) {
+      const { error: attErr } = await supabase.from("quiz_attempts")
+        .insert({ lesson_id: lesson.id, user_id: session.user.id, score, total: questions.length, passed });
+      if (!attErr && passed) await markComplete(ctx, lesson);
+      saved = attErr ? ` (não foi possível salvar a tentativa: ${esc(attErr.message)})` : " Tentativa registrada.";
+    }
+    result.innerHTML = passed
+      ? `<span class="success"><strong>Nota ${grade.toFixed(1).replace(".", ",")} (${score}/${questions.length} acertos) — aprovado!</strong> Aula concluída.${saved}</span>
+         ${next ? `<p><a class="btn" href="#/sala/${esc(slug)}/aula/${next.id}">Próxima aula →</a></p>` : `<p><a class="btn" href="#/sala/${esc(slug)}">Voltar à sala de aula</a></p>`}`
+      : `<span class="error"><strong>Nota ${grade.toFixed(1).replace(".", ",")} (${score}/${questions.length} acertos) — abaixo da nota mínima 6,0.</strong></span> Revise as aulas do módulo e tente de novo: você pode refazer quantas vezes precisar, e todas as tentativas ficam registradas.${saved}
+         <p><button class="btn secondary" type="button" onclick="location.reload()">Refazer o questionário</button></p>`;
+    result.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+async function viewCertificate(code) {
+  app.innerHTML = `<p class="muted">Carregando certificado…</p>`;
+  const { data, error } = await supabase.rpc("verify_certificate", { p_code: code });
+  if (error || !data?.length) {
+    app.innerHTML = `<p class="error">Certificado não encontrado para o código ${esc(code)}.</p><p><a href="#/verificar">Verificar outro código</a></p>`;
+    return;
+  }
+  const c = data[0];
+  const date = new Date(c.issued_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  app.innerHTML = `
+    <div class="certificate" id="certificate">
+      <p class="eyebrow">${esc(PLATFORM_NAME)}</p>
+      <h1>Certificado de Conclusão</h1>
+      <p>Certificamos que</p>
+      <p class="cert-name">${esc(c.student_name)}</p>
+      <p>concluiu o curso</p>
+      <p class="cert-course">${esc(c.course_title)}</p>
+      <p>com carga horária de <strong>${COURSE_HOURS} horas</strong>, tendo sido aprovado(a) nos questionários de avaliação dos módulos (nota mínima 6,0).</p>
+      <p class="muted">Emitido em ${esc(date)} · Código de verificação: <strong>${esc(code)}</strong></p>
+      <p class="muted small">Autenticidade verificável em ${esc(location.origin + location.pathname)}#/verificar informando o código acima.</p>
+    </div>
+    <p class="no-print" style="text-align:center"><button class="btn" onclick="window.print()">Imprimir / salvar em PDF</button>
+    <a class="btn secondary" href="#/minha-area">Minha área</a></p>`;
 }
 
 // ---------- Autenticação ----------
@@ -727,11 +1143,11 @@ async function viewMyArea() {
     ${tracksHtml}
     <h2>Meus cursos</h2>
     ${enrollments?.length
-      ? enrollments.map((e) => `<div class="lesson-row"><span>${esc(e.course?.title || "Curso")}</span><span class="badge ${e.status === "ativa" ? "ok" : "warn"}">${esc(e.status)}</span></div>`).join("")
+      ? enrollments.map((e) => `<div class="lesson-row"><span>${esc(e.course?.title || "Curso")}</span><span>${e.status === "ativa" && e.course?.slug ? `<a class="btn" href="#/sala/${esc(e.course.slug)}">Entrar na sala de aula</a> ` : ""}<span class="badge ${e.status === "ativa" ? "ok" : "warn"}">${esc(e.status)}</span></span></div>`).join("")
       : '<p class="muted">Você ainda não está matriculado em nenhum curso. <a href="#/">Ver catálogo</a></p>'}
     <h2>Meus certificados</h2>
     ${certs?.length
-      ? certs.map((c) => `<div class="lesson-row"><span>${esc(c.course?.title || "")}</span><span class="badge">Código ${esc(c.code)}</span></div>`).join("")
+      ? certs.map((c) => `<div class="lesson-row"><span>${esc(c.course?.title || "")}</span><span><a class="btn secondary" href="#/certificado/${esc(c.code)}">Ver certificado</a> <span class="badge">Código ${esc(c.code)}</span></span></div>`).join("")
       : '<p class="muted">Nenhum certificado ainda. Conclua um curso para emitir o seu.</p>'}
     <h2>Recebeu um código da sua instituição?</h2>
     <form id="code-form" class="panel" style="margin:12px 0">
@@ -747,7 +1163,7 @@ async function viewMyArea() {
       <button class="btn" type="submit">Alterar senha</button>
       <p id="pass-msg"></p>
     </form>
-    <p class="muted">A sala de aula completa (vídeos, questionários e progresso) chega na etapa 2.1.</p>`;
+    `;
   document.getElementById("pass-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const p = document.getElementById("change-pass").value;
@@ -1179,13 +1595,15 @@ function viewVerify() {
 // ---------- Roteador ----------
 function route() {
   const hash = location.hash || "#/";
-  const [, page, param] = hash.split("/");
+  const [, page, param, sub, subParam] = hash.split("/");
   window.scrollTo(0, 0);
   if (!configured && page !== undefined && !["", "entrar", "cadastro"].includes(page || "")) {
     // Sem Supabase configurado, o catálogo mostra o aviso de configuração.
   }
   switch (page) {
     case "curso": return viewCourse(param);
+    case "sala": return configured ? viewClassroom(param, sub === "aula" ? subParam : null) : viewCatalog();
+    case "certificado": return configured ? viewCertificate(param) : viewCatalog();
     case "trilhas": return configured ? viewTracks() : viewCatalog();
     case "trilha": return viewTrack(param);
     case "entrar": return configured ? viewLogin() : viewCatalog();
