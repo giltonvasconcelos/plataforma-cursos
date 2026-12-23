@@ -260,6 +260,7 @@ async function viewCatalog() {
 
   // Planos
   const plansBox = document.getElementById("home-plans");
+  if (!plansBox) return;
   const { data: plans, error: plansError } = await supabase.from("plans").select("*").eq("active", true).order("sort");
   if (plansError) {
     plansBox.innerHTML = `<p class="error">Não foi possível carregar os planos: ${esc(plansError.message)}</p>`;
