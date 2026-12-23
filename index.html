@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Cursos GV" />
-  <link rel="stylesheet" href="assets/styles.css?v=20261223-ava5" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261223-ava6" />
 </head>
 <body>
   <header class="topbar">
@@ -48,13 +48,24 @@
   </footer>
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      // Atualização automática: quando uma versão nova assume, recarrega uma vez
+      let recarregou = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (recarregou) return;
+        recarregou = true;
+        location.reload();
+      });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js")
+          .then((reg) => { reg.update().catch(() => {}); })
+          .catch(() => {});
+      });
     }
   </script>
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="assets/supabase-umd.js?v=20261223-ava5"></script>
-  <script type="module" src="assets/app.js?v=20261223-ava5"></script>
+  <script src="assets/supabase-umd.js?v=20261223-ava6"></script>
+  <script type="module" src="assets/app.js?v=20261223-ava6"></script>
 </body>
 </html>
