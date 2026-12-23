@@ -135,30 +135,6 @@ async function viewCatalog() {
       </div>
     </section>
 
-    <section class="section">
-      <h2>Para quem é esta plataforma?</h2>
-      <p class="lead">Se você quer crescer profissionalmente sem depender de horário fixo nem de mensalidade, aqui é o seu lugar.</p>
-      <div class="grid">
-        <article class="card benefit"><div class="icon">§</div><h3>Servidores públicos</h3><p>Capacitação continuada com certificado para progressão, avaliação de desempenho e currículo — conteúdo direto das fontes oficiais que regem o seu trabalho.</p></article>
-        <article class="card benefit"><div class="icon">↗</div><h3>Quem busca uma oportunidade</h3><p>Qualificação comprovável para concursos, seleções e o mercado de trabalho: você estuda, é avaliado e recebe o certificado.</p></article>
-        <article class="card benefit"><div class="icon">✎</div><h3>Professores e especialistas</h3><p>Transforme seu conhecimento em curso: publique, matricule alunos, aplique questionários e emita certificados sem montar site.</p></article>
-        <article class="card benefit"><div class="icon">▦</div><h3>Escolas e instituições</h3><p>Capacite equipes inteiras com trilhas organizadas, acompanhamento de progresso e certificados padronizados.</p></article>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2>O que você conquista</h2>
-      <p class="lead">Não é só assistir a aulas: é sair daqui com conhecimento aplicado e comprovação na mão.</p>
-      <div class="grid">
-        <article class="card benefit"><div class="icon">✓</div><h3>Certificado verificável</h3><p>Ao concluir o curso, você recebe certificado com código que qualquer pessoa pode conferir aqui na plataforma — credibilidade de verdade.</p></article>
-        <article class="card benefit"><div class="icon">▸</div><h3>Aulas em vídeo e apostilas</h3><p>Conteúdo em vídeo, leituras guiadas e apostilas completas com ilustrações e exercícios para revisar quando quiser.</p></article>
-        <article class="card benefit"><div class="icon">?</div><h3>Questionários com gabarito comentado</h3><p>Exercícios em cada módulo com explicação de cada alternativa e nota mínima de aprovação — você sabe exatamente o que já dominou.</p></article>
-        <article class="card benefit"><div class="icon">≡</div><h3>Trilhas organizadas</h3><p>Módulos em sequência lógica, do fundamento à prática, sem se perder no meio do caminho.</p></article>
-        <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo, sem mensalidade</h3><p>Estude de madrugada, no intervalo do trabalho ou no fim de semana. Seu progresso fica salvo — e ser aluno não custa nada.</p></article>
-        <article class="card benefit"><div class="icon">✎</div><h3>Fontes oficiais</h3><p>Conteúdo baseado em fontes públicas e verificáveis — legislação, órgãos oficiais e boas práticas reconhecidas.</p></article>
-      </div>
-    </section>
-
     <section class="section" id="destaque">
       <h2>Curso em destaque</h2>
       <p class="lead">O primeiro curso da plataforma, feito para quem trabalha (ou quer trabalhar) no serviço público.</p>
@@ -195,16 +171,6 @@ async function viewCatalog() {
     </section>
 
     <section class="section">
-      <h2>Como funciona</h2>
-      <p class="lead">Três passos e você já está estudando.</p>
-      <div class="steps">
-        <div class="step"><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail. Sem cartão, sem compromisso.</p></div>
-        <div class="step"><div class="num">2</div><h3>Matricule-se e estude</h3><p>Escolha o curso, assista às aulas, leia as apostilas e responda aos questionários no seu ritmo.</p></div>
-        <div class="step"><div class="num">3</div><h3>Receba seu certificado</h3><p>Ao concluir e atingir a nota mínima, seu certificado é emitido com código de verificação pública.</p></div>
-      </div>
-    </section>
-
-    <section class="section">
       <h2>Cursos disponíveis</h2>
       <p class="lead">Catálogo atual da plataforma.</p>
       <div id="catalog"><p class="muted">Carregando cursos…</p></div>
@@ -214,6 +180,40 @@ async function viewCatalog() {
       <h2>Trilhas de aprendizagem</h2>
       <p class="lead">Programas de capacitação continuada: cursos em sequência, com certificado a cada curso e certificado da trilha ao final — no estilo das trilhas das escolas de governo.</p>
       <div id="home-tracks"><p class="muted">Carregando trilhas…</p></div>
+    </section>
+
+    <section class="section">
+      <h2>Para quem é esta plataforma?</h2>
+      <p class="lead">Se você quer crescer profissionalmente sem depender de horário fixo nem de mensalidade, aqui é o seu lugar.</p>
+      <div class="grid">
+        <article class="card benefit"><div class="icon">§</div><h3>Servidores públicos</h3><p>Capacitação continuada com certificado para progressão, avaliação de desempenho e currículo — conteúdo direto das fontes oficiais que regem o seu trabalho.</p></article>
+        <article class="card benefit"><div class="icon">↗</div><h3>Quem busca uma oportunidade</h3><p>Qualificação comprovável para concursos, seleções e o mercado de trabalho: você estuda, é avaliado e recebe o certificado.</p></article>
+        <article class="card benefit"><div class="icon">✎</div><h3>Professores e especialistas</h3><p>Transforme seu conhecimento em curso: publique, matricule alunos, aplique questionários e emita certificados sem montar site.</p></article>
+        <article class="card benefit"><div class="icon">▦</div><h3>Escolas e instituições</h3><p>Capacite equipes inteiras com trilhas organizadas, acompanhamento de progresso e certificados padronizados.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>O que você conquista</h2>
+      <p class="lead">Não é só assistir a aulas: é sair daqui com conhecimento aplicado e comprovação na mão.</p>
+      <div class="grid">
+        <article class="card benefit"><div class="icon">✓</div><h3>Certificado verificável</h3><p>Ao concluir o curso, você recebe certificado com código que qualquer pessoa pode conferir aqui na plataforma — credibilidade de verdade.</p></article>
+        <article class="card benefit"><div class="icon">▸</div><h3>Aulas em vídeo e apostilas</h3><p>Conteúdo em vídeo, leituras guiadas e apostilas completas com ilustrações e exercícios para revisar quando quiser.</p></article>
+        <article class="card benefit"><div class="icon">?</div><h3>Questionários com gabarito comentado</h3><p>Exercícios em cada módulo com explicação de cada alternativa e nota mínima de aprovação — você sabe exatamente o que já dominou.</p></article>
+        <article class="card benefit"><div class="icon">≡</div><h3>Trilhas organizadas</h3><p>Módulos em sequência lógica, do fundamento à prática, sem se perder no meio do caminho.</p></article>
+        <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo, sem mensalidade</h3><p>Estude de madrugada, no intervalo do trabalho ou no fim de semana. Seu progresso fica salvo — e ser aluno não custa nada.</p></article>
+        <article class="card benefit"><div class="icon">✎</div><h3>Fontes oficiais</h3><p>Conteúdo baseado em fontes públicas e verificáveis — legislação, órgãos oficiais e boas práticas reconhecidas.</p></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Como funciona</h2>
+      <p class="lead">Três passos e você já está estudando.</p>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail. Sem cartão, sem compromisso.</p></div>
+        <div class="step"><div class="num">2</div><h3>Matricule-se e estude</h3><p>Escolha o curso, assista às aulas, leia as apostilas e responda aos questionários no seu ritmo.</p></div>
+        <div class="step"><div class="num">3</div><h3>Receba seu certificado</h3><p>Ao concluir e atingir a nota mínima, seu certificado é emitido com código de verificação pública.</p></div>
+      </div>
     </section>
 
     <section class="section">
