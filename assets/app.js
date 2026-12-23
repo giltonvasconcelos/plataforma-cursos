@@ -1,6 +1,6 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261223-ava1";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261223-ava4";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -905,20 +905,63 @@ async function renderQuiz(ctx, lesson, slug, next) {
   const questions = [...dbQuestions, ...extras].slice(0, 20);
   const minGrade = 6.0;
   box.innerHTML = `
-    <form id="quiz-form">
-      ${questions.map((q, qi) => `
-        <fieldset class="quiz-q" data-q="${q.id}">
-          <legend><strong>${qi + 1}.</strong> ${esc(q.question)}</legend>
-          ${(q.options || []).map((opt, oi) => `
-            <label class="quiz-opt"><input type="radio" name="q${q.id}" value="${oi}" required /> ${esc(opt)}</label>`).join("")}
-          <p class="quiz-feedback" hidden></p>
-        </fieldset>`).join("")}
-      <button class="btn big" type="submit">Enviar respostas e ver a correção</button>
-      <p id="quiz-result"></p>
-    </form>`;
+    <div class="quiz-shell">
+      <aside class="quiz-map" aria-label="Mapa de questões">
+        <p class="quiz-map-title">Questões</p>
+        <div class="quiz-map-grid">
+          ${questions.map((q, qi) => `<button type="button" class="quiz-map-btn" data-go="${qi}" aria-label="Ir para a questão ${qi + 1}">${qi + 1}</button>`).join("")}
+        </div>
+        <p class="quiz-map-count" id="quiz-count">0 de ${questions.length} respondidas</p>
+        <div class="quiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${questions.length}" aria-valuenow="0" id="quiz-progress"><span style="width:0%"></span></div>
+        <p class="quiz-map-legend"><span class="dot done"></span> respondida <span class="dot todo"></span> pendente</p>
+      </aside>
+      <form id="quiz-form" class="quiz-main">
+        ${questions.map((q, qi) => `
+          <fieldset class="quiz-q" data-q="${q.id}" data-qi="${qi}" id="quiz-q-${qi}">
+            <legend class="quiz-legend"><span class="quiz-num">${qi + 1}</span><span class="quiz-qtext">${esc(q.question)}</span></legend>
+            ${(q.options || []).map((opt, oi) => `
+              <label class="quiz-opt"><input type="radio" name="q${q.id}" value="${oi}" /> <span class="quiz-letter">${"ABCDE"[oi] || oi + 1}</span><span>${esc(opt)}</span></label>`).join("")}
+            <p class="quiz-clear-row"><button type="button" class="quiz-clear" data-clear="${q.id}">Limpar minha escolha</button></p>
+            <p class="quiz-feedback" hidden></p>
+          </fieldset>`).join("")}
+        <button class="btn big quiz-submit" type="submit">Enviar respostas e ver a correção</button>
+        <p id="quiz-result"></p>
+      </form>
+    </div>`;
+  const quizForm = document.getElementById("quiz-form");
+  const refreshQuizMap = () => {
+    let answered = 0;
+    questions.forEach((q, qi) => {
+      const has = !!quizForm.querySelector(`input[name="q${q.id}"]:checked`);
+      if (has) answered++;
+      box.querySelector(`.quiz-map-btn[data-go="${qi}"]`)?.classList.toggle("done", has);
+      document.getElementById(`quiz-q-${qi}`)?.classList.toggle("answered", has);
+    });
+    const count = document.getElementById("quiz-count");
+    if (count) count.textContent = `${answered} de ${questions.length} respondidas`;
+    const bar = document.getElementById("quiz-progress");
+    if (bar) { bar.setAttribute("aria-valuenow", answered); bar.querySelector("span").style.width = `${(answered / questions.length) * 100}%`; }
+    return answered;
+  };
+  quizForm.addEventListener("change", refreshQuizMap);
+  box.querySelectorAll(".quiz-map-btn").forEach((b) => b.addEventListener("click", () => {
+    document.getElementById(`quiz-q-${b.dataset.go}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  box.querySelectorAll(".quiz-clear").forEach((b) => b.addEventListener("click", () => {
+    quizForm.querySelectorAll(`input[name="q${b.dataset.clear}"]`).forEach((r) => { r.checked = false; });
+    refreshQuizMap();
+  }));
   document.getElementById("quiz-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.target;
+    const answeredNow = refreshQuizMap();
+    if (answeredNow < questions.length) {
+      const firstOpen = questions.findIndex((q) => !form.querySelector(`input[name="q${q.id}"]:checked`));
+      const result0 = document.getElementById("quiz-result");
+      result0.innerHTML = `<span class="error"><strong>Faltam ${questions.length - answeredNow} questão(ões).</strong></span> Respondidas contam para a nota; as em branco valem zero. Complete e envie de novo.`;
+      document.getElementById(`quiz-q-${firstOpen}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     let score = 0;
     questions.forEach((q) => {
       const chosen = Number(form.querySelector(`input[name="q${q.id}"]:checked`)?.value);
