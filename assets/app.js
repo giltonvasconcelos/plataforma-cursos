@@ -491,13 +491,13 @@ async function viewCourse(slug) {
   app.innerHTML = `
     <p><a href="#/">← Catálogo</a></p>
     <h1>${esc(course.title)}</h1>
+    <div style="margin:14px 0">${cta}</div>
     <p><span class="badge">Carga horária: ${COURSE_HOURS}h</span> <span class="badge">5 módulos de 6h</span> <span class="badge">Nota mínima 6,0 por módulo</span></p>
     <p class="muted">${esc(course.subtitle || "")}</p>
     <p><span class="badge">${esc(course.category || "Curso")}</span>
        <span class="badge">${money(course.price_cents)}</span></p>
     <p>${esc(course.description || "")}</p>
     <p class="muted">Professor: ${esc(course.owner?.school || course.owner?.full_name || "")}</p>
-    <div style="margin:18px 0">${cta}</div>
     <h2>Conteúdo do curso</h2>
     ${(modules || [])
       .map(
