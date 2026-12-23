@@ -1,6 +1,6 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261223-ava4";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261223-ava5";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -587,6 +587,11 @@ function readingToolbar() {
   return `<div class="read-tools" role="toolbar" aria-label="Ferramentas de leitura">
     <button class="btn secondary btn-sm" id="btn-ouvir" type="button">🔊 Ouvir a aula</button>
     <button class="btn secondary btn-sm" id="btn-parar-ouvir" type="button" hidden>⏹ Parar</button>
+    <span class="read-tools-group" aria-label="Velocidade da leitura">
+      <button class="btn secondary btn-sm" id="btn-vel-menos" type="button" aria-label="Diminuir a velocidade da leitura">−</button>
+      <span class="read-vel-label" id="vel-label">1,0×</span>
+      <button class="btn secondary btn-sm" id="btn-vel-mais" type="button" aria-label="Aumentar a velocidade da leitura">+</button>
+    </span>
     <span class="read-tools-group" aria-label="Tamanho da letra">
       <button class="btn secondary btn-sm" id="btn-letra-menos" type="button" aria-label="Diminuir a letra">A−</button>
       <button class="btn secondary btn-sm" id="btn-letra-mais" type="button" aria-label="Aumentar a letra">A+</button>
@@ -604,25 +609,49 @@ function bindReadingTools() {
   document.getElementById("btn-letra-menos")?.addEventListener("click", () => { scale = Math.max(80, scale - 10); apply(); });
   const btnOuvir = document.getElementById("btn-ouvir");
   const btnParar = document.getElementById("btn-parar-ouvir");
+  let velocidade = Number(localStorage.getItem("ava-velocidade") || 1);
+  if (!(velocidade >= 0.5 && velocidade <= 2)) velocidade = 1;
+  const velLabel = document.getElementById("vel-label");
+  const mostraVel = () => { if (velLabel) velLabel.textContent = `${velocidade.toFixed(2).replace(/0$/, "").replace(".", ",")}×`; };
+  mostraVel();
+  let partesLeitura = [];
+  let parteAtual = 0;
+  const falarDesde = (inicio) => {
+    speechSynthesis.cancel();
+    parteAtual = inicio;
+    partesLeitura.slice(inicio).forEach((parte, i) => {
+      const u = new SpeechSynthesisUtterance(parte.trim());
+      u.lang = "pt-BR"; u.rate = velocidade;
+      const voz = speechSynthesis.getVoices().find((v) => v.lang?.startsWith("pt"));
+      if (voz) u.voice = voz;
+      u.onend = () => { parteAtual = inicio + i + 1; };
+      speechSynthesis.speak(u);
+    });
+    btnOuvir.textContent = "⏸ Pausar";
+    if (btnParar) btnParar.hidden = false;
+  };
+  const mudaVel = (delta) => {
+    velocidade = Math.min(2, Math.max(0.5, Math.round((velocidade + delta) * 100) / 100));
+    localStorage.setItem("ava-velocidade", velocidade);
+    mostraVel();
+    if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.paused) && partesLeitura.length) {
+      falarDesde(Math.min(parteAtual, partesLeitura.length - 1));
+    }
+  };
+  document.getElementById("btn-vel-mais")?.addEventListener("click", () => mudaVel(0.25));
+  document.getElementById("btn-vel-menos")?.addEventListener("click", () => mudaVel(-0.25));
   btnOuvir?.addEventListener("click", () => {
     if (!("speechSynthesis" in window)) { toast("Este navegador não tem leitura em voz alta."); return; }
     if (speechSynthesis.speaking && !speechSynthesis.paused) { speechSynthesis.pause(); btnOuvir.textContent = "▶ Continuar ouvindo"; return; }
     if (speechSynthesis.paused) { speechSynthesis.resume(); btnOuvir.textContent = "⏸ Pausar"; return; }
     const titulo = document.querySelector(".ava-main h2")?.innerText || "";
     const texto = `${titulo}. ${textEl.innerText}`;
-    const partes = texto.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [texto];
-    partes.forEach((parte) => {
-      const u = new SpeechSynthesisUtterance(parte.trim());
-      u.lang = "pt-BR"; u.rate = 0.95;
-      const voz = speechSynthesis.getVoices().find((v) => v.lang?.startsWith("pt"));
-      if (voz) u.voice = voz;
-      speechSynthesis.speak(u);
-    });
-    btnOuvir.textContent = "⏸ Pausar";
-    if (btnParar) btnParar.hidden = false;
+    partesLeitura = texto.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [texto];
+    falarDesde(0);
   });
   btnParar?.addEventListener("click", () => {
     speechSynthesis.cancel();
+    parteAtual = 0;
     btnOuvir.textContent = "🔊 Ouvir a aula";
     btnParar.hidden = true;
   });

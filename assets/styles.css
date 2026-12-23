@@ -290,7 +290,9 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .ava-art { margin: 10px 0 14px; }
 .ava-art img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; display: block; }
 .read-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 14px; padding: 10px; background: #f4f7fb; border: 1px solid var(--borda); border-radius: 10px; }
-.read-tools-group { margin-left: auto; display: inline-flex; gap: 6px; }
+.read-tools-group { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; }
+.read-tools-group + .read-tools-group { margin-left: 0; }
+.read-vel-label { font-weight: 700; color: var(--azul, #16324f); min-width: 44px; text-align: center; }
 .ava-text { text-align: justify; hyphens: auto; }
 .ava-text p { margin: 0 0 1em; }
 .fixacao { margin: 22px 0 6px; padding: 16px; border: 2px solid var(--azul-claro); border-radius: 12px; background: #f7fafd; }
