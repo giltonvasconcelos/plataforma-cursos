@@ -165,11 +165,23 @@ async function viewCatalog() {
 
 
 
-    <section class="cta-band">
-      <h2>Seu próximo passo começa agora</h2>
-      <p>Crie sua conta gratuita em menos de um minuto, matricule-se no curso de Competências Digitais e comece a estudar agora. Sem cartão, sem compromisso.</p>
-      <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
-    </section>`;
+    <section class="section">
+      <h2>Cursos em destaque</h2>
+      <p class="lead">Resumo da sessão — catálogo completo na página Cursos.</p>
+      <div id="catalog"><p class="muted">Carregando cursos…</p></div>
+    </section>
+
+    <section class="section">
+      <h2>Programas</h2>
+      <p class="lead">Resumo — todos os programas na página Programas.</p>
+      <div class="grid">
+        <article class="card"><h3>Servidor Digital</h3><p class="meta">5 cursos · 110h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card"><h3>Competências Socioemocionais</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card"><h3>Autonomia Digital 60+</h3><p class="meta">6 cursos · 36h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card"><h3>Para professores</h3><p class="meta">Planos e instituições</p><a class="btn secondary" href="#/planos">Ver planos</a></article>
+      </div>
+    </section>
+`;
 
 
   // Carrossel da home

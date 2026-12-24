@@ -434,3 +434,15 @@ body{font-size:18px;color:#16324f}
   .topnav.aberto{display:flex}
   .topnav a{color:#fff}
 }
+
+/* Cabecalho em uma linha no computador */
+@media(min-width:761px){
+  .topbar{display:flex;align-items:center;gap:18px;flex-wrap:nowrap}
+  .brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .topnav{order:2}
+  .busca-campo{order:3;margin-left:auto}
+  .busca-btn{display:none!important}
+}
+.brand{color:#16324f!important}
+.brand-mark{background:#16324f;color:#fff;border-radius:12px;padding:8px 10px;font-weight:900}
+@media(min-width:761px){.topnav{flex-wrap:nowrap;gap:6px}.topnav a{white-space:nowrap;font-size:.95rem}}
