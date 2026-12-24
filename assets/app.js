@@ -32,6 +32,7 @@ function toast(msg) {
 function renderNav() {
   if (!session) {
     topnav.innerHTML = `
+      <a href="#/">Início</a>
       <a href="#/cursos">Cursos</a>
       <a href="#/trilhas">Programas</a>
       <a href="#/planos">Para professores</a>
