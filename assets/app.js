@@ -175,7 +175,7 @@ async function viewCatalog() {
         <article class="card"><h3>Servidor Digital</h3><p class="meta">5 cursos · 110h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
         <article class="card"><h3>Competências Socioemocionais</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
         <article class="card"><h3>Autonomia Digital 60+</h3><p class="meta">6 cursos · 36h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card"><h3>Para professores</h3><p class="meta">Planos e instituições</p><a class="btn secondary" href="#/planos">Ver planos</a></article>
+        <article class="card"><h3>Saúde e Cuidado</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
       </div>
     </section>
 `;
@@ -294,6 +294,10 @@ const CURSOS_EM_BREVE = [
   { titulo: "Serviços públicos pelo celular", capa: "assets/capas/servicos-60.svg", meta: "◷ 6h · certificado", desc: "gov.br, Meu SUS Digital, agendamentos e documentos na palma da mão.", programa: "Autonomia 60+" },
   { titulo: "Banco e Pix com segurança", capa: "assets/capas/pix-60.svg", meta: "◷ 6h · certificado", desc: "Consultar saldo, pagar conta e conferir tudo antes de confirmar.", programa: "Autonomia 60+" },
   { titulo: "Foto, vídeo e memória", capa: "assets/capas/foto-60.svg", meta: "◷ 6h · certificado", desc: "Registrar, organizar e compartilhar momentos com quem importa.", programa: "Autonomia 60+" },
+  { introdutorio: true, titulo: "Saúde Mental no Trabalho", capa: "assets/capas/saude-mental-trabalho.svg", meta: "◷ 20h · certificado", desc: "Sinais de sofrimento, escuta acolhedora e quando encaminhar.", programa: "Saúde e Cuidado" },
+  { titulo: "Humanização do Atendimento", capa: "assets/capas/humanizacao.svg", meta: "◷ 20h · certificado", desc: "Acolhimento, comunicação clara e respeito a quem busca o serviço.", programa: "Saúde e Cuidado" },
+  { titulo: "Atenção Psicossocial", capa: "assets/capas/atencao-psicossocial.svg", meta: "◷ 20h · certificado", desc: "Rede de cuidado, território e trabalho em equipe multiprofissional.", programa: "Saúde e Cuidado" },
+  { titulo: "Cuidar de Quem Cuida", capa: "assets/capas/cuidar-quem-cuida.svg", meta: "◷ 20h · certificado", desc: "Autocuidado de quem atende pessoas todos os dias.", programa: "Saúde e Cuidado" },
 ];
 function emBreveCards(soIntrodutorios) {
   return CURSOS_EM_BREVE.filter((c) => !soIntrodutorios || c.introdutorio).map((c) => `<article class="card produto">
@@ -359,30 +363,25 @@ async function viewCourses() {
 }
 
 async function viewTracks() {
+  const programas = [
+    { nome: "Servidor Digital", capa: "assets/capas/competencias-digitais.svg", meta: "5 cursos · 110h no total", cursos: ["Competências Digitais (30h)","Segurança Digital (20h)","LGPD na Prática (20h)","LAI e Transparência (20h)","Governo Digital (20h)"] },
+    { nome: "Competências Socioemocionais", capa: "assets/capas/inteligencia-emocional.svg", meta: "4 cursos · 80h no total", cursos: ["Inteligência Emocional (20h)","Comunicação e Relacionamento (20h)","Gestão do Estresse (20h)","Liderança e Equipe (20h)"] },
+    { nome: "Autonomia Digital 60+", capa: "assets/capas/primeiros-passos.svg", meta: "6 cursos · 36h no total", cursos: ["Primeiros passos (6h)","WhatsApp sem medo (6h)","Golpes e segurança (6h)","Serviços públicos (6h)","Banco e Pix (6h)","Foto e memória (6h)"] },
+    { nome: "Saúde e Cuidado", capa: "assets/capas/saude-mental-trabalho.svg", meta: "4 cursos · 80h no total", cursos: ["Saúde Mental no Trabalho (20h)","Humanização do Atendimento (20h)","Atenção Psicossocial (20h)","Cuidar de Quem Cuida (20h)"] },
+  ];
   app.innerHTML = `
     <section class="landing-hero">
-      <p class="eyebrow">Capacitação continuada</p>
-      <h1>Programas</h1>
-      <p>Programas completos, no estilo das escolas de governo: cursos em sequência lógica, certificado a cada curso e certificado da trilha ao final.</p>
-      <div class="hero-selos"><span class="hero-selo"><b>+</b> sequência guiada</span><span class="hero-selo"><b>+</b> certificado por curso</span><span class="hero-selo"><b>+</b> certificado da trilha</span></div>
+      <p class="eyebrow">Programas</p>
+      <h1>Trilhas completas, do introdutório ao aprofundamento</h1>
+      <p>Certificado a cada curso e certificado do programa ao final.</p>
     </section>
-    <section class="section"><h2>Trilhas disponíveis</h2>
-      <p class="lead">Escolha uma trilha para ver os cursos que a compõem e se matricular no programa completo.</p>
-      <div id="tracks"><p class="muted">Carregando…</p></div>
-    </section>
-    <section class="section"><h2>Por que seguir uma trilha?</h2>
-      <div class="grid">
-        <article class="card benefit"><div class="icon">≡</div><h3>Ordem certa de estudo</h3><p>Você não precisa adivinhar o próximo passo: a sequência já vem organizada, do fundamento à prática.</p></article>
-        <article class="card benefit"><div class="icon">✓</div><h3>Comprovação completa</h3><p>Certificado verificável em cada curso e, ao concluir todos, o certificado da trilha inteira.</p></article>
-        <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo</h3><p>Progresso salvo na sua conta: pare e continue de onde estava, pelo celular ou computador.</p></article>
-      </div>
-    </section>`;
-  const { data: tracks, error } = await supabase
-    .from("tracks").select("*, track_courses(count)").eq("status", "publicado")
-    .order("featured", { ascending: false }).order("created_at", { ascending: false });
-  const box = document.getElementById("tracks");
-  if (error) return (box.innerHTML = `<p class="error">${esc(error.message)}</p>`);
-  box.innerHTML = tracks?.length ? `<div class="grid">${tracks.map(trackCard).join("")}</div>` : '<p class="muted">Nenhuma trilha publicada ainda.</p>';
+    <section class="section"><div class="grid">
+      ${programas.map((pr) => `<article class="card produto">
+        <img class="produto-capa" src="${pr.capa}" alt="" />
+        <h3>${pr.nome}</h3><p class="meta">${pr.meta}</p>
+        <ul>${pr.cursos.map((c) => `<li>${c}</li>`).join("")}</ul>
+        <a class="btn secondary" href="#/cursos">Ver cursos</a></article>`).join("")}
+    </div></section>`;
 }
 
 async function viewTrack(slug) {
