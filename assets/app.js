@@ -1,6 +1,6 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261224-ava39";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261224-ava40";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -1606,11 +1606,17 @@ async function viewAdmin() {
     .eq("status", "pendente")
     .order("created_at");
 
+
+// Regra de Gilton (24/12/2026): certificado so apos prazo minimo desde o inicio
+// (max. ~10h de estudo/dia): curso de 10h -> minimo 12h; 20h -> 48h.
+// Curso introdutorio (sem cadastro): quem emite e o admin, manualmente,
+// enviando por WhatsApp/e-mail. Cursos comuns: o aluno emite no tempo devido.
+const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ceil(cargaHoras / 10) * 24);
   // Diagnóstico e curso introdutório (admin)
   const diagRes = await supabase.from("diagnostico_respostas")
     .select("id, conceito, perfil, criado_em").order("criado_em", { ascending: false }).limit(200);
   const introRes = await supabase.from("intro_conclusoes")
-    .select("id, nome, email, telefone, nota, codigo, criado_em").order("criado_em", { ascending: false }).limit(200);
+    .select("id, nome, email, telefone, cpf, nota, codigo, curso, carga_horas, inicio_em, criado_em").order("criado_em", { ascending: false }).limit(200);
   const perfilCampo = (perfil, chaves) => {
     if (!perfil || typeof perfil !== "object") return "";
     for (const k of Object.keys(perfil)) {
@@ -1647,15 +1653,30 @@ async function viewAdmin() {
   } else if (!introRes.data?.length) {
     introHtml = '<p class="muted">Nenhuma conclusão do curso introdutório registrada ainda.</p>';
   } else {
+    const fmtDT = (v) => (v ? new Date(v).toLocaleString("pt-BR") : "—");
     introHtml = `
-      <p><strong>${introRes.data.length}</strong> conclusão(ões) registrada(s).</p>
+      <p><strong>${introRes.data.length}</strong> conclusão(ões) registrada(s). Certificado liberado após o prazo mínimo de 12h do início (curso de 10h).</p>
       <div style="overflow-x:auto"><table>
-        <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Nota</th><th>Código</th><th>Data</th></tr>
-        ${introRes.data.map((r) => `<tr><td>${esc(r.nome || "")}</td><td>${esc(r.email || "—")}</td>
-          <td>${esc(r.telefone || "—")}</td><td>${r.nota ?? "—"}</td>
-          <td><span class="badge ok">${esc(r.codigo || "—")}</span></td>
-          <td>${new Date(r.criado_em).toLocaleDateString("pt-BR")}</td></tr>`).join("")}
+        <tr><th>Nome</th><th>Contato</th><th>Nota</th><th>Início</th><th>Conclusão</th><th>Tempo decorrido</th><th>Prazo</th><th>Certificado</th></tr>
+        ${introRes.data.map((r, idx) => {
+          const semInicio = !r.inicio_em;
+          const inicio = new Date(r.inicio_em || r.criado_em);
+          const conclusao = new Date(r.criado_em);
+          const horas = Math.max(0, (Date.now() - inicio.getTime()) / 3600000);
+          const prazo = PRAZO_CERTIFICADO_HORAS(r.carga_horas || 10);
+          const liberado = horas >= prazo;
+          const decorrido = horas >= 24 ? `${Math.floor(horas / 24)}d ${Math.floor(horas % 24)}h` : `${horas.toFixed(1).replace(".", ",")}h`;
+          return `<tr><td>${esc(r.nome || "")}<br><small>${esc(r.codigo || "")}</small></td>
+          <td>${esc(r.email || "—")}<br>${esc(r.telefone || "—")}</td>
+          <td>${r.nota ?? "—"}</td>
+          <td>${fmtDT(r.inicio_em)}${semInicio ? "<br><small>(sem registro; usando a conclusão)</small>" : ""}</td>
+          <td>${fmtDT(r.criado_em)}</td>
+          <td>${decorrido} desde o início</td>
+          <td>${liberado ? '<span class="badge ok">liberado</span>' : `<span class="badge warn">libera em ${Math.ceil(prazo - horas)}h</span>`}</td>
+          <td><button class="btn" data-emitir-intro="${idx}" ${liberado ? "" : "disabled"}>Emitir certificado</button></td></tr>`;
+        }).join("")}
       </table></div>`;
+    window.__introConclusoes = introRes.data;
   }
 
   // Alunos matriculados e progresso (admin)
@@ -1781,6 +1802,40 @@ async function viewAdmin() {
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
     a.download = "alunos-progresso.csv"; a.click(); URL.revokeObjectURL(a.href);
   });
+
+  // Emissao manual do certificado do curso introdutorio (admin)
+  document.querySelectorAll("[data-emitir-intro]").forEach((btn) => btn.addEventListener("click", () => {
+    const r = (window.__introConclusoes || [])[Number(btn.dataset.emitirIntro)];
+    if (!r) return;
+    const fmt = (v) => (v ? new Date(v).toLocaleString("pt-BR") : "—");
+    const cpf = String(r.cpf || "").replace(/\D/g, "");
+    const cpfMascarado = cpf.length === 11 ? `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**` : "—";
+    const emissao = new Date().toLocaleString("pt-BR");
+    const curso = r.curso || "Introdução à Transformação Digital no Serviço Público";
+    const texto = `Olá, ${r.nome}! Seu certificado do curso ${curso} (${r.carga_horas || 10}h) foi emitido. Nota final: ${r.nota ?? "—"}. Código de verificação: ${r.codigo || "—"}. Segue em anexo o certificado. Parabéns pela conclusão!`;
+    const tel = String(r.telefone || "").replace(/\D/g, "");
+    const wa = tel ? `https://wa.me/${tel.length <= 11 ? "55" + tel : tel}?text=${encodeURIComponent(texto)}` : "#";
+    const mail = r.email ? `mailto:${r.email}?subject=${encodeURIComponent("Seu certificado — " + curso)}&body=${encodeURIComponent(texto)}` : "#";
+    const w = window.open("", "_blank");
+    if (!w) return alert("Permita pop-ups para abrir o certificado.");
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificado — ${esc(r.nome || "")}</title>
+    <style>body{font-family:Georgia,serif;margin:40px;color:#16324f;text-align:center}
+    .cert{border:3px solid #16324f;border-radius:16px;padding:48px 36px;max-width:760px;margin:auto}
+    h1{font-size:30px}.nome{font-size:28px;font-weight:bold;margin:18px 0}
+    .acoes{margin:24px;font-family:system-ui,sans-serif}.acoes a,.acoes button{display:inline-block;margin:6px;padding:12px 20px;border-radius:999px;background:#2e9e63;color:#fff;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
+    @media print{.acoes{display:none}}</style></head><body>
+    <div class="cert"><p>GV PLATAFORMA DE CURSOS</p><h1>Certificado de Conclusão</h1>
+    <p>Certificamos que</p><p class="nome">${esc(r.nome || "")}</p>
+    <p>CPF ${cpfMascarado}</p>
+    <p>concluiu o curso <b>${esc(curso)}</b>, com carga horária de <b>${r.carga_horas || 10} horas</b> e nota final <b>${r.nota ?? "—"}</b>.</p>
+    <p>Início: ${fmt(r.inicio_em)}<br>Conclusão: ${fmt(r.criado_em)}<br>Emissão: ${emissao}<br>
+    Código de verificação: <b>${esc(r.codigo || "—")}</b></p></div>
+    <div class="acoes"><button onclick="window.print()">Imprimir / salvar em PDF</button>
+    <a href="${wa}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <a href="${mail}">Enviar por e-mail</a></div>
+    </body></html>`);
+    w.document.close();
+  }));
   document.getElementById("track-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = document.getElementById("tr-title").value.trim();
