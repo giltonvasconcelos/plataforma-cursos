@@ -1902,21 +1902,55 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     const mail = r.email ? `mailto:${r.email}?subject=${encodeURIComponent("Seu certificado — " + curso)}&body=${encodeURIComponent(texto)}` : "#";
     const w = window.open("", "_blank");
     if (!w) return alert("Permita pop-ups para abrir o certificado.");
+    const fmtData = (v) => (v ? new Date(v).toLocaleDateString("pt-BR") : "—");
+    const notaFmt = r.nota != null ? Number(r.nota).toFixed(1).replace(".", ",") : "—";
     w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificado — ${esc(r.nome || "")}</title>
-    <style>body{font-family:Georgia,serif;margin:40px;color:#16324f;text-align:center}
-    .cert{border:3px solid #16324f;border-radius:16px;padding:48px 36px;max-width:760px;margin:auto}
-    h1{font-size:30px}.nome{font-size:28px;font-weight:bold;margin:18px 0}
-    .acoes{margin:24px;font-family:system-ui,sans-serif}.acoes a,.acoes button{display:inline-block;margin:6px;padding:12px 20px;border-radius:999px;background:#2e9e63;color:#fff;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
-    @media print{.acoes{display:none}}</style></head><body>
-    <div class="cert"><p>GV PLATAFORMA DE CURSOS</p><h1>Certificado de Conclusão</h1>
-    <p>Certificamos que</p><p class="nome">${esc(r.nome || "")}</p>
-    <p>CPF ${cpfMascarado}</p>
-    <p>concluiu o curso <b>${esc(curso)}</b>, com carga horária de <b>${r.carga_horas || 10} horas</b> e nota final <b>${r.nota ?? "—"}</b>.</p>
-    <p>Início: ${fmt(r.inicio_em)}<br>Conclusão: ${fmt(r.criado_em)}<br>Emissão: ${emissao}<br>
-    Código de verificação: <b>${esc(r.codigo || "—")}</b></p></div>
-    <div class="acoes"><button onclick="window.print()">Imprimir / salvar em PDF</button>
+    <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Georgia,serif;background:#e9eef3}
+    .pagina{width:297mm;height:210mm;background:linear-gradient(135deg,#fdfcf8,#eef5fb);color:#16324f;padding:8mm;page-break-after:always;margin:0 auto 12px}
+    .borda{border:4px solid #16324f;outline:2px solid #2e9e63;outline-offset:-12px;height:100%;padding:12mm 20mm 20mm;text-align:center;position:relative}
+    .selo{position:absolute;top:10mm;right:14mm;width:26mm;height:26mm;border:4px solid #2e9e63;border-radius:50%;background:#fff;color:#2e9e63;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;font-weight:900;font-size:22px;transform:rotate(-10deg)}
+    .marca{font-family:system-ui,sans-serif;font-weight:900;font-size:16px;letter-spacing:.16em;color:#2e9e63}
+    h1{font-size:46px;letter-spacing:.08em;margin:12px 0 4px}.sub{font-family:system-ui,sans-serif;font-size:16px;color:#1d4a6b}
+    p.texto{font-size:21px;line-height:1.6;margin:26px 10px 0}.nome{display:inline-block;font-size:32px;font-weight:bold;border-bottom:3px solid #2e9e63;padding:0 28px 6px;margin:8px 0}
+    .curso{font-size:25px;font-weight:bold;color:#1d4a6b}
+    .assinatura{margin:30px auto 0;width:72%;border-top:2px solid #16324f;padding-top:10px;font-family:system-ui,sans-serif;font-size:15px;line-height:1.5}
+    .rodape{position:absolute;left:20mm;right:20mm;bottom:9mm;font-family:system-ui,sans-serif;font-size:12px;line-height:1.5;color:#33536e}
+    h2{font-size:28px;text-align:left}.verso-sub{font-family:system-ui,sans-serif;font-size:15px;color:#1d4a6b;text-align:left}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin-top:20px;font-family:system-ui,sans-serif;text-align:left}
+    .mod{background:#fff;border:2px solid #c9d8e6;border-left:7px solid #2e9e63;border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.5;color:#243f57}
+    .registro{margin-top:20px;background:#16324f;color:#fff;border-radius:14px;padding:18px 24px;text-align:left;font-family:system-ui,sans-serif;font-size:15px;line-height:1.65}
+    .acoes{margin:18px;text-align:center;font-family:system-ui,sans-serif}.acoes a,.acoes button{display:inline-block;margin:6px;padding:12px 20px;border-radius:999px;background:#2e9e63;color:#fff;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
+    @page{size:A4 landscape;margin:0}@media print{body{background:#fff}.pagina{margin:0}.acoes{display:none}}</style></head><body>
+    <div class="acoes"><button onclick="window.print()">Imprimir / salvar em PDF (frente e verso)</button>
     <a href="${wa}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
     <a href="${mail}">Enviar por e-mail</a></div>
+    <div class="pagina"><div class="borda">
+    <div class="selo">${r.carga_horas || 10}h</div>
+    <div class="marca">PLATAFORMA DE CURSOS · GILTON VASCONCELOS</div>
+    <h1>CERTIFICADO</h1><div class="sub">Curso livre de qualificação profissional</div>
+    <p class="texto">Certificamos que<br><span class="nome">${esc(r.nome || "")}</span><br>
+    concluiu o curso <span class="curso">${esc(curso)}</span>, com carga horária de <b>${r.carga_horas || 10} (dez) horas</b>,
+    realizado de <b>${fmtData(r.inicio_em || r.criado_em)}</b> a <b>${fmtData(r.criado_em)}</b>,
+    com aproveitamento de <b>${notaFmt}</b> em avaliação de conhecimentos.</p>
+    <div class="assinatura"><b>Gilton Bezerra de Vasconcelos</b><br>
+    Instrutor responsável · Gestão da Tecnologia da Informação — UNICIVE<br>
+    Triunfo/PE, ${new Date().toLocaleDateString("pt-BR")} · <b>Código de verificação:</b> ${esc(r.codigo || "—")}</div>
+    <div class="rodape">Curso livre — LDB, Lei nº 9.394/1996, e Decreto nº 5.154/2004; não sujeito a autorização do MEC.<br>
+    Autenticidade verificável pelo código em giltonvasconcelos.github.io/plataforma-cursos</div>
+    </div></div>
+    <div class="pagina"><div class="borda">
+    <h2>Conteúdo programático — ${r.carga_horas || 10} horas</h2>
+    <div class="verso-sub">${esc(curso)}</div>
+    <div class="grid">
+    <div class="mod"><b>Módulo 1 · Fundamentos (2h)</b><br>Governo digital, serviços públicos on-line e o papel do servidor na transformação digital.</div>
+    <div class="mod"><b>Módulo 2 · Segurança (2h)</b><br>Senhas fortes, autenticação em dois fatores (2FA), golpes e proteção das contas.</div>
+    <div class="mod"><b>Módulo 3 · LGPD (2h)</b><br>Dados pessoais e sensíveis, princípios da lei e cuidados no atendimento ao cidadão.</div>
+    <div class="mod"><b>Módulo 4 · LAI e Fala.BR (2h)</b><br>Transparência pública, Lei de Acesso à Informação e canais de ouvidoria.</div>
+    <div class="mod"><b>Módulo 5 · Informação e IA (2h)</b><br>Qualidade da informação, registros oficiais e uso responsável da inteligência artificial.</div>
+    <div class="mod"><b>Avaliação</b><br>25 questões (5 por módulo), nota mínima 6,0, com atividades práticas em cada módulo.</div>
+    </div>
+    <div class="registro"><b>Registro:</b> ${esc(r.nome || "")} · CPF ${cpfMascarado} · início ${fmtData(r.inicio_em || r.criado_em)} · conclusão ${fmtData(r.criado_em)} · nota ${notaFmt} · código ${esc(r.codigo || "—")}</div>
+    </div></div>
     </body></html>`);
     w.document.close();
   }));
