@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transformação Digital no Serviço Público: Diagnóstico de Conhecimento</title>
+<meta name="description" content="Diagnóstico gratuito e anônimo de competências digitais no serviço público. Não é prova: sem nota, sem ranking.">
+<style>
+:root{--azul:#16324f;--verde:#2e9e63;--amarelo:#ffc857;--fundo:#eef3f9;--texto:#16324f;--borda:#c9d8ea;--fs:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:var(--fs);line-height:1.55}
+header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marca{background:var(--azul);color:#fff;border-radius:12px;padding:7px 10px;font-weight:900}
+.topo strong{font-size:1rem}
+.acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acess button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:.92rem}
+.acess button.ativo{background:var(--azul);color:#fff}
+.hero{background:linear-gradient(120deg,var(--azul),#24507e);color:#fff;padding:38px 6%}
+.hero small{color:#ffd97a;font-weight:800;letter-spacing:.12em}
+.hero h1{margin:10px 0;font-size:1.9rem;line-height:1.2}
+main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(22,50,79,.06)}
+.aviso{background:#fff7e0;border:2px solid var(--amarelo);border-radius:16px;padding:14px 16px;font-weight:600}
+.sintese{background:#e7f6ee;border-left:6px solid var(--verde);border-radius:12px;padding:12px 16px;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px 20px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;margin:12px 0;background:var(--azul);color:#fff}
+.btn.verde{background:var(--verde)}
+.btn.amarelo{background:var(--amarelo);color:var(--azul)}
+.btn.claro{background:#e3ebf5;color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.barra{height:12px;background:#e3ebf5;border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .3s}
+.meta{color:#2c4a6b;font-weight:700}
+.alt{display:block;width:100%;text-align:left;border:2px solid var(--borda);background:#fff;color:var(--texto);border-radius:14px;padding:15px 16px;margin:9px 0;font-size:1rem;cursor:pointer}
+.alt.sel{border-color:var(--verde);background:#e7f6ee;font-weight:800}
+.escala{display:flex;gap:8px;margin:14px 0}
+.escala button{flex:1;border:2px solid var(--borda);background:#fff;color:var(--azul);border-radius:14px;padding:16px 4px;font-size:1.2rem;font-weight:900;cursor:pointer}
+.escala button.sel{border-color:var(--verde);background:#e7f6ee}
+.escala-rot{display:flex;justify-content:space-between;color:#2c4a6b;font-weight:700;font-size:.92rem}
+.nav{display:flex;gap:10px}.nav .btn{flex:1}
+a{color:#1c5d8f;font-weight:700}
+footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
+@media(max-width:480px){.hero h1{font-size:1.5rem}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <span class="marca">GV</span><strong>Plataforma de Cursos</strong>
+  <div class="acess" aria-label="Acessibilidade">
+    <button type="button" id="btn-ouvir">🔊 Ouvir</button>
+    <button type="button" data-vel="0.75">0,75×</button>
+    <button type="button" data-vel="1" class="ativo">1×</button>
+    <button type="button" data-vel="1.25">1,25×</button>
+    <button type="button" id="btn-a-menos" aria-label="Diminuir a letra">A−</button>
+    <button type="button" id="btn-a-mais" aria-label="Aumentar a letra">A+</button>
+  </div>
+</header>
+<section class="hero">
+  <small>DIAGNÓSTICO GRATUITO · ANÔNIMO · CERCA DE 10 MINUTOS</small>
+  <h1>Transformação Digital no Serviço Público: Diagnóstico de Conhecimento</h1>
+  <p>Não é uma prova: não há nota, ranking ou punição. É um diagnóstico para entendermos, juntos, onde fortalecer nossa atuação.</p>
+</section>
+<main id="app" aria-live="polite"></main>
+<footer>GV Plataforma de Cursos · Projeto de Extensão Curricular “Informática para Todos”</footer>
+<script>
+"use strict";
+const DADOS={"titulo": "Transformação Digital no Serviço Público: Diagnóstico de Conhecimento", "descricao": "Projeto de Extensão \"Informática para Todos\" — GTI, Centro Universitário Cidade Verde (Unicive). Orientação: Profa. Carolina Barbosa.\n\n• Não é prova: sem nota, ranking ou punição.\n• Respostas anônimas (sem nome nem e-mail).\n• Tempo: cerca de 10 minutos.\n• Temas: segurança, LGPD, LAI, novas tecnologias e governo digital.\n• No final: sugestões de estudo por tema.\n\nResponda com sinceridade. Dúvidas: WhatsApp (contatos abaixo).", "passos": [{"tipo": "pergunta", "secao": "Termo de Consentimento", "titulo": "TERMO DE CONSENTIMENTO LIVRE E ESCLARECIDO (TCLE)", "descricao": "Antes de começar, leia e concorde:\n\n• Objetivo: diagnóstico para melhorar capacitações no serviço público.\n• Participação voluntária: pode parar a qualquer momento, sem prejuízo.\n• Anônimo: sem nome nem e-mail; respostas analisadas em conjunto (LGPD, Lei nº 13.709/2018).\n• Sem nota, punição, ranking ou avaliação individual.\n• Projeto de Extensão \"Informática para Todos\" (GTI/Unicive), Profa. Carolina Barbosa.\n• Dúvidas: WhatsApp (contatos na tela inicial).", "opcoes": ["Concordo com o Termo de Consentimento.", "Não concordo."], "multi": false, "obrigatoria": true}, {"tipo": "secao", "secao": "PERFIL PROFISSIONAL", "titulo": "PERFIL PROFISSIONAL", "descricao": "Seu trabalho e perfil."}, {"tipo": "pergunta", "secao": "PERFIL PROFISSIONAL", "titulo": "Seu local de atuação?", "descricao": "", "opcoes": ["Sempre atendimento ao público", "Só funções administrativas internas", "Atendimento ao público e, às vezes, administrativo"], "multi": false, "obrigatoria": true}, {"tipo": "pergunta", "secao": "PERFIL PROFISSIONAL", "titulo": "Há quanto tempo você trabalha no serviço público?", "descricao": "", "opcoes": ["Menos de 1 Ano", "Entre 1 e 3 Anos", "Entre 3 e 5 Anos", "Mais de 5 anos"], "multi": false, "obrigatoria": true}, {"tipo": "pergunta", "secao": "PERFIL PROFISSIONAL", "titulo": "Sua secretaria ou setor de atuação", "descricao": "", "opcoes": ["Secretaria de Saúde", "Secretaria de Educação", "Desenvolvimento e Assistência Social", "Finanças, Planejamento e Gestão", "Secretaria de Obras", "Secretaria de Agricultura", "Turismo, Cultura e Eventos", "Administração / setor interno", "Outro"], "multi": false, "obrigatoria": true}, {"tipo": "pergunta", "secao": "PERFIL PROFISSIONAL", "titulo": "Sua escolaridade/formação", "descricao": "", "opcoes": ["Ensino fundamental", "Ensino médio", "Curso técnico", "Graduação", "Pós-graduação"], "multi": false, "obrigatoria": true}, {"tipo": "pergunta", "secao": "PERFIL PROFISSIONAL", "titulo": "Sua área de atuação principal", "descricao": "", "opcoes": ["Atendimento ao público", "Administrativo", "Técnico/operacional", "Saúde (assistencial)", "Educação", "Gestão/chefia", "Outro"], "multi": false, "obrigatoria": true}, {"tipo": "pergunta", "secao": "PERFIL PROFISSIONAL", "titulo": "Tipo de Vínculo:", "descricao": "", "opcoes": ["Efetivo (Concursado)", "Cargo Comissionado", "Contratado (Processo Seletivo)", "Prestador de Serviço Avulso"], "multi": false, "obrigatoria": true}, {"tipo": "secao", "secao": "Módulo 1 – Segurança da Informação", "titulo": "Módulo 1 – Segurança da Informação", "descricao": "Proteger dados contra roubo, alteração indevida e quedas de sistema.", "modulo": 0}, {"tipo": "pergunta", "secao": "Módulo 1 – Segurança da Informação", "titulo": "1. Confidencialidade: dados acessíveis só a pessoas autorizadas.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 0, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 1 – Segurança da Informação", "titulo": "2. Usar a mesma senha forte em todos os sistemas e no e-mail pessoal é:", "descricao": "", "opcoes": ["É segura, porque a senha é forte", "Arriscada: um vazamento expõe todos", "É recomendada para não esquecer a senha", "Só é problema com senha curta", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 0, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 1 – Segurança da Informação", "titulo": "3. E-mail de conhecido pedindo senhas: o servidor deve enviar para não prejudicar o serviço.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 0, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 1 – Segurança da Informação", "titulo": "4. Acessar o sistema da prefeitura pelo Wi-Fi público de um hotel. Conduta mais segura:", "descricao": "", "opcoes": ["Acessar normalmente", "Usar VPN corporativa ou rede móvel própria", "Acessar só à noite", "Desativar o antivírus", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 0, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 1 – Segurança da Informação", "titulo": "5. Menor privilégio: cada usuário só com as permissões necessárias ao seu trabalho.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 0, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 1 – Segurança da Informação", "titulo": "6. Manter o antivírus atualizado protege o computador.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 0, "correta": 0}, {"tipo": "escala", "secao": "Módulo 1 – Segurança da Informação", "titulo": "Como você avalia o seu conhecimento em Segurança da Informação?", "modulo": 0, "obrigatoria": true}, {"tipo": "secao", "secao": "Módulo 2", "titulo": "Módulo 2", "descricao": "LAI: o Estado abre dados e gastos ao cidadão; sigilo é exceção.\nLGPD: protege os dados pessoais do cidadão.\nTransparência: prestar contas de forma clara.", "modulo": 1}, {"tipo": "pergunta", "secao": "Módulo 2", "titulo": "7. LAI: prazo de resposta de 20 dias, prorrogável por mais 10.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 1, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 2", "titulo": "8. Transparência ativa: o órgão divulga informações por conta própria, sem pedido.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 1, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 2", "titulo": "9. Compartilhar planilha com dados de saúde de cidadãos com outra secretaria. Pela LGPD:", "descricao": "", "opcoes": ["Compartilhar livremente entre órgãos", "Dado sensível: só o necessário, com finalidade e proteção", "Enviar ao e-mail pessoal dos colegas", "Publicar no portal de transparência", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 1, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 2", "titulo": "10. Pela LAI, dados de intimidade, vida privada, honra e imagem têm acesso restrito e só são divulgados com consentimento do titular.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 1, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 2", "titulo": "11. Cidadão pede gastos de um programa sem explicar o motivo. Pela LAI, o órgão deve:", "descricao": "", "opcoes": ["Negar por falta de justificativa", "Atender: a LAI não exige justificativa", "Exigir ofício fundamentado", "Cobrar taxa de análise", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 1, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 2", "titulo": "12. LGPD permite usar dados pessoais sem consentimento para cumprir obrigação legal.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 1, "correta": 0}, {"tipo": "escala", "secao": "Módulo 2", "titulo": "Como você avalia o seu conhecimento em LGPD, LAI e Transparência?", "modulo": 1, "obrigatoria": true}, {"tipo": "secao", "secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "descricao": "IA, automação e análise de dados na gestão pública.", "modulo": 2}, {"tipo": "pergunta", "secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "13. Computação em nuvem reduz custos de TI e amplia os serviços.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 2, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "14. IA para triar mensagens de cidadãos e sugerir respostas. Uso adequado:", "descricao": "", "opcoes": ["IA responde sozinha, sem revisão", "IA sugere; servidor revisa e decide", "IA substitui todo o atendimento humano", "IA proibida no serviço público", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 2, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "15. IA na análise de dados públicos ajuda a achar fraudes e melhorar serviços.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 2, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "16. Processo eletrônico na administração pública:", "descricao": "", "opcoes": ["Foi proibido por risco de fraudes eletrônicas", "Validade jurídica se assinado e tramitado conforme a lei", "Só vale para órgãos federais", "Processo eletrônico dispensa qualquer assinatura", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 2, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "17. Sistemas do governo conversando entre si (interoperabilidade) é essencial ao governo digital.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 2, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "18. Governo digital é só colocar serviços em sites e aplicativos.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 2, "correta": 1}, {"tipo": "escala", "secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "Como você avalia o seu conhecimento em Novas Tecnologias no Setor Público (IA)?", "modulo": 2, "obrigatoria": true}, {"tipo": "secao", "secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "Módulo 4 - Governo Digital e transformação no Serviço Público", "descricao": "Tecnologia para modernizar a administração e o atendimento ao cidadão.", "modulo": 3}, {"tipo": "pergunta", "secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "19. Chatbot no atendimento ao cidadão é uso de IA no setor público.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 3, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "20. Princípio 'once-only': cidadão já deu seus dados a um órgão. E depois?", "descricao": "", "opcoes": ["Apresentar os documentos a cada atendimento", "Órgãos reaproveitam os dados já fornecidos", "Atualizar documentos presencialmente todo ano", "Cada órgão com cadastro isolado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 3, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "21. A Estratégia de Governo Digital busca serviços digitais simples e integrados.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 3, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "22. Serviço digital automatizado, mas confuso: cidadãos desistem de usar. O problema é:", "descricao": "", "opcoes": ["Nenhum: basta automatizar por dentro", "Ignorou o usuário: serviço que ninguém usa não cumpre o objetivo", "O cidadão deve se adaptar", "Basta divulgar mais nas redes sociais", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 3, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "23. Assinatura eletrônica avançada/qualificada (ex.: ICP-Brasil) dá validade jurídica ao documento.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 3, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "24. O Gov.br serve só para notícias, sem serviços ao cidadão.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 3, "correta": 1}, {"tipo": "escala", "secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "Como você avalia o seu conhecimento em Governo Digital e Transformação no Serviço Público?", "modulo": 3, "obrigatoria": true}, {"tipo": "secao", "secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "Módulo 5 – Qualidade e Consolidação da Informação", "descricao": "Dado confiável: completo, consistente e atualizado.", "modulo": 4}, {"tipo": "pergunta", "secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "25. Registro incompleto pode gerar relatórios errados e decisões equivocadas.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 4, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "26. Quem tem experiência pode dispensar conferir os dados antes de salvar.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 4, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "27. Qualidade da informação inclui dados completos, consistentes e atualizados.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 4, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "28. Dois sistemas com números diferentes: qualquer um serve, sem conferir.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 4, "correta": 1}, {"tipo": "pergunta", "secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "29. Saber para que serve o dado ajuda a registrar com precisão.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 4, "correta": 0}, {"tipo": "pergunta", "secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "30. Corrigir dado já consolidado é sempre simples, sem retrabalho.", "descricao": "", "opcoes": ["Certo", "Errado", "Não sei"], "multi": false, "obrigatoria": true, "modulo": 4, "correta": 1}, {"tipo": "escala", "secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "Como você avalia o seu conhecimento em Qualidade e Consolidação da Informação?", "modulo": 4, "obrigatoria": true}, {"tipo": "secao", "secao": "Sua prática no dia a dia", "titulo": "Sua prática no dia a dia", "descricao": "Como a tecnologia aparece no seu trabalho."}, {"tipo": "pergunta", "secao": "Sua prática no dia a dia", "titulo": "Sistemas que você usa no trabalho:", "descricao": "", "opcoes": ["Prontuário eletrônico / e-SUS", "Sistemas de gestão municipal", "Planilhas (Excel ou similar)", "E-mail institucional", "Sistemas de outros órgãos (estado/União)"], "multi": true, "obrigatoria": true}, {"tipo": "pergunta", "secao": "Sua prática no dia a dia", "titulo": "Com que frequência você alimenta sistemas com informações?", "descricao": "", "opcoes": ["Diariamente", "Semanalmente", "Mensalmente", "Raramente", "Nunca"], "multi": false, "obrigatoria": true}, {"tipo": "pergunta", "secao": "Sua prática no dia a dia", "titulo": "Suas maiores dificuldades ao registrar informações:", "descricao": "", "opcoes": ["Entender o que cada campo pede", "Falta de treinamento", "Sistema lento ou instável", "Prazos curtos", "Medo de errar", "Nenhuma dificuldade"], "multi": true, "obrigatoria": true}, {"tipo": "secao", "secao": "Capacitação e encerramento", "titulo": "Capacitação e encerramento", "descricao": "Obrigado! Suas respostas orientam a capacitação."}, {"tipo": "pergunta", "secao": "Capacitação e encerramento", "titulo": "Você tem interesse em participar da capacitação on-line do projeto?", "descricao": "", "opcoes": ["Sim", "Não", "Talvez"], "multi": false, "obrigatoria": true}, {"tipo": "pergunta", "secao": "Capacitação e encerramento", "titulo": "Temas que você quer estudar:", "descricao": "", "opcoes": ["Segurança da informação", "LGPD, LAI e transparência", "Novas tecnologias e IA", "Governo digital", "Qualidade e consolidação da informação"], "multi": true, "obrigatoria": false}, {"tipo": "pergunta", "secao": "Capacitação e encerramento", "titulo": "Qual o melhor formato para você?", "descricao": "", "opcoes": ["On-line, vídeos curtos", "PDF, no meu ritmo", "Encontros ao vivo on-line", "Vídeos + PDF + questionários"], "multi": false, "obrigatoria": false}], "temas": ["Segurança da Informação", "LGPD, LAI e Transparência", "Novas Tecnologias e IA", "Governo Digital", "Qualidade e Consolidação da Informação"], "sugestoes": {"Segurança da Informação": "senhas únicas e fortes, autenticação de dois fatores e atenção a e-mails suspeitos (phishing).", "LGPD, LAI e Transparência": "princípios da LGPD, dados sensíveis e prazos da LAI (20 dias + 10 de prorrogação).", "Novas Tecnologias e IA": "computação em nuvem, uso responsável de IA e governo digital.", "Governo Digital": "serviços do Gov.br, assinatura eletrônica e princípio 'once-only'.", "Qualidade e Consolidação da Informação": "conferir antes de salvar, completude e consistência dos dados."}};
+const CHAVE="diagnostico-transformacao-digital-v2";
+const LINK_GRUPO="https://chat.whatsapp.com/ERfHXhXGCxf4CIc0GBK4IN";
+const LINK_INTRO="https://giltonvasconcelos.github.io/plataforma-cursos/intro/";
+const LINK_CURSO="https://giltonvasconcelos.github.io/plataforma-cursos/#/curso/competencias-digitais-servico-publico";
+const LINK_EBOOK="https://giltonvasconcelos.github.io/plataforma-cursos/ebook/";
+const app=document.getElementById("app");
+function padrao(){return{etapa:"inicio",passo:0,respostas:{},font:18}}
+let estado=padrao();
+try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&s.respostas)estado=Object.assign(padrao(),s)}catch(e){}
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(estado))}catch(e){}}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function paragrafos(t){return String(t||"").split(/\n+/).filter(x=>x.trim()).map(x=>`<p>${esc(x)}</p>`).join("")}
+function contatosHTML(){return`<section class="card"><h2>Contatos e grupos</h2>
+<p>Dúvidas? Fale com a gente:</p>
+<a class="btn verde" target="_blank" rel="noopener" href="${LINK_GRUPO}">💬 Grupo de dúvidas no WhatsApp</a>
+<a class="btn claro" target="_blank" rel="noopener" href="https://giltonvasconcelos.github.io/links/">🔗 Página de links (todos os canais)</a>
+<a class="btn claro" target="_blank" rel="noopener" href="https://giltonvasconcelos.github.io/plataforma-cursos/">🎓 Plataforma de Cursos</a>
+<a class="btn claro" target="_blank" rel="noopener" href="${LINK_EBOOK}">📘 E-book on-line gratuito</a></section>`}
+function progressoHTML(){const total=DADOS.passos.length,p=Math.round(estado.passo/total*100);
+ return`<div class="card"><p class="meta">Progresso: tela ${Math.min(estado.passo+1,total)} de ${total} (${p}%) · salvo automaticamente</p>
+ <div class="barra"><i style="width:${p}%"></i></div></div>`}
+function avancar(){estado.passo++;if(estado.passo>=DADOS.passos.length)estado.etapa="fim";salvar();render();window.scrollTo(0,0)}
+function voltar(){if(estado.passo>0)estado.passo--;salvar();render();window.scrollTo(0,0)}
+function telaInicio(){
+ const tem=estado.etapa!=="inicio"||estado.passo>0||Object.keys(estado.respostas).length>0;
+ app.innerHTML=`<section class="card">
+ ${tem?`<div class="aviso">Você já começou este diagnóstico e parou na <b>tela ${estado.passo+1} de ${DADOS.passos.length}</b>. Suas respostas estão salvas neste aparelho.</div>
+ <button class="btn verde" id="continuar">Continuar de onde parei</button>
+ <button class="btn claro" id="recomecar">Recomeçar do zero</button>`:""}
+ ${paragrafos(DADOS.descricao)}
+ <div class="aviso">💾 <b>Cada resposta é salva automaticamente</b> ao passar de tela. Pode fechar e voltar depois pelo mesmo link: você continua de onde parou.</div>
+ ${tem?"":`<button class="btn verde" id="comecar">Começar o diagnóstico</button>`}
+ </section>`+contatosHTML();
+ const c=document.getElementById("comecar");if(c)c.onclick=()=>{estado.etapa="passos";estado.passo=0;salvar();render();window.scrollTo(0,0)};
+ const ct=document.getElementById("continuar");if(ct)ct.onclick=()=>{if(estado.etapa==="inicio")estado.etapa="passos";salvar();render();window.scrollTo(0,0)};
+ const r=document.getElementById("recomecar");if(r)r.onclick=()=>{if(confirm("Apagar as respostas salvas e recomeçar?")){estado=Object.assign(padrao(),{font:estado.font});salvar();render();window.scrollTo(0,0)}};
+}
+function telaPasso(){
+ const i=estado.passo,p=DADOS.passos[i];
+ if(p.tipo==="secao"){
+  app.innerHTML=progressoHTML()+`<section class="card">
+  <small class="meta">${esc(p.titulo.toUpperCase())}</small>
+  <h2>${esc(p.titulo)}</h2>${paragrafos(p.descricao)}
+  <button class="btn verde" id="seguir">Seguir →</button>
+  <div class="nav"><button class="btn claro" id="voltar" ${i===0?"disabled":""}>← Voltar</button>
+  <button class="btn claro" id="recomecar">Recomeçar</button></div></section>`;
+ }else if(p.tipo==="escala"){
+  const sel=estado.respostas[i];
+  app.innerHTML=progressoHTML()+`<section class="card">
+  <small class="meta">${esc(p.secao.toUpperCase())} · AUTOAVALIAÇÃO</small>
+  <h2>${esc(p.titulo)}</h2>
+  <p>Toque em um número de 1 a 5:</p>
+  <div class="escala">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${sel===n?"sel":""}" aria-label="${n}">${n}</button>`).join("")}</div>
+  <div class="escala-rot"><span>1 · Muito baixo</span><span>5 · Muito alto</span></div>
+  <div class="nav"><button class="btn claro" id="voltar">← Voltar</button>
+  <button class="btn claro" id="recomecar">Recomeçar</button></div></section>`;
+  document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{estado.respostas[i]=+b.dataset.n;salvar();setTimeout(avancar,180)});
+ }else{
+  const sel=estado.respostas[i];
+  const marcada=k=>p.multi?(Array.isArray(sel)&&sel.includes(k)):sel===k;
+  app.innerHTML=progressoHTML()+`<section class="card">
+  <small class="meta">${esc(p.secao.toUpperCase())}</small>
+  <h2>${esc(p.titulo)}</h2>${paragrafos(p.descricao)}
+  ${p.multi?`<p class="meta">Marque todas as que se aplicam e toque em continuar.</p>`:""}
+  ${p.opcoes.map((o,k)=>`<button type="button" class="alt ${marcada(k)?"sel":""}" data-k="${k}">${p.multi?(marcada(k)?"☑ ":"☐ "):""}${esc(o)}</button>`).join("")}
+  ${p.multi?`<button class="btn verde" id="continuar" ${Array.isArray(sel)&&sel.length?"":"disabled"}>Continuar →</button>`:""}
+  ${!p.obrigatoria?`<button class="btn claro" id="pular">Prefiro não responder / pular</button>`:""}
+  <div class="nav"><button class="btn claro" id="voltar" ${i===0?"disabled":""}>← Voltar</button>
+  <button class="btn claro" id="recomecar">Recomeçar</button></div></section>`;
+  document.querySelectorAll(".alt").forEach(b=>b.onclick=()=>{
+   const k=+b.dataset.k;
+   if(p.multi){const atual=Array.isArray(estado.respostas[i])?estado.respostas[i].slice():[];
+    const pos=atual.indexOf(k);if(pos>=0)atual.splice(pos,1);else atual.push(k);
+    estado.respostas[i]=atual;salvar();render()}
+   else{estado.respostas[i]=k;salvar();
+    if(i===0&&k===1){estado.etapa="nao-concordou";salvar();render();window.scrollTo(0,0);return}
+    setTimeout(avancar,180)}});
+  const ct=document.getElementById("continuar");if(ct)ct.onclick=avancar;
+  const pu=document.getElementById("pular");if(pu)pu.onclick=avancar;
+ }
+ const s=document.getElementById("seguir");if(s)s.onclick=avancar;
+ const v=document.getElementById("voltar");if(v)v.onclick=voltar;
+ const r=document.getElementById("recomecar");if(r)r.onclick=()=>{if(confirm("Apagar as respostas salvas e recomeçar?")){estado=Object.assign(padrao(),{font:estado.font});salvar();render();window.scrollTo(0,0)}};
+}
+function telaNaoConcordou(){
+ app.innerHTML=`<section class="card"><h2>Obrigado!</h2>
+ <p>Diagnóstico encerrado. Participação voluntária, sem prejuízo.</p>
+ <p>Mudou de ideia? É só recomeçar.</p>
+ <a class="btn verde" target="_blank" rel="noopener" href="${LINK_EBOOK}">📘 Ler o e-book on-line gratuito</a>
+ <button class="btn claro" id="recomecar">Recomeçar o diagnóstico</button></section>`+contatosHTML();
+ document.getElementById("recomecar").onclick=()=>{estado=Object.assign(padrao(),{font:estado.font});salvar();render();window.scrollTo(0,0)};
+}
+function resultado(){
+ let acertos=0,total=0;const porModulo=DADOS.temas.map(()=>({dificuldade:0,total:0}));
+ DADOS.passos.forEach((p,i)=>{if(p.correta!==undefined){total++;
+  const r=estado.respostas[i],naoSei=p.opcoes[r]==="Não sei";
+  if(r===p.correta)acertos++;else if(p.modulo!==undefined)porModulo[p.modulo].dificuldade++;
+  if(p.modulo!==undefined)porModulo[p.modulo].total++}});
+ const pct=total?acertos/total:0;
+ const conceito=pct>=0.8?"avançado 🚀":pct>=0.5?"em desenvolvimento 🌱":"inicial 🌿";
+ const ordem=DADOS.temas.map((t,i)=>({tema:t,d:porModulo[i].dificuldade}))
+  .sort((a,b)=>b.d-a.d);
+ return{conceito,ordem};
+}
+function respostaTexto(trecho){
+ const i=DADOS.passos.findIndex(p=>p.titulo&&p.titulo.includes(trecho));
+ if(i<0)return"";const p=DADOS.passos[i],r=estado.respostas[i];
+ if(r===undefined)return"";
+ return Array.isArray(r)?r.map(k=>p.opcoes[k]).join(", "):p.opcoes[r];
+}
+function telaFim(){
+ const {conceito,ordem}=resultado();
+ const interesse=respostaTexto("interesse em participar");
+ const temas=respostaTexto("temas você mais gostaria");
+ const formato=respostaTexto("melhor formato");
+ const secretaria=respostaTexto("secretaria ou setor");
+ const area=respostaTexto("área de atuação principal");
+ const resumo=`Respostas do diagnóstico Transformação Digital no Serviço Público (anônimo).\n`+
+  `Perfil: ${secretaria}${area?" · "+area:""}\nConceito geral: ${conceito}\n`+
+  `Temas sugeridos para estudo: ${ordem.map(o=>o.tema).join("; ")}\n`+
+  `Interesse na capacitação: ${interesse||"—"}${temas?"\nTemas de interesse: "+temas:""}${formato?"\nFormato preferido: "+formato:""}`;
+ app.innerHTML=`<section class="card">
+ <small class="meta">SUGESTÕES DE ESTUDO E PRÓXIMOS PASSOS</small>
+ <h2>Obrigado por participar! 🎉</h2>
+ <p>Não é prova e não há nota: é um retrato para o seu desenvolvimento.</p>
+ <div class="sintese">Seu conceito geral neste diagnóstico: <b>${conceito}</b></div>
+ <h3>Sugestões de estudo por tema</h3>
+ <p>Comece pelos primeiros da lista:</p>
+ <ol>${ordem.map(o=>`<li><b>${esc(o.tema)}:</b> ${esc(DADOS.sugestoes[o.tema])}</li>`).join("")}</ol>
+ <h3>🎁 Seu guia essencial chegou</h3>
+ <p>E-book gratuito <b>“Competências Digitais para o Serviço Público”</b>:</p>
+ <a class="btn" target="_blank" rel="noopener" href="${LINK_EBOOK}">📘 Ler o e-book on-line (interativo)</a>
+ <a class="btn claro" target="_blank" rel="noopener" href="https://drive.google.com/file/d/1iTx3F7qT1GOACYxqObHhY1gYhppHt6RI/view?usp=drivesdk">⬇️ Baixar o e-book em PDF (25 páginas)</a>
+ <h3>Quer ir além?</h3>
+ <a class="btn verde" href="${LINK_INTRO}">🎓 Curso introdutório gratuito (10h, com certificado)</a>
+ <a class="btn" href="${LINK_CURSO}">🎓 Curso completo gratuito (30h, com certificado)</a>
+ <a class="btn claro" target="_blank" rel="noopener" href="${LINK_GRUPO}">💬 Entrar no grupo de dúvidas</a>
+ <p class="meta">Opcional: enviar resumo anônimo à equipe do projeto:</p>
+ <a class="btn amarelo" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent(resumo)}">💬 Enviar resumo pelo WhatsApp (opcional)</a>
+ <button class="btn claro" id="recomecar">Refazer o diagnóstico</button>
+ </section>`+contatosHTML();
+ document.getElementById("recomecar").onclick=()=>{if(confirm("Apagar as respostas salvas e refazer?")){estado=Object.assign(padrao(),{font:estado.font});salvar();render();window.scrollTo(0,0)}};
+}
+function render(){
+ document.documentElement.style.setProperty("--fs",estado.font+"px");
+ if(estado.etapa==="passos")telaPasso();
+ else if(estado.etapa==="fim")telaFim();
+ else if(estado.etapa==="nao-concordou")telaNaoConcordou();
+ else telaInicio();
+}
+/* Acessibilidade */
+let velocidade=1,falando=false;
+document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(24,estado.font+1);salvar();render()};
+document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(15,estado.font-1);salvar();render()};
+document.querySelectorAll("[data-vel]").forEach(b=>b.onclick=()=>{
+ velocidade=+b.dataset.vel;
+ document.querySelectorAll("[data-vel]").forEach(x=>x.classList.toggle("ativo",x===b));
+ if(falando)ouvir()});
+function ouvir(){
+ if(!("speechSynthesis" in window)){alert("A leitura por voz não está disponível neste navegador.");return}
+ if(falando){speechSynthesis.cancel();falando=false;document.getElementById("btn-ouvir").textContent="🔊 Ouvir";return}
+ const texto=app.innerText.replace(/\s+/g," ").trim();
+ const u=new SpeechSynthesisUtterance(texto);u.lang="pt-BR";u.rate=velocidade;
+ const voz=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt"));
+ if(voz)u.voice=voz;
+ u.onend=u.onerror=()=>{falando=false;document.getElementById("btn-ouvir").textContent="🔊 Ouvir"};
+ speechSynthesis.cancel();speechSynthesis.speak(u);falando=true;
+ document.getElementById("btn-ouvir").textContent="⏹ Parar";
+}
+document.getElementById("btn-ouvir").onclick=ouvir;
+render();
+</script>
+</body>
+</html>
