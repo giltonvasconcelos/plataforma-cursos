@@ -410,3 +410,13 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .ajuda-campo{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #e3ebf5}
 .ajuda-campo input{flex:1;border:1px solid #c9d8ea;border-radius:999px;padding:11px 16px}
 .ajuda-campo button{background:#2e9e63;color:#fff;border:0;border-radius:50%;width:44px;cursor:pointer}
+
+/* Legibilidade e menu aprovados 24/12 */
+body{font-size:18px;color:#16324f}
+.muted,.meta,.lead,.produto-meta{color:#2c4a6b!important}
+.card{border:1px solid #c9d8ea}
+.menu-btn{background:#16324f;color:#fff}
+.topnav{background:#16324f}
+.topnav a{color:#fff;font-weight:800;border-bottom:1px solid rgba(255,255,255,.25)}
+.topnav a:hover{color:#ffc857}
+.busca-campo input{border:2px solid #16324f;color:#16324f}
