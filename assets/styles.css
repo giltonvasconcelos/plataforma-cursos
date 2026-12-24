@@ -420,3 +420,17 @@ body{font-size:18px;color:#16324f}
 .topnav a{color:#fff;font-weight:800;border-bottom:1px solid rgba(255,255,255,.25)}
 .topnav a:hover{color:#ffc857}
 .busca-campo input{border:2px solid #16324f;color:#16324f}
+
+/* Correcao: sanduiche so no celular; menu centralizado no computador */
+@media(min-width:761px){
+  .menu-btn{display:none!important}
+  .topnav{display:flex!important;position:static;width:auto;background:transparent;flex-direction:row;margin:0 auto;padding:0;box-shadow:none}
+  .topnav a{color:#16324f;border:0;width:auto;padding:8px 4px}
+  .topnav a:hover{color:#2e9e63}
+}
+@media(max-width:760px){
+  .menu-btn{display:flex!important}
+  .topnav{display:none;background:#16324f}
+  .topnav.aberto{display:flex}
+  .topnav a{color:#fff}
+}
