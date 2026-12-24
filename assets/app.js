@@ -1,6 +1,6 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261224-ava40";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261224-ava41";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -1614,7 +1614,7 @@ async function viewAdmin() {
 const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ceil(cargaHoras / 10) * 24);
   // Diagnóstico e curso introdutório (admin)
   const diagRes = await supabase.from("diagnostico_respostas")
-    .select("id, conceito, perfil, criado_em").order("criado_em", { ascending: false }).limit(200);
+    .select("id, conceito, perfil, respostas, autoavaliacoes, pratica, capacitacao, criado_em").order("criado_em", { ascending: false }).limit(1000);
   const introRes = await supabase.from("intro_conclusoes")
     .select("id, nome, email, telefone, cpf, nota, codigo, curso, carga_horas, inicio_em, criado_em").order("criado_em", { ascending: false }).limit(200);
   const perfilCampo = (perfil, chaves) => {
@@ -1634,10 +1634,42 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   } else if (!diagRes.data?.length) {
     diagnosticoHtml = '<p class="muted">Nenhuma resposta do diagnóstico registrada ainda.</p>';
   } else {
+
     const porConceito = {};
     diagRes.data.forEach((r) => { const c = r.conceito || "(sem conceito)"; porConceito[c] = (porConceito[c] || 0) + 1; });
+    // Ordem canonica das perguntas e gabarito (do diagnostico/index.html);
+    // o jsonb do Postgres nao preserva a ordem das chaves.
+    const DIAG = {"perfil": ["Seu local de atuação?", "Há quanto tempo você trabalha no serviço público?", "Sua secretaria ou setor de atuação", "Sua escolaridade/formação", "Sua área de atuação principal", "Tipo de Vínculo:"], "questoes": [{"titulo": "1. Confidencialidade: dados acessíveis só a pessoas autorizadas.", "modulo": 0, "correta": "Certo"}, {"titulo": "2. Usar a mesma senha forte em todos os sistemas e no e-mail pessoal é:", "modulo": 0, "correta": "Arriscada: um vazamento expõe todos"}, {"titulo": "3. E-mail de conhecido pedindo senhas: o servidor deve enviar para não prejudicar o serviço.", "modulo": 0, "correta": "Errado"}, {"titulo": "4. Acessar o sistema da prefeitura pelo Wi-Fi público de um hotel. Conduta mais segura:", "modulo": 0, "correta": "Usar VPN corporativa ou rede móvel própria"}, {"titulo": "5. Menor privilégio: cada usuário só com as permissões necessárias ao seu trabalho.", "modulo": 0, "correta": "Certo"}, {"titulo": "6. Manter o antivírus atualizado protege o computador.", "modulo": 0, "correta": "Certo"}, {"titulo": "7. LAI: prazo de resposta de 20 dias, prorrogável por mais 10.", "modulo": 1, "correta": "Certo"}, {"titulo": "8. Transparência ativa: o órgão divulga informações por conta própria, sem pedido.", "modulo": 1, "correta": "Certo"}, {"titulo": "9. Compartilhar planilha com dados de saúde de cidadãos com outra secretaria. Pela LGPD:", "modulo": 1, "correta": "Dado sensível: só o necessário, com finalidade e proteção"}, {"titulo": "10. Pela LAI, dados de intimidade, vida privada, honra e imagem têm acesso restrito e só são divulgados com consentimento do titular.", "modulo": 1, "correta": "Certo"}, {"titulo": "11. Cidadão pede gastos de um programa sem explicar o motivo. Pela LAI, o órgão deve:", "modulo": 1, "correta": "Atender: a LAI não exige justificativa"}, {"titulo": "12. LGPD permite usar dados pessoais sem consentimento para cumprir obrigação legal.", "modulo": 1, "correta": "Certo"}, {"titulo": "13. Computação em nuvem reduz custos de TI e amplia os serviços.", "modulo": 2, "correta": "Certo"}, {"titulo": "14. IA para triar mensagens de cidadãos e sugerir respostas. Uso adequado:", "modulo": 2, "correta": "IA sugere; servidor revisa e decide"}, {"titulo": "15. IA na análise de dados públicos ajuda a achar fraudes e melhorar serviços.", "modulo": 2, "correta": "Certo"}, {"titulo": "16. Processo eletrônico na administração pública:", "modulo": 2, "correta": "Validade jurídica se assinado e tramitado conforme a lei"}, {"titulo": "17. Sistemas do governo conversando entre si (interoperabilidade) é essencial ao governo digital.", "modulo": 2, "correta": "Certo"}, {"titulo": "18. Governo digital é só colocar serviços em sites e aplicativos.", "modulo": 2, "correta": "Errado"}, {"titulo": "19. Chatbot no atendimento ao cidadão é uso de IA no setor público.", "modulo": 3, "correta": "Certo"}, {"titulo": "20. Princípio 'once-only': cidadão já deu seus dados a um órgão. E depois?", "modulo": 3, "correta": "Órgãos reaproveitam os dados já fornecidos"}, {"titulo": "21. A Estratégia de Governo Digital busca serviços digitais simples e integrados.", "modulo": 3, "correta": "Certo"}, {"titulo": "22. Serviço digital automatizado, mas confuso: cidadãos desistem de usar. O problema é:", "modulo": 3, "correta": "Ignorou o usuário: serviço que ninguém usa não cumpre o objetivo"}, {"titulo": "23. Assinatura eletrônica avançada/qualificada (ex.: ICP-Brasil) dá validade jurídica ao documento.", "modulo": 3, "correta": "Certo"}, {"titulo": "24. O Gov.br serve só para notícias, sem serviços ao cidadão.", "modulo": 3, "correta": "Errado"}, {"titulo": "25. Registro incompleto pode gerar relatórios errados e decisões equivocadas.", "modulo": 4, "correta": "Certo"}, {"titulo": "26. Quem tem experiência pode dispensar conferir os dados antes de salvar.", "modulo": 4, "correta": "Errado"}, {"titulo": "27. Qualidade da informação inclui dados completos, consistentes e atualizados.", "modulo": 4, "correta": "Certo"}, {"titulo": "28. Dois sistemas com números diferentes: qualquer um serve, sem conferir.", "modulo": 4, "correta": "Errado"}, {"titulo": "29. Saber para que serve o dado ajuda a registrar com precisão.", "modulo": 4, "correta": "Certo"}, {"titulo": "30. Corrigir dado já consolidado é sempre simples, sem retrabalho.", "modulo": 4, "correta": "Errado"}], "escala": [{"secao": "Módulo 1 – Segurança da Informação", "titulo": "Como você avalia o seu conhecimento em Segurança da Informação?", "modulo": 0}, {"secao": "Módulo 2", "titulo": "Como você avalia o seu conhecimento em LGPD, LAI e Transparência?", "modulo": 1}, {"secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "Como você avalia o seu conhecimento em Novas Tecnologias no Setor Público (IA)?", "modulo": 2}, {"secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "Como você avalia o seu conhecimento em Governo Digital e Transformação no Serviço Público?", "modulo": 3}, {"secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "Como você avalia o seu conhecimento em Qualidade e Consolidação da Informação?", "modulo": 4}], "pratica": ["Sistemas que você usa no trabalho:", "Com que frequência você alimenta sistemas com informações?", "Suas maiores dificuldades ao registrar informações:"], "capacitacao": ["Você tem interesse em participar da capacitação on-line do projeto?", "Temas que você quer estudar:", "Qual o melhor formato para você?"], "temas": ["Segurança da Informação", "LGPD, LAI e Transparência", "Novas Tecnologias e IA", "Governo Digital", "Qualidade e Consolidação da Informação"]};
+    window.__diagDados = { linhas: diagRes.data, ordem: DIAG };
+    // Media de acertos por modulo: respostas guarda o TEXTO da alternativa;
+    // compara com o texto da alternativa correta. So conta quem respondeu.
+    const modulosHtml = DIAG.temas.map((tema, m) => {
+      const qs = DIAG.questoes.filter((q) => q.modulo === m);
+      let somaAcertos = 0, respondentes = 0, somaAuto = 0, nAuto = 0;
+      const secaoAuto = (DIAG.escala.find((e) => e.modulo === m) || {}).secao;
+      diagRes.data.forEach((r) => {
+        const resp = r.respostas || {};
+        let acertos = 0, respondeu = 0;
+        qs.forEach((q) => { if (resp[q.titulo] !== undefined) { respondeu++; if (resp[q.titulo] === q.correta) acertos++; } });
+        if (respondeu) { somaAcertos += acertos; respondentes++; }
+        const auto = Number((r.autoavaliacoes || {})[secaoAuto]);
+        if (auto >= 1 && auto <= 5) { somaAuto += auto; nAuto++; }
+      });
+      const media = respondentes ? (somaAcertos / respondentes) : null;
+      const pct = media !== null && qs.length ? Math.round((media / qs.length) * 100) : null;
+      const mediaAuto = nAuto ? (somaAuto / nAuto) : null;
+      const fmt = (v) => v === null ? "—" : v.toFixed(1).replace(".", ",");
+      return `<tr><td>Módulo ${m + 1} — ${esc(tema)}</td>
+        <td>${fmt(media)} de ${qs.length}${pct !== null ? ` (${pct}%)` : ""}</td>
+        <td>${fmt(mediaAuto)} de 5</td><td>${respondentes}</td></tr>`;
+    }).join("");
     diagnosticoHtml = `
       <p><strong>${diagRes.data.length}</strong> resposta(s) no total · ${Object.entries(porConceito).map(([c, n]) => `${esc(c)}: <strong>${n}</strong>`).join(" · ")}</p>
+      <p><button class="btn secondary" id="exportar-diagnostico" type="button">Exportar respostas completas (CSV)</button></p>
+      <div style="overflow-x:auto"><table>
+        <tr><th>Módulo</th><th>Média de acertos</th><th>Média da autoavaliação (1–5)</th><th>Respondentes</th></tr>
+        ${modulosHtml}
+      </table></div>
       <div style="overflow-x:auto"><table>
         <tr><th>Data</th><th>Conceito</th><th>Secretaria/setor</th><th>Área de atuação</th><th>Vínculo</th></tr>
         ${diagRes.data.map((r) => `<tr><td>${new Date(r.criado_em).toLocaleDateString("pt-BR")}</td>
@@ -1801,6 +1833,58 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
     a.download = "alunos-progresso.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  const expDiag = document.getElementById("exportar-diagnostico");
+  if (expDiag) expDiag.addEventListener("click", () => {
+    const { linhas, ordem } = window.__diagDados || { linhas: [], ordem: null };
+    if (!linhas.length || !ordem) return;
+    const valor = (v) => Array.isArray(v) ? v.join(" | ") : (v === undefined || v === null ? "" : String(v));
+    // Colunas: data, conceito, perfil, 30 questoes, autoavaliacoes, pratica, capacitacao.
+    // Chaves fora da ordem canonica (formulario mudou) entram no fim do grupo,
+    // para nenhuma resposta ficar de fora da exportacao.
+    const extras = (campo, conhecidas) => {
+      const vistas = [];
+      linhas.forEach((r) => Object.keys(r[campo] || {}).forEach((k) => {
+        if (!conhecidas.includes(k) && !vistas.includes(k)) vistas.push(k);
+      }));
+      return vistas;
+    };
+    const titulosQuestoes = ordem.questoes.map((q) => q.titulo);
+    const secoesAuto = ordem.escala.map((e) => e.secao);
+    const colsPerfil = [...ordem.perfil, ...extras("perfil", ordem.perfil)];
+    const colsPratica = [...ordem.pratica, ...extras("pratica", ordem.pratica)];
+    const colsCapac = [...ordem.capacitacao, ...extras("capacitacao", ordem.capacitacao)];
+    const colsAuto = [...secoesAuto, ...extras("autoavaliacoes", secoesAuto)];
+    const conhecidasResp = new Set([...titulosQuestoes, ...ordem.perfil, ...ordem.pratica,
+      ...ordem.capacitacao, ...ordem.escala.map((e) => e.titulo)]);
+    const colsRespExtras = extras("respostas", [...conhecidasResp])
+      .filter((k) => !k.toUpperCase().includes("TERMO DE CONSENTIMENTO"));
+    const cabecalho = ["Data", "Conceito",
+      ...colsPerfil.map((t) => `Perfil — ${t}`),
+      ...titulosQuestoes,
+      ...colsAuto.map((s) => `Autoavaliação (1–5) — ${s}`),
+      ...colsPratica.map((t) => `Prática — ${t}`),
+      ...colsCapac.map((t) => `Capacitação — ${t}`),
+      ...colsRespExtras];
+    const campo = (v) => {
+      const s = valor(v);
+      return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const corpo = linhas.map((r) => [
+      r.criado_em ? new Date(r.criado_em).toLocaleString("pt-BR") : "",
+      r.conceito || "",
+      ...colsPerfil.map((t) => (r.perfil || {})[t]),
+      ...titulosQuestoes.map((t) => (r.respostas || {})[t]),
+      ...colsAuto.map((s) => (r.autoavaliacoes || {})[s]),
+      ...colsPratica.map((t) => (r.pratica || {})[t]),
+      ...colsCapac.map((t) => (r.capacitacao || {})[t]),
+      ...colsRespExtras.map((t) => (r.respostas || {})[t]),
+    ].map(campo).join(";"));
+    const csv = [cabecalho.map(campo).join(";"), ...corpo].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "diagnostico-respostas-completas.csv"; a.click(); URL.revokeObjectURL(a.href);
   });
 
   // Emissao manual do certificado do curso introdutorio (admin)
