@@ -32,12 +32,10 @@ function toast(msg) {
 function renderNav() {
   if (!session) {
     topnav.innerHTML = `
-      <a href="#/">Início</a>
       <a href="#/cursos">Cursos</a>
       <a href="#/trilhas">Programas</a>
       <a href="#/planos">Para professores</a>
-      <a href="#/entrar">Entrar</a>
-      <a class="btn" href="#/cadastro">Criar conta</a>`;
+      <a href="#/entrar">Entrar</a>`;
     return;
   }
   const role = profile?.role || "aluno";
