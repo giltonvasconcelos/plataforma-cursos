@@ -261,24 +261,21 @@ function telaQuiz(){
   const e=document.getElementById("enviar");if(e)e.onclick=()=>{estado.etapa="fim";estado.concluido=true;salvar();render();window.scrollTo(0,0)};
   return;
  }
- // uma pergunta por tela, sem mostrar a resposta
- const j=Math.min(feitas,4),q0=m.questoes[j];
- const rot=(i*2+j)%4,idx=q0.a.map((_,k)=>(k+rot)%4),alts=idx.map(k=>q0.a[k]);
+ // 5 questoes na mesma tela, editaveis, sem mostrar a resposta
  app.innerHTML=progressoHTML()+`<section class="card">
-  <small class="meta">MÓDULO ${i+1} DE 5 · QUESTÃO ${j+1} DE 5</small><h2>${m.icone} ${m.titulo}</h2>
-  <p>Toque na alternativa escolhida: sua resposta fica salva e você avança. O resultado aparece ao concluir as 5 questões.</p>
-  <div class="card"><p><b>${q0.q}</b></p>
-  ${alts.map((alt,k)=>`<button type="button" class="alt" data-a="${k}">${"ABCD"[k]}) ${alt}</button>`).join("")}
-  </div>
-  ${feitas===5?`<button class="btn verde" id="concluir-quiz">Concluir o questionário</button>`:""}
+  <small class="meta">MÓDULO ${i+1} DE 5 · QUESTIONÁRIO</small><h2>${m.icone} ${m.titulo}</h2>
+  <p>Responda às 5 questões. Pode alterar qualquer resposta enquanto estiver nesta tela — tudo fica salvo automaticamente. O resultado aparece ao enviar.</p>
+  ${m.questoes.map((q0,j)=>{
+   const rot=(i*2+j)%4,idx=q0.a.map((_,k)=>(k+rot)%4),alts=idx.map(k=>q0.a[k]),sel=estado.respostas[i][j];
+   return `<div class="card"><p><b>Questão ${j+1} de 5.</b> ${q0.q}</p>
+   ${alts.map((alt,k)=>`<button type="button" class="alt ${k===sel?"sel":""}" data-q="${j}" data-a="${k}">${"ABCD"[k]}) ${alt}</button>`).join("")}
+   </div>`}).join("")}
+  <button class="btn verde" id="concluir-quiz" ${feitas<5?"disabled":""}>Enviar respostas (${feitas} de 5 respondidas)</button>
   <button class="btn claro" id="voltar">← Voltar ao conteúdo do módulo</button>
   </section>`;
  ligarMenu();
  document.querySelectorAll(".alt").forEach(b=>b.onclick=()=>{
-  estado.respostas[i][j]=+b.dataset.a;estado.confirmadas[i][j]=true;salvar();
-  if(Object.keys(estado.confirmadas[i]).length===5){render()}
-  else render();
-  window.scrollTo(0,0)});
+  estado.respostas[i][b.dataset.q]=+b.dataset.a;estado.confirmadas[i][b.dataset.q]=true;salvar();render()});
  const cq=document.getElementById("concluir-quiz");
  if(cq)cq.onclick=()=>{estado.quizConcluido=estado.quizConcluido||{};estado.quizConcluido[i]=true;salvar();render();window.scrollTo(0,0)};
  document.getElementById("voltar").onclick=()=>{estado.etapa="modulo";salvar();render();window.scrollTo(0,0)};
