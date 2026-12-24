@@ -350,3 +350,13 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
   .topnav.aberto{display:flex}
   .topnav a{padding:12px 4px;border-bottom:1px solid #e3ebf5}
 }
+
+/* Menu: centralizado no computador, a direita no sanduiche */
+@media(min-width:761px){
+  .topbar{display:flex;align-items:center}
+  .topnav{margin:0 auto;display:flex;gap:22px;align-items:center}
+}
+@media(max-width:760px){
+  .topnav.aberto{align-items:flex-end;text-align:right}
+  .topnav a{width:100%;text-align:right}
+}
