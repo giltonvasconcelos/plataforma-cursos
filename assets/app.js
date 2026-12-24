@@ -120,21 +120,42 @@ function planCard(p) {
 
 async function viewCatalog() {
   app.innerHTML = `
-    <section class="landing-hero">
-      <p class="eyebrow">Escola on-line de capacitação</p>
-      <h1>Aprenda no seu ritmo, com certificado verificável</h1>
-      <p>Chega de curso que não ensina e certificado que ninguém reconhece. Na ${esc(PLATFORM_NAME)} você estuda com aulas em vídeo, apostilas completas e questionários com gabarito comentado — e sai com um <strong>certificado verificável</strong> para comprovar o que aprendeu. Pelo celular ou computador, sem mensalidade para ser aluno.</p>
-      <div class="hero-selos"><span class="hero-selo"><b>+</b> certificado 30h</span><span class="hero-selo"><b>+</b> no seu ritmo</span><span class="hero-selo"><b>+</b> pelo celular</span></div>
-      <div class="actions">
-        <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
-        <a class="btn ghost big" href="#/curso/${FEATURED_SLUG}" id="hero-course-link">Conhecer o curso em destaque</a>
+    <section class="carrossel" id="carrossel">
+      <div class="carrossel-trilha">
+        <article class="slide" style="background:linear-gradient(120deg,#16324f,#24507e)">
+          <p class="eyebrow">Escola on-line de capacitação</p>
+          <h1>Aprenda no seu ritmo, com certificado verificável</h1>
+          <p>Cursos e programas para servidores, profissionais e pessoas 60+, pelo celular ou computador.</p>
+          <a class="btn light big" href="#/cursos">Ver cursos</a>
+        </article>
+        <article class="slide" style="background:linear-gradient(120deg,#16324f,#2e9e63)">
+          <p class="eyebrow">Cursos</p>
+          <h1>Competências Digitais para o Serviço Público</h1>
+          <p>57 aulas, 30h, questionários com gabarito e certificado — gratuito para a turma piloto.</p>
+          <a class="btn light big" href="#/curso/${FEATURED_SLUG}">Conhecer o curso</a>
+        </article>
+        <article class="slide" style="background:linear-gradient(120deg,#24507e,#7a4a8c)">
+          <p class="eyebrow">Programas</p>
+          <h1>Trilhas completas, do introdutório ao aprofundamento</h1>
+          <p>Servidor Digital, Competências Socioemocionais e Autonomia Digital 60+.</p>
+          <a class="btn light big" href="#/trilhas">Ver programas</a>
+        </article>
+        <article class="slide" style="background:linear-gradient(120deg,#2e9e63,#16324f)">
+          <p class="eyebrow">Vantagens do EAD</p>
+          <h1>Sem horário fixo, sem mensalidade para ser aluno</h1>
+          <p>Progresso salvo, avaliação com gabarito comentado e certificado com código de verificação.</p>
+          <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
+        </article>
+        <article class="slide" style="background:linear-gradient(120deg,#7a4a8c,#16324f)">
+          <p class="eyebrow">Para professores e instituições</p>
+          <h1>Publique seu curso e acompanhe seus alunos</h1>
+          <p>Sala de aula pronta, turmas, questionários e certificados — comece grátis.</p>
+          <a class="btn light big" href="#/planos">Ver planos</a>
+        </article>
       </div>
-      <div class="hero-stats">
-        <div><strong>30h</strong><span>curso em destaque</span></div>
-        <div><strong>5 módulos</strong><span>trilha completa</span></div>
-        <div><strong>Certificado</strong><span>com código verificável</span></div>
-        <div><strong>R$ 0</strong><span>para criar sua conta</span></div>
-      </div>
+      <button class="carrossel-seta anterior" aria-label="Anterior">‹</button>
+      <button class="carrossel-seta proxima" aria-label="Próximo">›</button>
+      <div class="carrossel-pontos"></div>
     </section>
 
 
@@ -207,6 +228,30 @@ async function viewCatalog() {
       <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
     </section>`;
 
+
+  // Carrossel da home
+  (() => {
+    const trilha = document.querySelector(".carrossel-trilha");
+    if (!trilha) return;
+    const slides = trilha.children.length;
+    const pontos = document.querySelector(".carrossel-pontos");
+    let atual = 0, timer;
+    for (let i = 0; i < slides; i++) {
+      const b = document.createElement("button");
+      b.setAttribute("aria-label", "Slide " + (i + 1));
+      b.addEventListener("click", () => { ir(i); reiniciar(); });
+      pontos.appendChild(b);
+    }
+    function ir(i) {
+      atual = (i + slides) % slides;
+      trilha.style.transform = `translateX(-${atual * 100}%)`;
+      [...pontos.children].forEach((p, j) => p.classList.toggle("ativo", j === atual));
+    }
+    function reiniciar() { clearInterval(timer); timer = setInterval(() => ir(atual + 1), 6000); }
+    document.querySelector(".carrossel-seta.anterior")?.addEventListener("click", () => { ir(atual - 1); reiniciar(); });
+    document.querySelector(".carrossel-seta.proxima")?.addEventListener("click", () => { ir(atual + 1); reiniciar(); });
+    ir(0); reiniciar();
+  })();
   if (!configured) {
     document.getElementById("catalog").innerHTML = `
       <div class="notice"><strong>Configuração pendente.</strong>

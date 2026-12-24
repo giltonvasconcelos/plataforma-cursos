@@ -360,3 +360,18 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
   .topnav.aberto{align-items:flex-end;text-align:right}
   .topnav a{width:100%;text-align:right}
 }
+
+/* Carrossel da home */
+.carrossel{position:relative;overflow:hidden;margin:-24px calc(50% - 50vw) 0}
+.carrossel-trilha{display:flex;transition:transform .6s ease}
+.slide{min-width:100%;color:#fff;padding:72px max(6%,calc(50vw - 620px)) 84px;box-sizing:border-box}
+.slide h1{font-size:2.9rem;line-height:1.08;max-width:720px;margin:0 0 14px}
+.slide p{max-width:620px;color:#e6eef8;font-size:1.08rem}
+.slide .eyebrow{color:#ffc857;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.slide .btn.light{background:#ffc857;color:#16324f;border-radius:999px;font-weight:800}
+.carrossel-seta{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#16324f;font-size:1.6rem;cursor:pointer}
+.carrossel-seta.anterior{left:18px}.carrossel-seta.proxima{right:18px}
+.carrossel-pontos{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.carrossel-pontos button{width:11px;height:11px;border-radius:50%;border:0;background:rgba(255,255,255,.45);cursor:pointer;padding:0}
+.carrossel-pontos button.ativo{background:#ffc857}
+@media(max-width:700px){.slide{padding:48px 8% 72px}.slide h1{font-size:2rem}.carrossel-seta{display:none}}
