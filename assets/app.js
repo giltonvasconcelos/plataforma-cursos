@@ -168,7 +168,7 @@ async function viewCatalog() {
 
 
     <section class="section">
-      <h2>Cursos disponíveis</h2>
+      <h2>Cursos em destaque</h2>
       <p class="lead">Catálogo atual da plataforma.</p>
       <div id="catalog"><p class="muted">Carregando cursos…</p></div>
     </section>
@@ -245,7 +245,7 @@ async function viewCatalog() {
     const hero = document.getElementById("hero-course-link");
     if (hero) { hero.textContent = "Ver o curso em destaque"; hero.href = "#/"; hero.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("destaque")?.scrollIntoView({ behavior: "smooth" }); }); }
   } else {
-    box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}${emBreveCards()}</div>`;
+    box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}${emBreveCards(true)}</div>`;
   }
 
   // Trilhas
@@ -309,8 +309,8 @@ const CURSOS_EM_BREVE = [
   { titulo: "Banco e Pix com segurança", capa: "assets/capas/pix-60.svg", meta: "◷ 6h · certificado", desc: "Consultar saldo, pagar conta e conferir tudo antes de confirmar.", programa: "Autonomia 60+" },
   { titulo: "Foto, vídeo e memória", capa: "assets/capas/foto-60.svg", meta: "◷ 6h · certificado", desc: "Registrar, organizar e compartilhar momentos com quem importa.", programa: "Autonomia 60+" },
 ];
-function emBreveCards() {
-  return CURSOS_EM_BREVE.map((c) => `<article class="card produto">
+function emBreveCards(soIntrodutorios) {
+  return CURSOS_EM_BREVE.filter((c) => !soIntrodutorios || c.introdutorio).map((c) => `<article class="card produto">
     <img class="produto-capa" src="${c.capa}" alt="" loading="lazy" />
     <div class="produto-corpo">
       <span class="badge warn">Em breve</span>${c.programa ? ` <span class="badge">${esc(c.programa)}</span>` : ""}

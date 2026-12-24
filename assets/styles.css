@@ -389,3 +389,11 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .slide .eyebrow{color:#ffd97a}
 .card.plan-card{border-radius:18px}
 @media(max-width:760px){.busca-campo{display:none}}
+
+/* Rodape em colunas e grade de 4 */
+.footer{text-align:left}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px;max-width:1180px;margin:0 auto}
+.footer h4{color:#fff;margin:0 0 14px}
+.footer a{color:#dbe7f5;display:block;margin:10px 0;font-weight:700;font-size:.85rem;letter-spacing:.04em;text-decoration:none}
+@media(max-width:760px){.footer-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.section>.grid{grid-template-columns:repeat(4,1fr)}}
