@@ -226,7 +226,7 @@ async function viewCatalog() {
     const hero = document.getElementById("hero-course-link");
     if (hero) { hero.textContent = "Ver o curso em destaque"; hero.href = "#/"; hero.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("destaque")?.scrollIntoView({ behavior: "smooth" }); }); }
   } else {
-    box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}</div>`;
+    box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}${emBreveCards()}</div>`;
   }
 
   // Trilhas
@@ -271,6 +271,28 @@ function courseCard(c) {
       <a class="btn" href="#/curso/${esc(c.slug)}">Ver detalhes</a>
     </div>
   </article>`;
+}
+
+
+const CURSOS_EM_BREVE = [
+  { titulo: "Segurança Digital no Serviço Público", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 20h · certificado", desc: "Senhas, 2FA, golpes e phishing, uso seguro de e-mail e WhatsApp e assinatura gov.br." },
+  { titulo: "LGPD na Prática para Servidores", capa: "assets/img/modulo2-lgpd.webp", meta: "◷ 20h · certificado", desc: "Dado pessoal e sensível, direitos do titular, prazos e o que fazer em caso de incidente." },
+  { titulo: "LAI e Transparência Pública", capa: "assets/img/modulo3-lai.webp", meta: "◷ 20h · certificado", desc: "Pedidos pelo Fala.BR, transparência ativa e como publicar sem expor dado pessoal." },
+  { titulo: "Governo Digital e Qualidade da Informação", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 20h · certificado", desc: "Serviços digitais, IA com responsabilidade e registro de qualidade nos sistemas oficiais." },
+];
+function emBreveCards() {
+  return CURSOS_EM_BREVE.map((c) => `<article class="card produto">
+    <img class="produto-capa" src="${c.capa}" alt="" loading="lazy" />
+    <div class="produto-corpo">
+      <span class="badge warn">Em breve</span>
+      <h3>${esc(c.titulo)}</h3>
+      <p class="produto-meta">${c.meta}</p>
+      <p class="meta">${esc(c.desc)}</p>
+      <div class="spacer"></div>
+      <p class="price">Gratuito</p>
+      <a class="btn secondary" href="#/cadastro">Quero ser avisado</a>
+    </div>
+  </article>`).join("");
 }
 
 function trackCard(t) {
@@ -318,7 +340,7 @@ async function viewCourses() {
   const box = document.getElementById("catalog");
   if (error) box.innerHTML = `<p class="error">Não foi possível carregar os cursos: ${esc(error.message)}</p>`;
   else if (!courses.length) box.innerHTML = '<p class="muted">Nenhum curso publicado ainda.</p>';
-  else box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}</div>`;
+  else box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}${emBreveCards()}</div>`;
 }
 
 async function viewTracks() {
