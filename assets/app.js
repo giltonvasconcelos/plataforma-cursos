@@ -121,8 +121,8 @@ function planCard(p) {
 async function viewCatalog() {
   app.innerHTML = `
     <section class="landing-hero">
-      <p class="eyebrow">Cursos on-line com certificado</p>
-      <h1>Invista em você: capacitação de verdade, no seu ritmo, de onde estiver</h1>
+      <p class="eyebrow">Escola on-line de capacitação</p>
+      <h1>Aprenda no seu ritmo, com certificado verificável</h1>
       <p>Chega de curso que não ensina e certificado que ninguém reconhece. Na ${esc(PLATFORM_NAME)} você estuda com aulas em vídeo, apostilas completas e questionários com gabarito comentado — e sai com um <strong>certificado verificável</strong> para comprovar o que aprendeu. Pelo celular ou computador, sem mensalidade para ser aluno.</p>
       <div class="hero-selos"><span class="hero-selo"><b>+</b> certificado 30h</span><span class="hero-selo"><b>+</b> no seu ritmo</span><span class="hero-selo"><b>+</b> pelo celular</span></div>
       <div class="actions">
@@ -137,6 +137,13 @@ async function viewCatalog() {
       </div>
     </section>
 
+
+    <section class="section"><div class="grid">
+      <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo</h3><p>Sem horário fixo: estude pelo celular ou computador e continue de onde parou.</p></article>
+      <article class="card benefit"><div class="icon">✓</div><h3>Certificado verificável</h3><p>Cada certificado tem código público de conferência, para currículo e progressão.</p></article>
+      <article class="card benefit"><div class="icon">≡</div><h3>Programas organizados</h3><p>Cursos agrupados por tema, do introdutório ao aprofundamento, em sequência lógica.</p></article>
+      <article class="card benefit"><div class="icon">?</div><h3>Avaliação com gabarito</h3><p>Questionários por módulo com explicação das respostas e nota mínima de aprovação.</p></article>
+    </div></section>
     <section class="section" id="destaque">
       <h2>Curso em destaque</h2>
       <p class="lead">O primeiro curso da plataforma, feito para quem trabalha (ou quer trabalhar) no serviço público.</p>
@@ -258,7 +265,7 @@ async function viewCatalog() {
 
 
 function courseCard(c) {
-  const capa = c.slug === FEATURED_SLUG ? "assets/img/modulo1-seguranca.webp" : "";
+  const capa = "assets/capas/competencias-digitais.svg";
   const meta = c.slug === FEATURED_SLUG ? "▶ 57 aulas &nbsp; ◷ 30h &nbsp; ✓ certificado" : esc(c.category || "Curso on-line");
   return `<article class="card produto">
     ${capa ? `<img class="produto-capa" src="${capa}" alt="" loading="lazy" />` : `<div class="produto-capa produto-capa-vazia">${esc(c.category || "Curso")}</div>`}
@@ -275,20 +282,20 @@ function courseCard(c) {
 
 
 const CURSOS_EM_BREVE = [
-  { titulo: "Segurança Digital no Serviço Público", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 20h · certificado", desc: "Senhas, 2FA, golpes e phishing, uso seguro de e-mail e WhatsApp e assinatura gov.br." },
-  { titulo: "LGPD na Prática para Servidores", capa: "assets/img/modulo2-lgpd.webp", meta: "◷ 20h · certificado", desc: "Dado pessoal e sensível, direitos do titular, prazos e o que fazer em caso de incidente." },
-  { titulo: "LAI e Transparência Pública", capa: "assets/img/modulo3-lai.webp", meta: "◷ 20h · certificado", desc: "Pedidos pelo Fala.BR, transparência ativa e como publicar sem expor dado pessoal." },
-  { titulo: "Governo Digital e Qualidade da Informação", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 20h · certificado", desc: "Serviços digitais, IA com responsabilidade e registro de qualidade nos sistemas oficiais." },
-  { titulo: "Inteligência Emocional no Dia a Dia", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 20h · certificado", desc: "Reconhecer emoções, reagir sem explodir e escutar antes de responder.", programa: "Socioemocionais" },
-  { titulo: "Comunicação e Relacionamento no Serviço Público", capa: "assets/img/modulo3-lai.webp", meta: "◷ 20h · certificado", desc: "Atendimento difícil, conflito com colega e chefia e dizer não sem romper.", programa: "Socioemocionais" },
-  { titulo: "Gestão do Estresse e Prevenção do Esgotamento", capa: "assets/img/modulo2-lgpd.webp", meta: "◷ 20h · certificado", desc: "Sinais do esgotamento, limites saudáveis e recuperação no ritmo do trabalho.", programa: "Socioemocionais" },
-  { titulo: "Liderança e Trabalho em Equipe", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 20h · certificado", desc: "Feedback, delegação e reuniões que funcionam com perfis diferentes.", programa: "Socioemocionais" },
-  { titulo: "Primeiros passos no celular", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 6h · certificado", desc: "Ligar, tocar, aumentar a letra e salvar contatos, sem pressa e sem medo.", programa: "Autonomia 60+" },
-  { titulo: "WhatsApp sem medo", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 6h · certificado", desc: "Mensagens, áudios, fotos e videochamada com a família.", programa: "Autonomia 60+" },
-  { titulo: "Golpes e segurança para idosos", capa: "assets/img/modulo2-lgpd.webp", meta: "◷ 6h · certificado", desc: "Reconhecer fraude, proteger senhas e saber o que nunca compartilhar.", programa: "Autonomia 60+" },
-  { titulo: "Serviços públicos pelo celular", capa: "assets/img/modulo3-lai.webp", meta: "◷ 6h · certificado", desc: "gov.br, Meu SUS Digital, agendamentos e documentos na palma da mão.", programa: "Autonomia 60+" },
-  { titulo: "Banco e Pix com segurança", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 6h · certificado", desc: "Consultar saldo, pagar conta e conferir tudo antes de confirmar.", programa: "Autonomia 60+" },
-  { titulo: "Foto, vídeo e memória", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 6h · certificado", desc: "Registrar, organizar e compartilhar momentos com quem importa.", programa: "Autonomia 60+" },
+  { introdutorio: true, titulo: "Segurança Digital no Serviço Público", capa: "assets/capas/seguranca-digital.svg", meta: "◷ 20h · certificado", desc: "Senhas, 2FA, golpes e phishing, uso seguro de e-mail e WhatsApp e assinatura gov.br." },
+  { titulo: "LGPD na Prática para Servidores", capa: "assets/capas/lgpd.svg", meta: "◷ 20h · certificado", desc: "Dado pessoal e sensível, direitos do titular, prazos e o que fazer em caso de incidente." },
+  { titulo: "LAI e Transparência Pública", capa: "assets/capas/lai.svg", meta: "◷ 20h · certificado", desc: "Pedidos pelo Fala.BR, transparência ativa e como publicar sem expor dado pessoal." },
+  { titulo: "Governo Digital e Qualidade da Informação", capa: "assets/capas/governo-digital.svg", meta: "◷ 20h · certificado", desc: "Serviços digitais, IA com responsabilidade e registro de qualidade nos sistemas oficiais." },
+  { introdutorio: true, titulo: "Inteligência Emocional no Dia a Dia", capa: "assets/capas/inteligencia-emocional.svg", meta: "◷ 20h · certificado", desc: "Reconhecer emoções, reagir sem explodir e escutar antes de responder.", programa: "Socioemocionais" },
+  { titulo: "Comunicação e Relacionamento no Serviço Público", capa: "assets/capas/comunicacao.svg", meta: "◷ 20h · certificado", desc: "Atendimento difícil, conflito com colega e chefia e dizer não sem romper.", programa: "Socioemocionais" },
+  { titulo: "Gestão do Estresse e Prevenção do Esgotamento", capa: "assets/capas/estresse.svg", meta: "◷ 20h · certificado", desc: "Sinais do esgotamento, limites saudáveis e recuperação no ritmo do trabalho.", programa: "Socioemocionais" },
+  { titulo: "Liderança e Trabalho em Equipe", capa: "assets/capas/lideranca.svg", meta: "◷ 20h · certificado", desc: "Feedback, delegação e reuniões que funcionam com perfis diferentes.", programa: "Socioemocionais" },
+  { introdutorio: true, titulo: "Primeiros passos no celular", capa: "assets/capas/primeiros-passos.svg", meta: "◷ 6h · certificado", desc: "Ligar, tocar, aumentar a letra e salvar contatos, sem pressa e sem medo.", programa: "Autonomia 60+" },
+  { titulo: "WhatsApp sem medo", capa: "assets/capas/whatsapp.svg", meta: "◷ 6h · certificado", desc: "Mensagens, áudios, fotos e videochamada com a família.", programa: "Autonomia 60+" },
+  { titulo: "Golpes e segurança para idosos", capa: "assets/capas/golpes-60.svg", meta: "◷ 6h · certificado", desc: "Reconhecer fraude, proteger senhas e saber o que nunca compartilhar.", programa: "Autonomia 60+" },
+  { titulo: "Serviços públicos pelo celular", capa: "assets/capas/servicos-60.svg", meta: "◷ 6h · certificado", desc: "gov.br, Meu SUS Digital, agendamentos e documentos na palma da mão.", programa: "Autonomia 60+" },
+  { titulo: "Banco e Pix com segurança", capa: "assets/capas/pix-60.svg", meta: "◷ 6h · certificado", desc: "Consultar saldo, pagar conta e conferir tudo antes de confirmar.", programa: "Autonomia 60+" },
+  { titulo: "Foto, vídeo e memória", capa: "assets/capas/foto-60.svg", meta: "◷ 6h · certificado", desc: "Registrar, organizar e compartilhar momentos com quem importa.", programa: "Autonomia 60+" },
 ];
 function emBreveCards() {
   return CURSOS_EM_BREVE.map((c) => `<article class="card produto">
@@ -299,7 +306,7 @@ function emBreveCards() {
       <p class="produto-meta">${c.meta}</p>
       <p class="meta">${esc(c.desc)}</p>
       <div class="spacer"></div>
-      <p class="price">Gratuito</p>
+      ${c.introdutorio ? '<p class="price">Gratuito</p>' : ""}
       <a class="btn secondary" href="#/cadastro">Quero ser avisado</a>
     </div>
   </article>`).join("");
