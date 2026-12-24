@@ -34,7 +34,7 @@ function renderNav() {
     topnav.innerHTML = `
       <a href="#/">Início</a>
       <a href="#/cursos">Cursos</a>
-      <a href="#/trilhas">Trilhas</a>
+      <a href="#/trilhas">Programas</a>
       <a href="#/planos">Para professores</a>
       <a href="#/entrar">Entrar</a>
       <a class="btn" href="#/cadastro">Criar conta</a>`;
@@ -45,7 +45,7 @@ function renderNav() {
   topnav.innerHTML = `
     <a href="#/">Início</a>
     <a href="#/cursos">Cursos</a>
-    <a href="#/trilhas">Trilhas</a>
+    <a href="#/trilhas">Programas</a>
     <a href="#/minha-area">Minha área</a>
     ${role === "professor" || role === "admin" ? '<a href="#/professor">Professor</a>' : ""}
     ${isInstAdmin || role === "admin" ? '<a href="#/instituicao">Instituição</a>' : ""}
@@ -107,7 +107,7 @@ const PLAN_AUDIENCE = {
 
 function planCard(p) {
   return `
-    <article class="card plan-card">
+    <article class="card produto plan-card"><div class="produto-capa produto-capa-vazia">Plano</div><div class="produto-corpo">
       ${p.highlight ? '<span class="badge ok">Mais escolhido</span>' : ""}
       <h3>${esc(p.name)}</h3>
       <p class="price">${p.price_cents === 0 && p.audience === "b2b" ? "Sob consulta" : money(p.price_cents) + esc(p.period_label)}</p>
@@ -115,7 +115,7 @@ function planCard(p) {
       <ul>${(p.features || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
       <div class="spacer"></div>
       <a class="btn ${p.highlight ? "" : "secondary"}" href="#/cadastro">Começar grátis</a>
-    </article>`;
+    </div></article>`;
 }
 
 async function viewCatalog() {
@@ -165,40 +165,7 @@ async function viewCatalog() {
       <article class="card benefit"><div class="icon">≡</div><h3>Programas organizados</h3><p>Cursos agrupados por tema, do introdutório ao aprofundamento, em sequência lógica.</p></article>
       <article class="card benefit"><div class="icon">?</div><h3>Avaliação com gabarito</h3><p>Questionários por módulo com explicação das respostas e nota mínima de aprovação.</p></article>
     </div></section>
-    <section class="section" id="destaque">
-      <h2>Curso em destaque</h2>
-      <p class="lead">O primeiro curso da plataforma, feito para quem trabalha (ou quer trabalhar) no serviço público.</p>
-      <div class="featured">
-        <div>
-          <span class="badge ok">Primeiro curso · inscrições abertas</span>
-          <h3>Competências Digitais para o Serviço Público</h3>
-          <p class="meta">Do uso seguro do computador e da internet à proteção de dados, ao acesso à informação e ao trabalho com documentos oficiais — a capacitação digital completa para o servidor.</p>
-        </div>
-        <div class="facts">
-          <span class="badge">30 horas</span>
-          <span class="badge">5 módulos</span>
-          <span class="badge">57 aulas</span>
-          <span class="badge">50 questões com gabarito</span>
-          <span class="badge">Certificado de conclusão</span>
-        </div>
-        <div class="modules">
-          <div class="module-box"><strong>Módulo 1</strong>Fundamentos digitais e uso seguro</div>
-          <div class="module-box"><strong>Módulo 2</strong>Segurança da informação no dia a dia</div>
-          <div class="module-box"><strong>Módulo 3</strong>LGPD na prática</div>
-          <div class="module-box"><strong>Módulo 4</strong>Lei de Acesso à Informação</div>
-          <div class="module-box"><strong>Módulo 5</strong>Papel, qualidade e consolidação da informação</div>
-        </div>
-        <ul>
-          <li>Aulas em vídeo, leituras de fontes oficiais e apostila completa de cada módulo</li>
-          <li>Questionário por módulo com nota mínima 7/10 e gabarito comentado</li>
-          <li>Certificado de 30h ao concluir — útil para progressão, currículos e capacitação continuada</li>
-        </ul>
-        <div>
-          <a class="btn big" href="#/curso/${FEATURED_SLUG}" id="featured-cta">Ver o curso</a>
-          <a class="btn secondary big" href="#/cadastro">Criar conta e me matricular</a>
-        </div>
-      </div>
-    </section>
+
 
     <section class="section">
       <h2>Cursos disponíveis</h2>
@@ -207,7 +174,7 @@ async function viewCatalog() {
     </section>
 
     <section class="section">
-      <h2>Trilhas de aprendizagem</h2>
+      <h2>Programas</h2>
       <p class="lead">Programas de capacitação continuada: cursos em sequência, com certificado a cada curso e certificado da trilha ao final — no estilo das trilhas das escolas de governo.</p>
       <div id="home-tracks"><p class="muted">Carregando trilhas…</p></div>
     </section>
@@ -409,7 +376,7 @@ async function viewTracks() {
   app.innerHTML = `
     <section class="landing-hero">
       <p class="eyebrow">Capacitação continuada</p>
-      <h1>Trilhas de aprendizagem</h1>
+      <h1>Programas</h1>
       <p>Programas completos, no estilo das escolas de governo: cursos em sequência lógica, certificado a cada curso e certificado da trilha ao final.</p>
       <div class="hero-selos"><span class="hero-selo"><b>+</b> sequência guiada</span><span class="hero-selo"><b>+</b> certificado por curso</span><span class="hero-selo"><b>+</b> certificado da trilha</span></div>
     </section>
@@ -1732,7 +1699,7 @@ async function viewAdmin() {
           )
           .join("")}</table>`
       : '<p class="muted">Nenhuma matrícula pendente.</p>'}
-    <h2>Trilhas de aprendizagem</h2>
+    <h2>Programas</h2>
     ${allTracks?.length ? allTracks.map((t) => `<div class="lesson-row"><span><strong>${esc(t.title)}</strong> (${esc(t.slug)}) — ${t.track_courses?.[0]?.count ?? 0} curso(s) · ${money(t.price_cents || 0)}</span><span class="badge ${t.status === "publicado" ? "ok" : "warn"}">${esc(t.status)}</span></div>`).join("") : '<p class="muted">Nenhuma trilha ainda.</p>'}
     <form id="track-form" class="panel" style="margin:12px 0">
       <h3>Nova trilha</h3>
@@ -1994,4 +1961,15 @@ document.getElementById("menu-btn")?.addEventListener("click", (e) => {
 });
 document.getElementById("topnav")?.addEventListener("click", () => {
   document.getElementById("topnav").classList.remove("aberto");
+});
+
+document.getElementById("busca-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = document.getElementById("busca-input").value.trim().toLowerCase();
+  location.hash = "#/cursos";
+  setTimeout(() => {
+    document.querySelectorAll(".card.produto").forEach((card) => {
+      card.style.display = !q || card.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  }, 600);
 });
