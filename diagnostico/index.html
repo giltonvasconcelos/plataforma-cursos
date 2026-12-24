@@ -193,8 +193,30 @@ function respostaTexto(trecho){
  if(r===undefined)return"";
  return Array.isArray(r)?r.map(k=>p.opcoes[k]).join(", "):p.opcoes[r];
 }
+
+async function registrarDiagnostico(conceito){
+ if(estado.registradoBanco)return;
+ try{
+  const perfil={},respostas={},autoavaliacoes={},pratica={},capacitacao={};
+  DADOS.passos.forEach((p,i)=>{
+   if(p.tipo==="secao"||estado.respostas[i]===undefined)return;
+   const r=estado.respostas[i];
+   const valor=p.tipo==="escala"?r:(Array.isArray(r)?r.map(k=>p.opcoes[k]):p.opcoes[r]);
+   respostas[p.titulo]=valor;
+   if(p.tipo==="escala")autoavaliacoes[p.secao]=r;
+   else if(p.secao==="PERFIL PROFISSIONAL")perfil[p.titulo]=valor;
+   else if(p.secao==="Sua prática no dia a dia")pratica[p.titulo]=valor;
+   else if(p.secao==="Capacitação e encerramento")capacitacao[p.titulo]=valor;
+  });
+  const resp=await fetch("https://obwkbvdvizjuijaxsjlo.supabase.co/rest/v1/diagnostico_respostas",{method:"POST",
+   headers:{"Content-Type":"application/json","apikey":"sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Authorization":"Bearer sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Prefer":"return=minimal"},
+   body:JSON.stringify({conceito:conceito.replace(/[^\p{L} ]/gu,"").trim(),perfil,respostas,autoavaliacoes,pratica,capacitacao})});
+  if(resp.ok){estado.registradoBanco=true;salvar()}
+ }catch(e){/* registro complementar e anonimo: falha nao quebra a tela */}
+}
 function telaFim(){
  const {conceito,ordem}=resultado();
+ registrarDiagnostico(conceito);
  const interesse=respostaTexto("interesse em participar");
  const temas=respostaTexto("Temas que você quer estudar");
  const formato=respostaTexto("melhor formato");
