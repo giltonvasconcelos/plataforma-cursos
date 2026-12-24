@@ -226,20 +226,7 @@ async function viewCatalog() {
     const hero = document.getElementById("hero-course-link");
     if (hero) { hero.textContent = "Ver o curso em destaque"; hero.href = "#/"; hero.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("destaque")?.scrollIntoView({ behavior: "smooth" }); }); }
   } else {
-    box.innerHTML = `<div class="grid">${courses
-      .map(
-        (c) => `
-        <article class="card">
-          <span class="badge">${esc(c.category || "Curso")}</span>
-          <h3>${esc(c.title)}</h3>
-          <p class="meta">${esc(c.subtitle || "")}</p>
-          <p class="meta">com ${esc(c.owner?.school || c.owner?.full_name || "professor")}</p>
-          <div class="spacer"></div>
-          <p class="price">${money(c.price_cents)}</p>
-          <a class="btn" href="#/curso/${esc(c.slug)}">Ver curso</a>
-        </article>`
-      )
-      .join("")}</div>`;
+    box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}</div>`;
   }
 
   // Trilhas
@@ -267,6 +254,23 @@ async function viewCatalog() {
   } else {
     plansBox.innerHTML = `<div class="grid">${(plans || []).map(planCard).join("")}</div>`;
   }
+}
+
+
+function courseCard(c) {
+  const capa = c.slug === FEATURED_SLUG ? "assets/img/modulo1-seguranca.webp" : "";
+  const meta = c.slug === FEATURED_SLUG ? "▶ 57 aulas &nbsp; ◷ 30h &nbsp; ✓ certificado" : esc(c.category || "Curso on-line");
+  return `<article class="card produto">
+    ${capa ? `<img class="produto-capa" src="${capa}" alt="" loading="lazy" />` : `<div class="produto-capa produto-capa-vazia">${esc(c.category || "Curso")}</div>`}
+    <div class="produto-corpo">
+      <h3>${esc(c.title)}</h3>
+      <p class="produto-meta">${meta}</p>
+      <p class="meta">${esc(c.subtitle || "")}</p>
+      <div class="spacer"></div>
+      <p class="price">${c.price_cents ? money(c.price_cents) : "Gratuito"}</p>
+      <a class="btn" href="#/curso/${esc(c.slug)}">Ver detalhes</a>
+    </div>
+  </article>`;
 }
 
 function trackCard(t) {
@@ -314,7 +318,7 @@ async function viewCourses() {
   const box = document.getElementById("catalog");
   if (error) box.innerHTML = `<p class="error">Não foi possível carregar os cursos: ${esc(error.message)}</p>`;
   else if (!courses.length) box.innerHTML = '<p class="muted">Nenhum curso publicado ainda.</p>';
-  else box.innerHTML = `<div class="grid">${courses.map((c) => `<article class="card"><span class="badge">${esc(c.category || "Curso")}</span><h3>${esc(c.title)}</h3><p class="meta">${esc(c.subtitle || "")}</p><p class="meta">com ${esc(c.owner?.school || c.owner?.full_name || "professor")}</p><div class="spacer"></div><p class="price">${money(c.price_cents)}</p><a class="btn" href="#/curso/${esc(c.slug)}">Ver curso</a></article>`).join("")}</div>`;
+  else box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}</div>`;
 }
 
 async function viewTracks() {

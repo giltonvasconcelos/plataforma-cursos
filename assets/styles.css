@@ -324,3 +324,11 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .landing-hero{border-radius:0;margin:-24px calc(50% - 50vw) 0;padding:64px max(5%,calc(50vw - 640px)) 72px}
 .landing-hero h1{font-size:3.2rem}
 @media(max-width:700px){.landing-hero{padding:44px 6% 52px}.landing-hero h1{font-size:2.25rem}}
+
+/* Cartao de curso como produto (catalogo enxuto) */
+.card.produto{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.produto-capa{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.produto-capa-vazia{display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#16324f,#2e9e63);color:#fff;font-weight:800;font-size:1.2rem}
+.produto-corpo{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.produto-corpo h3{margin:0;font-size:1.15rem}
+.produto-meta{color:var(--muted);font-weight:700;font-size:.92rem;margin:0}
