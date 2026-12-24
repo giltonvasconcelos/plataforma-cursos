@@ -234,35 +234,54 @@ function telaModulo(){
 function telaQuiz(){
  const i=estado.modulo,m=MODULOS[i];
  estado.respostas[i]=estado.respostas[i]||{};estado.confirmadas[i]=estado.confirmadas[i]||{};
- app.innerHTML=progressoHTML()+`<section class="card">
- <small class="meta">MÓDULO ${i+1} DE 5 · QUESTÕES</small><h2>${m.icone} ${m.titulo}</h2>
- <p>Escolha uma alternativa e confirme. A explicação aparece em seguida e sua resposta fica salva.</p>
- ${m.questoes.map((q0,j)=>{
-  const rot=(i*2+j)%4, idx=q0.a.map((_,k)=>(k+rot)%4);
-  const q={q:q0.q,e:q0.e,a:idx.map(k=>q0.a[k]),c:idx.indexOf(q0.c)};
-  const sel=estado.respostas[i][j],conf=estado.confirmadas[i][j];
-  return`<div class="card"><p><b>Questão ${j+1} de 5.</b> ${q.q}</p>
-  ${q.a.map((alt,k)=>`<button type="button" class="alt ${conf?(k===q.c?"certa":k===sel?"errada":""):k===sel?"sel":""}" data-q="${j}" data-a="${k}" ${conf?"disabled":""}>${"ABCD"[k]}) ${alt}</button>`).join("")}
-  ${conf?`<p class="explica ${sel===q.c?"ok":"nok"}">${sel===q.c?"✅ Correto!":"❌ Não foi dessa vez."} ${q.e}</p>`
-        :`<button class="btn" data-conf="${j}" ${sel===undefined?"disabled":""}>Confirmar resposta</button>`}
-  </div>`}).join("")}
- <div id="fim-quiz"></div>
- <button class="btn claro" id="voltar">← Voltar ao conteúdo do módulo</button>
- </section>`;
- ligarMenu();
- document.querySelectorAll(".alt").forEach(b=>b.onclick=()=>{estado.respostas[i][b.dataset.q]=+b.dataset.a;salvar();render()});
- document.querySelectorAll("[data-conf]").forEach(b=>b.onclick=()=>{estado.confirmadas[i][b.dataset.conf]=true;salvar();render()});
- document.getElementById("voltar").onclick=()=>{estado.etapa="modulo";salvar();render();window.scrollTo(0,0)};
  const feitas=Object.keys(estado.confirmadas[i]).length;
- if(feitas===5){
-  const fim=document.getElementById("fim-quiz");
-  if(i<4)fim.innerHTML=`<button class="btn verde" id="prox-mod">Módulo concluído: ir ao Módulo ${i+2} →</button>`;
-  else fim.innerHTML=respondidas()===25
-   ?`<button class="btn verde" id="enviar">Enviar e ver meu resultado final</button>`
-   :`<p class="aviso">Você respondeu ${respondidas()} de 25 questões. Complete os módulos que faltam pelo menu acima para enviar.</p>`;
+ // resultado do questionario do modulo
+ if(estado.quizConcluido&&estado.quizConcluido[i]){
+  const ac=m.questoes.filter((q,j)=>estado.respostas[i][j]===gabarito(i,j)).length;
+  const revisao=m.questoes.map((q0,j)=>{
+   const rot=(i*2+j)%4,idx=q0.a.map((_,k)=>(k+rot)%4),alts=idx.map(k=>q0.a[k]),certa=idx.indexOf(q0.c),sel=estado.respostas[i][j];
+   return `<div class="card"><p><b>Questão ${j+1}.</b> ${q0.q}</p>
+   <p>${sel===certa?"✅":"❌"} Sua resposta: <b>${alts[sel]}</b></p>
+   ${sel===certa?"":`<p>Resposta certa: <b>${alts[certa]}</b></p>`}
+   <p class="explica">${q0.e}</p></div>`}).join("");
+  app.innerHTML=progressoHTML()+`<section class="card">
+   <small class="meta">MÓDULO ${i+1} DE 5 · RESULTADO</small><h2>${m.icone} ${m.titulo}</h2>
+   <p>Você acertou <b>${ac} de 5 questões</b> — nota do módulo: <b>${(ac*2).toFixed(1).replace(".",",")}</b></p>
+   ${ac<5?`<button class="btn" id="refazer-mod">Refazer este questionário</button>`:""}
+   <h3>Revisão do questionário</h3><div id="revisao" hidden>${revisao}</div>
+   <button class="btn claro" id="ver-revisao">Ver revisão das respostas</button>
+   ${i<4?`<button class="btn verde" id="prox-mod">Ir ao Módulo ${i+2} →</button>`
+        :(respondidas()===25?`<button class="btn verde" id="enviar">Enviar e ver meu resultado final</button>`
+        :`<p class="aviso">Você respondeu ${respondidas()} de 25 questões. Complete os módulos que faltam pelo menu acima.</p>`)}
+   </section>`;
+  ligarMenu();
+  const vr=document.getElementById("ver-revisao");vr.onclick=()=>{const r=document.getElementById("revisao");r.hidden=!r.hidden;vr.textContent=r.hidden?"Ver revisão das respostas":"Ocultar revisão"};
+  const rf=document.getElementById("refazer-mod");if(rf)rf.onclick=()=>{estado.respostas[i]={};estado.confirmadas[i]={};estado.quizConcluido[i]=false;salvar();render();window.scrollTo(0,0)};
   const p=document.getElementById("prox-mod");if(p)p.onclick=()=>{estado.modulo++;estado.etapa="modulo";salvar();render();window.scrollTo(0,0)};
   const e=document.getElementById("enviar");if(e)e.onclick=()=>{estado.etapa="fim";estado.concluido=true;salvar();render();window.scrollTo(0,0)};
+  return;
  }
+ // uma pergunta por tela, sem mostrar a resposta
+ const j=Math.min(feitas,4),q0=m.questoes[j];
+ const rot=(i*2+j)%4,idx=q0.a.map((_,k)=>(k+rot)%4),alts=idx.map(k=>q0.a[k]);
+ app.innerHTML=progressoHTML()+`<section class="card">
+  <small class="meta">MÓDULO ${i+1} DE 5 · QUESTÃO ${j+1} DE 5</small><h2>${m.icone} ${m.titulo}</h2>
+  <p>Toque na alternativa escolhida: sua resposta fica salva e você avança. O resultado aparece ao concluir as 5 questões.</p>
+  <div class="card"><p><b>${q0.q}</b></p>
+  ${alts.map((alt,k)=>`<button type="button" class="alt" data-a="${k}">${"ABCD"[k]}) ${alt}</button>`).join("")}
+  </div>
+  ${feitas===5?`<button class="btn verde" id="concluir-quiz">Concluir o questionário</button>`:""}
+  <button class="btn claro" id="voltar">← Voltar ao conteúdo do módulo</button>
+  </section>`;
+ ligarMenu();
+ document.querySelectorAll(".alt").forEach(b=>b.onclick=()=>{
+  estado.respostas[i][j]=+b.dataset.a;estado.confirmadas[i][j]=true;salvar();
+  if(Object.keys(estado.confirmadas[i]).length===5){render()}
+  else render();
+  window.scrollTo(0,0)});
+ const cq=document.getElementById("concluir-quiz");
+ if(cq)cq.onclick=()=>{estado.quizConcluido=estado.quizConcluido||{};estado.quizConcluido[i]=true;salvar();render();window.scrollTo(0,0)};
+ document.getElementById("voltar").onclick=()=>{estado.etapa="modulo";salvar();render();window.scrollTo(0,0)};
 }
 function codigoCert(){let h=0;const s=estado.nome+estado.cpf+new Date().toDateString();for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return"GV-"+h.toString(36).toUpperCase().padStart(7,"0")}
 
@@ -289,7 +308,7 @@ function telaFim(){
   <h3>Revisão das suas respostas</h3>${revisao}
   <button class="btn verde" id="refazer2">Refazer o questionário</button></section>`+contatosHTML();
   ligarMenu();
-  const refazer=()=>{estado.respostas={};estado.confirmadas={};estado.modulo=0;estado.etapa="modulo";estado.concluido=false;salvar();render();window.scrollTo(0,0)};
+  const refazer=()=>{estado.respostas={};estado.confirmadas={};estado.quizConcluido={};estado.modulo=0;estado.etapa="modulo";estado.concluido=false;salvar();render();window.scrollTo(0,0)};
   document.getElementById("refazer").onclick=refazer;document.getElementById("refazer2").onclick=refazer;
   return;
  }
