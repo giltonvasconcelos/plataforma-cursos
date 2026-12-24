@@ -397,3 +397,16 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .footer a{color:#dbe7f5;display:block;margin:10px 0;font-weight:700;font-size:.85rem;letter-spacing:.04em;text-decoration:none}
 @media(max-width:760px){.footer-grid{grid-template-columns:1fr 1fr}}
 @media(min-width:1024px){.section>.grid{grid-template-columns:repeat(4,1fr)}}
+
+/* Ajuda guiada */
+.ajuda-botao{position:fixed;right:22px;bottom:22px;z-index:80;background:#16324f;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-weight:800;box-shadow:0 10px 26px rgba(22,50,79,.3);cursor:pointer}
+.ajuda-janela{position:fixed;right:22px;bottom:86px;z-index:80;width:min(92vw,360px);background:#fff;border-radius:22px;box-shadow:0 18px 44px rgba(22,50,79,.28);overflow:hidden}
+.ajuda-topo{background:#16324f;color:#fff;padding:16px 20px}.ajuda-topo p{margin:4px 0 0;color:#cfe0f2;font-size:.88rem}
+.ajuda-corpo{padding:16px;max-height:46vh;overflow:auto}
+.ajuda-balao{background:#eef3f9;border-radius:16px;padding:12px 14px;margin:0 0 10px;line-height:1.45}
+.ajuda-balao.eu{background:#d9f2e4;margin-left:36px}
+.ajuda-opcoes{display:grid;gap:8px}
+.ajuda-opcoes button{text-align:left;border:1px solid #c9d8ea;background:#fff;border-radius:999px;padding:11px 16px;font-weight:700;color:#16324f;cursor:pointer}
+.ajuda-campo{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #e3ebf5}
+.ajuda-campo input{flex:1;border:1px solid #c9d8ea;border-radius:999px;padding:11px 16px}
+.ajuda-campo button{background:#2e9e63;color:#fff;border:0;border-radius:50%;width:44px;cursor:pointer}

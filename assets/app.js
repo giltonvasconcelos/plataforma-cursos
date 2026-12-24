@@ -1973,3 +1973,44 @@ document.getElementById("busca-form")?.addEventListener("submit", (e) => {
     });
   }, 600);
 });
+
+// Ajuda guiada (respostas prontas, custo zero)
+(() => {
+  const FAQ = [
+    { q: "Como me matriculo num curso?", chaves: ["matricula", "matricular", "inscrev", "entrar no curso"], r: "Crie sua conta gratuita, abra o curso em Cursos e toque em matricular. Depois é só entrar na sala de aula." },
+    { q: "Como recebo meu certificado?", chaves: ["certificado", "diploma"], r: "Conclua todas as aulas e seja aprovado nos questionários (nota mínima 6,0). O certificado é emitido na sua área, com código de verificação pública." },
+    { q: "Esqueci minha senha", chaves: ["senha", "esqueci", "login", "entrar"], r: "Na tela Entrar, use a opção de recuperar senha: enviamos um link para o seu e-mail cadastrado." },
+    { q: "Qual a nota mínima?", chaves: ["nota", "aprovado", "questionario", "prova"], r: "A nota mínima é 6,0 em cada questionário de módulo. Você pode refazer quantas vezes precisar; vale a melhor nota." },
+    { q: "Os cursos são gratuitos?", chaves: ["preco", "custa", "pagar", "gratuito", "valor"], r: "Criar conta e ser aluno é gratuito. Os cursos introdutórios de cada programa são gratuitos; os demais terão o preço informado antes da matrícula." },
+    { q: "Falar no grupo de WhatsApp", chaves: ["whatsapp", "humano", "pessoa", "contato"], r: "Você pode tirar dúvidas no nosso grupo: https://chat.whatsapp.com/ERfHXhXGCxf4CIc0GBK4IN" },
+  ];
+  const janela = document.getElementById("ajuda-janela");
+  const botao = document.getElementById("ajuda-botao");
+  const corpo = document.getElementById("ajuda-corpo");
+  const opcoes = document.getElementById("ajuda-opcoes");
+  if (!janela || !botao) return;
+  botao.addEventListener("click", () => { janela.hidden = !janela.hidden; });
+  function balao(texto, eu) {
+    const p = document.createElement("p");
+    p.className = "ajuda-balao" + (eu ? " eu" : "");
+    p.textContent = texto;
+    corpo.appendChild(p);
+    corpo.scrollTop = corpo.scrollHeight;
+  }
+  FAQ.forEach((item) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = item.q;
+    b.addEventListener("click", () => { balao(item.q, true); balao(item.r); });
+    opcoes.appendChild(b);
+  });
+  document.getElementById("ajuda-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("ajuda-input");
+    const texto = input.value.trim();
+    if (!texto) return;
+    balao(texto, true); input.value = "";
+    const norm = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const achou = FAQ.find((item) => item.chaves.some((c) => norm.includes(c)));
+    balao(achou ? achou.r : "Ainda não tenho essa resposta cadastrada. Toque numa opção acima ou fale no grupo de WhatsApp: https://chat.whatsapp.com/ERfHXhXGCxf4CIc0GBK4IN");
+  });
+})();

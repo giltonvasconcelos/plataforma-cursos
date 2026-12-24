@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Cursos GV" />
-  <link rel="stylesheet" href="assets/styles.css?v=20261224-ava24" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261224-ava25" />
 </head>
 <body>
   <header class="topbar">
@@ -66,7 +66,17 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="assets/supabase-umd.js?v=20261224-ava24"></script>
-  <script type="module" src="assets/app.js?v=20261224-ava24"></script>
+  <script src="assets/supabase-umd.js?v=20261224-ava25"></script>
+  <script type="module" src="assets/app.js?v=20261224-ava25"></script>
+
+  <div id="ajuda-janela" class="ajuda-janela" hidden>
+    <div class="ajuda-topo"><strong>Ajuda da plataforma</strong><p>Respostas rápidas, a qualquer hora</p></div>
+    <div class="ajuda-corpo" id="ajuda-corpo">
+      <p class="ajuda-balao">Olá! Como posso ajudar? Toque numa opção ou escreva sua dúvida.</p>
+      <div class="ajuda-opcoes" id="ajuda-opcoes"></div>
+    </div>
+    <form class="ajuda-campo" id="ajuda-form"><input id="ajuda-input" placeholder="Escreva sua dúvida…" aria-label="Escreva sua dúvida" /><button type="submit" aria-label="Enviar">➤</button></form>
+  </div>
+  <button id="ajuda-botao" class="ajuda-botao" type="button">💬 Precisa de ajuda?</button>
 </body>
 </html>
