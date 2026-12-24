@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introdução à Transformação Digital no Serviço Público</title>
+<meta name="description" content="Curso introdutório gratuito de 10h, pelo celular, com certificado.">
+<style>
+:root{--azul:#16324f;--verde:#2e9e63;--amarelo:#ffc857;--fundo:#eef3f9;--texto:#16324f;--borda:#c9d8ea;--fs:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:var(--fs);line-height:1.55}
+header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marca{background:var(--azul);color:#fff;border-radius:12px;padding:7px 10px;font-weight:900}
+.topo strong{font-size:1rem}
+.acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acess button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:.92rem}
+.acess button.ativo{background:var(--azul);color:#fff}
+.hero{background:linear-gradient(120deg,var(--azul),#24507e);color:#fff;padding:38px 6%}
+.hero small{color:#ffd97a;font-weight:800;letter-spacing:.12em}
+.hero h1{margin:10px 0;font-size:1.9rem;line-height:1.2}
+main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(22,50,79,.06)}
+.aviso{background:#fff7e0;border:2px solid var(--amarelo);border-radius:16px;padding:14px 16px;font-weight:600}
+.sintese{background:#e7f6ee;border-left:6px solid var(--verde);border-radius:12px;padding:12px 16px;font-weight:700}
+.pratica{background:#eef3f9;border:2px dashed var(--azul);border-radius:16px;padding:16px}
+label{font-weight:800;display:block;margin:14px 0 6px}
+input{width:100%;border:2px solid var(--borda);border-radius:14px;padding:14px;font-size:1.05rem;color:var(--texto)}
+input:focus{outline:3px solid var(--amarelo);border-color:var(--azul)}
+.erro{color:#b3261e;font-weight:700;min-height:1.4em}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px 20px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;margin:12px 0;background:var(--azul);color:#fff}
+.btn.verde{background:var(--verde)}
+.btn.amarelo{background:var(--amarelo);color:var(--azul)}
+.btn.claro{background:#e3ebf5;color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.barra{height:12px;background:#e3ebf5;border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .3s}
+.menu-mod{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.menu-mod button{flex:1 1 140px;border:2px solid var(--borda);background:#fff;color:var(--azul);border-radius:14px;padding:11px;font-weight:800;cursor:pointer;font-size:.9rem}
+.menu-mod button.atual{border-color:var(--verde);background:#e7f6ee}
+.menu-mod button.feito{background:var(--azul);color:#fff;border-color:var(--azul)}
+.meta{color:#2c4a6b;font-weight:700}
+.alt{display:block;width:100%;text-align:left;border:2px solid var(--borda);background:#fff;color:var(--texto);border-radius:14px;padding:14px 16px;margin:9px 0;font-size:1rem;cursor:pointer}
+.alt.sel{border-color:var(--azul);background:#eef3f9;font-weight:800}
+.alt.certa{border-color:var(--verde);background:#e7f6ee;font-weight:800}
+.alt.errada{border-color:#b3261e;background:#fdecea}
+.explica{border-radius:14px;padding:13px 16px;margin:10px 0;font-weight:600}
+.explica.ok{background:#e7f6ee;border:1px solid var(--verde)}
+.explica.nok{background:#fff7e0;border:1px solid var(--amarelo)}
+.nav{display:flex;gap:10px}.nav .btn{flex:1}
+a{color:#1c5d8f;font-weight:700}
+.cert{border:6px double var(--azul);border-radius:18px;padding:34px 28px;text-align:center;background:#fff}
+.cert h2{font-size:1.7rem;margin:8px 0}
+.cert .nome{font-size:1.5rem;font-weight:900}
+footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
+@media(max-width:480px){.hero h1{font-size:1.55rem}.card{padding:18px}}
+@media print{header.topo,.hero,footer,.nao-imprimir{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <span class="marca">GV</span><strong>Plataforma de Cursos</strong>
+  <div class="acess" aria-label="Acessibilidade">
+    <button type="button" id="btn-ouvir">🔊 Ouvir</button>
+    <button type="button" data-vel="0.75">0,75×</button>
+    <button type="button" data-vel="1" class="ativo">1×</button>
+    <button type="button" data-vel="1.25">1,25×</button>
+    <button type="button" id="btn-a-menos" aria-label="Diminuir a letra">A−</button>
+    <button type="button" id="btn-a-mais" aria-label="Aumentar a letra">A+</button>
+  </div>
+</header>
+<section class="hero">
+  <small>CURSO GRATUITO · 10 HORAS · CERTIFICADO</small>
+  <h1>Introdução à Transformação Digital no Serviço Público</h1>
+  <p>Leitura simples pelo celular: 5 módulos curtos, atividade prática e 5 questões ao fim de cada módulo.</p>
+</section>
+<main id="app" aria-live="polite"></main>
+<footer>GV Plataforma de Cursos · Capacitação on-line com certificado verificável</footer>
+<script>
+"use strict";
+const CHAVE="intro-transformacao-digital-v1";
+const LINK_CURSO="https://giltonvasconcelos.github.io/plataforma-cursos/#/curso/competencias-digitais-servico-publico";
+const LINK_GRUPO="https://chat.whatsapp.com/ERfHXhXGCxf4CIc0GBK4IN";
+const LINK_EBOOK="https://giltonvasconcelos.github.io/plataforma-cursos/ebook/";
+const LINK_GUIA="https://giltonvasconcelos.github.io/Guia-Digital-Servico-Publico/";
+const MODULOS=[
+{titulo:"Fundamentos e governo digital",icone:"💻",video:{id:"dE_hy6sbe9Q",rotulo:"Como assinar documentos com o app gov.br"},
+ blocos:[
+  {t:"O que é transformação digital",p:"É usar a tecnologia para melhorar o serviço prestado ao cidadão — não apenas colocar papel na tela. Um processo digital bem feito é mais rápido, mais transparente e pode ser acompanhado de qualquer lugar.",s:"Digitalizar o papel não basta: é preciso simplificar o caminho do cidadão."},
+  {t:"A conta gov.br",p:"A conta gov.br é a identidade digital do cidadão nos serviços públicos federais, estaduais e municipais. Com ela, a pessoa acessa serviços, assina documentos e comprova quem é sem ir ao balcão.",s:"Uma única conta, muitos serviços: essa é a ideia do gov.br."},
+  {t:"Níveis da conta",p:"A conta gov.br tem níveis bronze, prata e ouro. Quanto maior o nível, mais serviços ficam disponíveis. O nível prata pode ser obtido pela validação facial ou pelo banco; o ouro, pela biometria da Justiça Eleitoral ou pelo certificado digital.",s:"Subir de nível destrava serviços mais sensíveis."},
+  {t:"Serviço digital de verdade",p:"Um bom serviço digital tem linguagem simples, poucos passos, funciona no celular e informa o andamento. Se a pessoa precisa imprimir, assinar à mão e escanear, o serviço ainda não é digital de verdade.",s:"Se precisa de papel no meio, ainda não é digital."}],
+ pratica:"Abra o app gov.br no seu celular (ou instale pela loja oficial), entre na sua conta e confira o nível dela (bronze, prata ou ouro). Se for bronze, veja as opções para subir de nível. Não compartilhe sua senha com ninguém.",
+ questoes:[
+  {q:"Transformação digital no serviço público significa, principalmente:",a:["Escanear todos os papéis do arquivo","Usar tecnologia para melhorar e simplificar o serviço ao cidadão","Comprar computadores novos para a repartição","Criar um site institucional bonito"],c:1,e:"Transformação digital é redesenhar o serviço com tecnologia para ele ficar mais simples, rápido e transparente — não só trocar papel por tela."},
+  {q:"Para que serve a conta gov.br?",a:["Apenas para declarar o Imposto de Renda","Para acessar serviços públicos digitais com uma única identidade","Para substituir o título de eleitor","Somente para servidores federais"],c:1,e:"A conta gov.br é a identidade digital única do cidadão para acessar serviços de vários órgãos."},
+  {q:"Qual é a ordem dos níveis da conta gov.br, do menor para o maior acesso?",a:["Ouro, prata e bronze","Bronze, prata e ouro","Prata, bronze e ouro","Bronze, ouro e prata"],c:1,e:"Bronze é o nível inicial; prata e ouro liberam serviços mais sensíveis."},
+  {q:"Um serviço que exige imprimir, assinar à mão e escanear pode ser considerado:",a:["Totalmente digital","Digital apenas na aparência, pois ainda depende de papel","Um serviço de nível ouro","Um serviço sem burocracia"],c:1,e:"Se o papel continua no meio do caminho, o serviço não foi realmente digitalizado."},
+  {q:"Qual característica é esperada de um bom serviço digital público?",a:["Linguagem técnica e muitos passos","Funcionar só no computador da repartição","Linguagem simples, poucos passos e acompanhamento do andamento","Exigir presença física para concluir"],c:2,e:"Serviço digital de qualidade é simples, funciona no celular e mostra o andamento ao cidadão."}]},
+{titulo:"Segurança digital e senhas",icone:"🛡️",video:{id:"WCtw4hBC1F4",rotulo:"Senhas seguras (NIC.br)"},
+ blocos:[
+  {t:"Senha forte é frase longa",p:"Senha boa é longa e fácil de você lembrar, mas difícil de adivinhar: uma frase com números e símbolo funciona melhor que uma palavra curta trocando letras por números. Nunca use data de nascimento ou nome de familiar.",s:"Frase longa vence senha curta e complicada."},
+  {t:"Uma senha para cada serviço",p:"Se a mesma senha é usada em tudo, um vazamento em um site abre todas as suas contas. Use senhas diferentes, principalmente no e-mail, no banco e no gov.br — e guarde-as em um gerenciador de senhas confiável.",s:"Senha repetida é chave única para todas as portas."},
+  {t:"Verificação em duas etapas",p:"A verificação em duas etapas (2FA) pede um segundo código além da senha, geralmente no celular. Mesmo que descubram sua senha, sem esse código ninguém entra. Ative no e-mail, no WhatsApp, no banco e no gov.br.",s:"Senha + código no celular: duas fechaduras na mesma porta."},
+  {t:"Golpes mais comuns",p:"Desconfie de mensagens com urgência, links encurtados e pedidos de código ou Pix. Órgão público não pede senha nem código por mensagem. Na dúvida, não clique: procure o canal oficial por conta própria.",s:"Urgência e pedido de código são sinais clássicos de golpe."}],
+ pratica:"Ative a verificação em duas etapas em uma conta importante (WhatsApp, e-mail ou gov.br): abra as configurações de segurança do aplicativo e siga o passo a passo. Guarde o código de recuperação em local seguro, fora do celular.",
+ questoes:[
+  {q:"Qual destas senhas tende a ser mais segura?",a:["123456","data de nascimento","uma frase longa com números e símbolo","o nome do seu time"],c:2,e:"Frases longas são difíceis de adivinhar e fáceis de lembrar."},
+  {q:"Por que não repetir a mesma senha em vários serviços?",a:["Porque os sites não aceitam","Porque um vazamento em um serviço expõe todas as contas","Porque a senha expira mais rápido","Porque ocupa memória do celular"],c:1,e:"Com senha única, um único vazamento compromete e-mail, banco e gov.br ao mesmo tempo."},
+  {q:"A verificação em duas etapas protege porque:",a:["Troca a senha automaticamente todo dia","Exige um segundo código, mesmo que a senha seja descoberta","Impede o celular de ser roubado","Apaga mensagens de golpe"],c:1,e:"Sem o código gerado no seu aparelho, a senha sozinha não abre a conta."},
+  {q:"Você recebe mensagem dizendo ser do banco, pedindo o código que chegou por SMS. O correto é:",a:["Passar o código rapidamente","Não passar: código de verificação nunca deve ser compartilhado","Passar só os três primeiros números","Responder pedindo mais informações"],c:1,e:"Nenhum banco ou órgão pede código de verificação. Esse pedido é golpe."},
+  {q:"Um sinal clássico de golpe digital é:",a:["Mensagem calma, sem links","Urgência para clicar em link e resolver 'agora'","Comunicado no site oficial do órgão","Atendimento pelo canal oficial que você procurou"],c:1,e:"Golpistas criam urgência para a pessoa agir sem pensar."}]},
+{titulo:"LGPD e proteção de dados",icone:"🔐",video:{id:"tyWsgCReG98",rotulo:"LGPD no setor público (ANPD)"},
+ blocos:[
+  {t:"O que é dado pessoal",p:"Dado pessoal é qualquer informação que identifica uma pessoa: nome, CPF, endereço, telefone, foto. Dado sensível é o que pode gerar discriminação: saúde, religião, opinião política, biometria. Esse exige cuidado redobrado.",s:"Se identifica a pessoa, é dado pessoal e merece proteção."},
+  {t:"Para que a LGPD existe",p:"A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) define regras para coletar, usar, guardar e compartilhar dados pessoais, no setor privado e no público. A ideia central: usar só o necessário, para a finalidade informada, com segurança.",s:"Coletar só o necessário, usar para o fim informado e proteger."},
+  {t:"Direitos do titular",p:"A pessoa dona dos dados (titular) pode saber quais dados o órgão tem, pedir correção, e em muitos casos pedir a eliminação. O órgão deve responder em prazo razoável e indicar um encarregado pelo tratamento de dados.",s:"O dado é da pessoa; o órgão é apenas o guardião."},
+  {t:"Cuidados no dia a dia do servidor",p:"Não compartilhe listas com CPF e telefone por aplicativos pessoais, não deixe documentos com dados expostos na mesa ou na tela, e confirme o destinatário antes de enviar. Incidente com dados deve ser comunicado à chefia e ao encarregado.",s:"A maioria dos vazamentos nasce de descuido, não de ataque."}],
+ pratica:"Revise o seu celular: apague fotos ou arquivos com documentos de outras pessoas que não sejam mais necessários e confira quem tem acesso às suas pastas compartilhadas. Se usa WhatsApp no trabalho, evite enviar listas com CPF por ele.",
+ questoes:[
+  {q:"Qual destes é um dado pessoal sensível?",a:["Nome completo","Endereço de e-mail","Informação sobre a saúde da pessoa","Número de telefone"],c:2,e:"Dados de saúde são sensíveis porque podem gerar discriminação."},
+  {q:"A LGPD se aplica:",a:["Somente a empresas privadas","Somente a órgãos federais","Ao setor privado e também ao setor público","Apenas a redes sociais"],c:2,e:"A lei vale para quem trata dados pessoais, inclusive órgãos públicos."},
+  {q:"Um princípio central da LGPD é:",a:["Coletar o máximo de dados possível","Usar os dados só para a finalidade informada e coletar o necessário","Guardar dados para sempre, sem prazo","Compartilhar dados livremente entre órgãos"],c:1,e:"Necessidade e finalidade limitam a coleta e o uso dos dados."},
+  {q:"Quem é o 'titular' dos dados pessoais?",a:["O órgão que guarda os dados","A pessoa a quem os dados se referem","O encarregado de dados","A empresa de tecnologia"],c:1,e:"Titular é a pessoa dona dos dados, com direitos sobre eles."},
+  {q:"Ao perceber que enviou uma lista com CPFs para o destinatário errado, o servidor deve:",a:["Apagar a mensagem e não contar a ninguém","Comunicar a chefia e o encarregado de dados","Reenviar para mais pessoas para diluir o erro","Esperar alguém reclamar"],c:1,e:"Incidentes com dados pessoais devem ser comunicados para que o órgão tome providências."}]},
+{titulo:"LAI, transparência e Fala.BR",icone:"🔎",video:{id:"DYzsDuiLzt0",rotulo:"Descomplicando o Fala.BR"},
+ blocos:[
+  {t:"Transparência é a regra",p:"A Lei de Acesso à Informação (Lei nº 12.527/2011) estabelece que a informação pública é de todos: o sigilo é a exceção, e precisa ser justificado. Qualquer pessoa pode pedir informação a um órgão público, sem precisar explicar o motivo.",s:"Informação pública pertence ao cidadão; sigilo é exceção."},
+  {t:"Transparência ativa e passiva",p:"Transparência ativa é o órgão publicar por conta própria: gastos, contratos, salários, licitações no portal da transparência. Transparência passiva é responder aos pedidos que o cidadão faz. As duas se complementam.",s:"Publicar sem esperar pedido e responder quando pedirem."},
+  {t:"O Fala.BR",p:"O Fala.BR é a plataforma oficial para pedidos de informação, denúncias, reclamações, elogios e sugestões aos órgãos públicos. O pedido gera um número de protocolo e pode ser acompanhado até a resposta.",s:"Fala.BR: um canal só, com protocolo e acompanhamento."},
+  {t:"Prazos e limites",p:"O órgão tem até 20 dias para responder ao pedido de informação, prorrogáveis por mais 10 com justificativa. Dados pessoais de terceiros e informações sigilosas por lei são limites legítimos — mas a negativa deve ser fundamentada e cabe recurso.",s:"Prazo definido, negativa fundamentada e direito a recurso."}],
+ pratica:"Acesse o portal da transparência do seu município ou estado e localize uma informação publicada, como um contrato ou a folha de pagamento. Se quiser, simule um pedido no Fala.BR (fala.br) apenas navegando pelas telas, sem enviar.",
+ questoes:[
+  {q:"Segundo a LAI, a regra geral sobre informações públicas é:",a:["Sigilo, salvo autorização do chefe","Publicidade: o sigilo é exceção e deve ser justificado","Publicar apenas uma vez por ano","Divulgar só para jornalistas"],c:1,e:"A LAI inverte a lógica antiga: transparência é a regra."},
+  {q:"Para pedir uma informação pública, o cidadão:",a:["Precisa justificar o motivo do pedido","Precisa ser servidor público","Não precisa explicar o motivo","Precisa contratar um advogado"],c:2,e:"Qualquer pessoa pode pedir, sem apresentar justificativa."},
+  {q:"Transparência ativa significa:",a:["Responder pedidos em até 20 dias","O órgão publicar informações por conta própria","Atender o cidadão no balcão","Publicar apenas o que for solicitado"],c:1,e:"Ativa é publicar espontaneamente, como no portal da transparência."},
+  {q:"O Fala.BR serve para:",a:["Apenas denúncias anônimas","Pedidos de informação, denúncias, reclamações, elogios e sugestões","Somente pedidos de servidores","Pagar tributos federais"],c:1,e:"É a plataforma integrada de ouvidoria e acesso à informação."},
+  {q:"O prazo inicial para o órgão responder a um pedido de informação é de:",a:["5 dias","20 dias, prorrogáveis por mais 10 com justificativa","60 dias","Não há prazo definido"],c:1,e:"A LAI fixa 20 dias, com prorrogação justificada de 10."}]},
+{titulo:"Qualidade da informação e IA com responsabilidade",icone:"🤖",video:{id:"GVCZsV9viqc",rotulo:"Inteligência artificial no serviço público (Enap)"},
+ blocos:[
+  {t:"Dado errado, decisão errada",p:"Sistemas públicos decidem com base nos dados registrados: um CPF digitado errado, um endereço desatualizado ou um cadastro duplicado pode negar um benefício ou gerar cobrança indevida. Qualidade da informação é parte do atendimento.",s:"Quem registra o dado decide, sem perceber, o destino do cidadão."},
+  {t:"Boas práticas de registro",p:"Confira documentos antes de digitar, use os campos padronizados do sistema, evite abreviações inventadas e corrija o erro na origem quando ele for encontrado. Registro completo e padronizado permite cruzar dados e gerar estatísticas confiáveis.",s:"Conferir, padronizar e corrigir na origem."},
+  {t:"IA como ferramenta, não como chefe",p:"Ferramentas de inteligência artificial ajudam a resumir textos, rascunhar documentos e organizar informações. Mas elas podem inventar dados com aparência de verdade. Quem assina e responde pelo conteúdo é sempre a pessoa.",s:"A IA rascunha; o servidor confere, decide e assina."},
+  {t:"Limites no uso da IA",p:"Não cole dados pessoais de cidadãos em ferramentas públicas de IA, não use texto gerado sem revisar fontes e números, e não delegue à máquina decisões que afetam direitos. Transparência sobre o uso também faz parte da responsabilidade.",s:"Sem dado pessoal na IA pública e sem decisão automática sobre direitos."}],
+ pratica:"Pegue um texto curto de trabalho (sem dados pessoais) e peça a uma ferramenta de IA para resumir. Depois, confira o resumo linha a linha: marque o que ela acertou, o que omitiu e se inventou alguma informação.",
+ questoes:[
+  {q:"Um cadastro com CPF digitado errado pode causar:",a:["Nenhum efeito prático","Negativa indevida de benefício ou cobrança errada","Aumento automático do salário","Melhora nas estatísticas do órgão"],c:1,e:"Decisões automatizadas dependem do dado registrado; erro no registro gera erro na decisão."},
+  {q:"Qual é uma boa prática de registro de informações?",a:["Usar abreviações próprias para ganhar tempo","Conferir o documento e usar os campos padronizados","Registrar só o que parecer importante","Corrigir erros apenas em planilhas paralelas"],c:1,e:"Conferência e padronização garantem dados confiáveis e comparáveis."},
+  {q:"Sobre textos gerados por IA, é correto afirmar:",a:["São sempre verdadeiros","Podem conter informações inventadas com aparência de verdade","Dispensam revisão humana","Têm valor de documento oficial"],c:1,e:"Modelos de IA podem 'alucinar' dados; a revisão humana é indispensável."},
+  {q:"Ao usar uma ferramenta pública de IA no trabalho, o servidor deve:",a:["Colar listas com CPF para resumir mais rápido","Evitar inserir dados pessoais de cidadãos","Pedir que a IA decida quem recebe benefício","Assinar o texto sem ler"],c:1,e:"Dados pessoais não devem ser expostos a ferramentas públicas, em respeito à LGPD."},
+  {q:"Quem responde pelo conteúdo de um documento rascunhado com ajuda de IA?",a:["A empresa dona da ferramenta","Ninguém, pois foi a máquina","O servidor que revisa, decide e assina","O cidadão atendido"],c:2,e:"A responsabilidade é sempre da pessoa; a IA é apenas ferramenta."}]}
+];
+let estado=carregar();
+let velocidade=1, falando=false;
+function padrao(){return{nome:"",email:"",telefone:"",cpf:"",modulo:0,etapa:"inicio",respostas:{},confirmadas:{},font:18,concluido:false}}
+function carregar(){try{const s=JSON.parse(localStorage.getItem(CHAVE));return s?Object.assign(padrao(),s):padrao()}catch(e){return padrao()}}
+function salvar(){localStorage.setItem(CHAVE,JSON.stringify(estado))}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function gabarito(i,j){const q=MODULOS[i].questoes[j],rot=(i*2+j)%4,idx=q.a.map((_,k)=>(k+rot)%4);return idx.indexOf(q.c)}
+function acertos(){let n=0;MODULOS.forEach((m,i)=>{m.questoes.forEach((q,j)=>{if(estado.respostas[i]&&estado.respostas[i][j]===gabarito(i,j))n++})});return n}
+function respondidas(){let n=0;MODULOS.forEach((m,i)=>{m.questoes.forEach((q,j)=>{if(estado.confirmadas[i]&&estado.confirmadas[i][j])n++})});return n}
+function nota(){return acertos()/25*10}
+function fmtNota(){return nota().toFixed(1).replace(".",",")}
+function mascaraCPF(v){v=v.replace(/\D/g,"").slice(0,11);return v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2")}
+function cpfValido(cpf){cpf=cpf.replace(/\D/g,"");if(cpf.length!==11||/^(\d)\1+$/.test(cpf))return false;for(const t of[9,10]){let s=0;for(let i=0;i<t;i++)s+=+cpf[i]*(t+1-i);let d=(s*10)%11;if(d===10)d=0;if(d!==+cpf[t])return false}return true}
+function mascaraTel(v){v=v.replace(/\D/g,"").slice(0,11);if(v.length>6)return`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;if(v.length>2)return`(${v.slice(0,2)}) ${v.slice(2)}`;return v}
+const app=document.getElementById("app");
+function progressoHTML(){const p=Math.round(respondidas()/25*100);return`<div class="card nao-imprimir"><p class="meta">Progresso: ${respondidas()} de 25 questões respondidas (${p}%) · Nota parcial: ${fmtNota()}</p><div class="barra"><i style="width:${p}%"></i></div>
+<div class="menu-mod">${MODULOS.map((m,i)=>`<button type="button" data-mod="${i}" class="${i===estado.modulo&&estado.etapa!=="inicio"?"atual":""} ${estado.confirmadas[i]&&Object.keys(estado.confirmadas[i]).length===5?"feito":""}">${liberado(i)?m.icone:"🔒"} Módulo ${i+1}</button>`).join("")}</div></div>`}
+function moduloFeito(i){return estado.confirmadas[i]&&Object.keys(estado.confirmadas[i]).length===5}
+function liberado(i){return i===0||moduloFeito(i-1)}
+function ligarMenu(){document.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mod;
+ if(!liberado(i)){alert("Complete as 5 questões do Módulo "+i+" para liberar este módulo.");return}
+ estado.modulo=i;estado.etapa="modulo";salvar();render();window.scrollTo(0,0)})}
+function contatosHTML(){return`<section class="card"><h2>Contatos e grupos</h2>
+<p>Dúvidas durante o curso? Fale com a gente:</p>
+<a class="btn verde" target="_blank" rel="noopener" href="${LINK_GRUPO}">💬 Grupo de dúvidas no WhatsApp</a>
+<a class="btn claro" target="_blank" rel="noopener" href="https://giltonvasconcelos.github.io/links/">🔗 Página de links (todos os canais)</a>
+<a class="btn claro" target="_blank" rel="noopener" href="https://giltonvasconcelos.github.io/plataforma-cursos/">🎓 Plataforma de Cursos</a>
+<a class="btn claro" target="_blank" rel="noopener" href="${LINK_EBOOK}">📘 E-book on-line gratuito</a></section>`}
+function telaInicio(){
+ const tem=estado.nome&&respondidas()>0||estado.nome&&estado.etapa!=="inicio";
+ app.innerHTML=`
+ ${tem?`<section class="card"><h2>Bem-vindo(a) de volta, ${esc(estado.nome.split(" ")[0])}!</h2>
+ <p>Você parou no <b>Módulo ${estado.modulo+1} — ${MODULOS[estado.modulo].titulo}</b>, com ${respondidas()} de 25 questões respondidas.</p>
+ <button class="btn verde" id="continuar">Continuar de onde parei</button>
+ <button class="btn claro" id="recomecar">Recomeçar do zero</button></section>`:""}
+ <section class="card">
+  <h2>Como funciona</h2>
+  <p>São <b>5 módulos de 2 horas</b> (10h no total): leitura curta e direta, uma <b>atividade prática no celular</b>, um vídeo oficial indicado, leitura complementar e <b>5 questões</b> ao fim de cada módulo — 25 no total. Com média <b>6,0</b> ou mais, você solicita o <b>certificado de 10h</b>.</p>
+  <div class="aviso">💾 <b>Seu progresso fica salvo neste aparelho.</b> Pode fechar a página e voltar depois pelo mesmo link: você continua exatamente de onde parou, sem perder respostas.</div>
+  <h3>Para começar, informe:</h3>
+  <label for="nome">Nome completo</label><input id="nome" autocomplete="name" placeholder="Seu nome completo" value="${esc(estado.nome)}">
+  <label for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" value="${esc(estado.email)}">
+  <label for="tel">Telefone (WhatsApp)</label><input id="tel" type="tel" autocomplete="tel" placeholder="(00) 00000-0000" value="${esc(estado.telefone)}">
+  <p class="meta">O CPF só será pedido no final, na hora de emitir o certificado.</p>
+  <p class="erro" id="erro"></p>
+  <button class="btn verde" id="comecar">${tem?"Salvar dados e continuar":"Começar o curso"}</button>
+ </section>
+ ${contatosHTML()}`;
+ const tel=document.getElementById("tel");tel.oninput=()=>tel.value=mascaraTel(tel.value);
+ document.getElementById("comecar").onclick=()=>{
+  const nome=document.getElementById("nome").value.trim(),email=document.getElementById("email").value.trim(),telefone=tel.value.trim();
+  const erro=document.getElementById("erro");
+  if(nome.split(/\s+/).length<2)return erro.textContent="Informe seu nome completo (nome e sobrenome).";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return erro.textContent="Informe um e-mail válido.";
+  if(telefone.replace(/\D/g,"").length<10)return erro.textContent="Informe um telefone válido com DDD.";
+  Object.assign(estado,{nome,email,telefone});
+  if(estado.etapa==="inicio")estado.etapa="modulo";
+  salvar();render();window.scrollTo(0,0)};
+ const c=document.getElementById("continuar");if(c)c.onclick=()=>{if(estado.etapa==="inicio")estado.etapa="modulo";render();window.scrollTo(0,0)};
+ const r=document.getElementById("recomecar");if(r)r.onclick=()=>{if(confirm("Recomeçar apaga todo o progresso salvo. Confirmar?")){const f=estado.font;estado=padrao();estado.font=f;salvar();render();window.scrollTo(0,0)}};
+}
+function telaModulo(){
+ const m=MODULOS[estado.modulo];
+ app.innerHTML=progressoHTML()+`<section class="card">
+ <small class="meta">MÓDULO ${estado.modulo+1} DE 5 · CARGA DE 2H</small>
+ <h2>${m.icone} ${m.titulo}</h2>
+ ${m.blocos.map(b=>`<h3>${b.t}</h3><p>${b.p}</p><p class="sintese">💡 ${b.s}</p>`).join("")}
+ <div class="pratica"><h3>📱 Atividade prática no celular</h3><p>${m.pratica}</p></div>
+ <h3>🎬 Vídeo oficial indicado</h3>
+ <p><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${m.video.id}">${m.video.rotulo} — assistir no YouTube</a></p>
+ <h3>📚 Leitura complementar</h3>
+ <p><a target="_blank" rel="noopener" href="${LINK_EBOOK}">E-book on-line Competências Digitais</a> · <a target="_blank" rel="noopener" href="${LINK_GUIA}">Guia Digital do Serviço Público</a></p>
+ <button class="btn verde" id="ir-quiz">Responder às 5 questões do módulo</button>
+ <div class="nav">
+  <button class="btn claro" id="anterior" ${estado.modulo===0?"disabled":""}>← Módulo anterior</button>
+  <button class="btn claro" id="proximo" ${estado.modulo===4?"disabled":""}>Próximo módulo →</button>
+ </div></section>`;
+ ligarMenu();
+ document.getElementById("ir-quiz").onclick=()=>{estado.etapa="quiz";salvar();render();window.scrollTo(0,0)};
+ document.getElementById("anterior").onclick=()=>{estado.modulo--;salvar();render();window.scrollTo(0,0)};
+ document.getElementById("proximo").onclick=()=>{if(!moduloFeito(estado.modulo)){alert("Responda às 5 questões deste módulo para avançar.");estado.etapa="quiz";salvar();render();window.scrollTo(0,0);return}estado.modulo++;salvar();render();window.scrollTo(0,0)};
+}
+function telaQuiz(){
+ const i=estado.modulo,m=MODULOS[i];
+ estado.respostas[i]=estado.respostas[i]||{};estado.confirmadas[i]=estado.confirmadas[i]||{};
+ app.innerHTML=progressoHTML()+`<section class="card">
+ <small class="meta">MÓDULO ${i+1} DE 5 · QUESTÕES</small><h2>${m.icone} ${m.titulo}</h2>
+ <p>Escolha uma alternativa e confirme. A explicação aparece em seguida e sua resposta fica salva.</p>
+ ${m.questoes.map((q0,j)=>{
+  const rot=(i*2+j)%4, idx=q0.a.map((_,k)=>(k+rot)%4);
+  const q={q:q0.q,e:q0.e,a:idx.map(k=>q0.a[k]),c:idx.indexOf(q0.c)};
+  const sel=estado.respostas[i][j],conf=estado.confirmadas[i][j];
+  return`<div class="card"><p><b>Questão ${j+1} de 5.</b> ${q.q}</p>
+  ${q.a.map((alt,k)=>`<button type="button" class="alt ${conf?(k===q.c?"certa":k===sel?"errada":""):k===sel?"sel":""}" data-q="${j}" data-a="${k}" ${conf?"disabled":""}>${"ABCD"[k]}) ${alt}</button>`).join("")}
+  ${conf?`<p class="explica ${sel===q.c?"ok":"nok"}">${sel===q.c?"✅ Correto!":"❌ Não foi dessa vez."} ${q.e}</p>`
+        :`<button class="btn" data-conf="${j}" ${sel===undefined?"disabled":""}>Confirmar resposta</button>`}
+  </div>`}).join("")}
+ <div id="fim-quiz"></div>
+ <button class="btn claro" id="voltar">← Voltar ao conteúdo do módulo</button>
+ </section>`;
+ ligarMenu();
+ document.querySelectorAll(".alt").forEach(b=>b.onclick=()=>{estado.respostas[i][b.dataset.q]=+b.dataset.a;salvar();render()});
+ document.querySelectorAll("[data-conf]").forEach(b=>b.onclick=()=>{estado.confirmadas[i][b.dataset.conf]=true;salvar();render()});
+ document.getElementById("voltar").onclick=()=>{estado.etapa="modulo";salvar();render();window.scrollTo(0,0)};
+ const feitas=Object.keys(estado.confirmadas[i]).length;
+ if(feitas===5){
+  const fim=document.getElementById("fim-quiz");
+  if(i<4)fim.innerHTML=`<button class="btn verde" id="prox-mod">Módulo concluído: ir ao Módulo ${i+2} →</button>`;
+  else fim.innerHTML=respondidas()===25
+   ?`<button class="btn verde" id="enviar">Enviar e ver meu resultado final</button>`
+   :`<p class="aviso">Você respondeu ${respondidas()} de 25 questões. Complete os módulos que faltam pelo menu acima para enviar.</p>`;
+  const p=document.getElementById("prox-mod");if(p)p.onclick=()=>{estado.modulo++;estado.etapa="modulo";salvar();render();window.scrollTo(0,0)};
+  const e=document.getElementById("enviar");if(e)e.onclick=()=>{estado.etapa="fim";estado.concluido=true;salvar();render();window.scrollTo(0,0)};
+ }
+}
+function codigoCert(){let h=0;const s=estado.nome+estado.cpf+new Date().toDateString();for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return"GV-"+h.toString(36).toUpperCase().padStart(7,"0")}
+
+async function registrarConclusao(){
+ try{
+  await fetch("https://obwkbvdvizjuijaxsjlo.supabase.co/rest/v1/intro_conclusoes",{method:"POST",
+   headers:{"Content-Type":"application/json","apikey":"sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Authorization":"Bearer sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Prefer":"return=minimal"},
+   body:JSON.stringify({nome:estado.nome,email:estado.email,telefone:estado.telefone,cpf:estado.cpf,nota:nota(),acertos:acertos(),codigo:codigoCert(),curso:"Introdução à Transformação Digital no Serviço Público",carga_horas:10})});
+ }catch(e){/* registro complementar: a solicitacao pelo WhatsApp continua valendo */}
+}
+function telaFim(){
+ const aprovado=nota()>=6;
+ if(!aprovado){
+  const revisao=MODULOS.map((m,i)=>`<h3>${m.icone} Módulo ${i+1} — ${m.titulo}</h3>`+m.questoes.map((q0,j)=>{
+   const rot=(i*2+j)%4,idx=q0.a.map((_,k)=>(k+rot)%4),alts=idx.map(k=>q0.a[k]),certa=idx.indexOf(q0.c),sel=estado.respostas[i]?estado.respostas[i][j]:undefined;
+   return `<div class="card"><p><b>Questão ${j+1}.</b> ${q0.q}</p>
+   <p>${sel===certa?"✅":"❌"} Sua resposta: <b>${sel===undefined?"—":alts[sel]}</b></p>
+   ${sel===certa?"":`<p>Resposta certa: <b>${alts[certa]}</b></p>`}
+   <p class="explica">${q0.e}</p></div>`}).join("")).join("");
+  app.innerHTML=progressoHTML()+`<section class="card"><h2>Resultado: nota ${fmtNota()}</h2>
+  <p>${esc(estado.nome.split(" ")[0])}, você acertou ${acertos()} de 25 questões. A média para o certificado é <b>6,0</b>.</p>
+  <p>Sem problema: <b>revise suas respostas</b> abaixo, com a explicação de cada questão, e depois <b>refaça o questionário</b> quando estiver pronto. Seu progresso continua salvo.</p>
+  <button class="btn verde" id="refazer">Refazer o questionário</button>
+  <h3>Revisão das suas respostas</h3>${revisao}
+  <button class="btn verde" id="refazer2">Refazer o questionário</button></section>`+contatosHTML();
+  ligarMenu();
+  const refazer=()=>{estado.respostas={};estado.confirmadas={};estado.modulo=0;estado.etapa="modulo";estado.concluido=false;salvar();render();window.scrollTo(0,0)};
+  document.getElementById("refazer").onclick=refazer;document.getElementById("refazer2").onclick=refazer;
+  return;
+ }
+ app.innerHTML=`<section class="card"><h2>🎉 Parabéns, ${esc(estado.nome.split(" ")[0])}! Você concluiu o curso.</h2>
+ <p>Nota final: <b>${fmtNota()}</b> (${acertos()} acertos em 25 questões) · Carga horária: <b>10h</b></p>
+ <div id="area-cert">
+  <h3>Solicitar meu certificado</h3>
+  <p>O certificado não sai na hora: informe seu CPF e toque no botão para enviar a solicitação pelo WhatsApp. Você receberá o certificado pelo WhatsApp.</p>
+  <label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" value="${esc(estado.cpf)}">
+  <p class="erro" id="erro-cpf"></p>
+  <button class="btn verde" id="emitir">Solicitar meu certificado</button>
+ </div>
+ <a class="btn" href="${LINK_CURSO}">Conhecer o curso completo de 30h</a>
+ <a class="btn claro" target="_blank" rel="noopener" href="${LINK_GRUPO}">💬 Entrar no grupo de dúvidas</a>
+ </section>`+contatosHTML();
+ const cpf=document.getElementById("cpf");cpf.oninput=()=>cpf.value=mascaraCPF(cpf.value);
+ document.getElementById("emitir").onclick=()=>{
+  if(!cpfValido(cpf.value)){document.getElementById("erro-cpf").textContent="CPF inválido. Confira os números digitados.";return}
+  estado.cpf=mascaraCPF(cpf.value);salvar();registrarConclusao();
+  const data=new Date().toLocaleDateString("pt-BR");
+  const texto=`Solicito meu certificado do curso Introdução à Transformação Digital no Serviço Público (10h).\nNome: ${estado.nome}\nCPF: ${estado.cpf}\nE-mail: ${estado.email}\nTelefone: ${estado.telefone}\nNota final: ${fmtNota()} (${acertos()}/25)\nData de conclusão: ${data}\nCódigo: ${codigoCert()}`;
+  document.getElementById("area-cert").innerHTML=`
+  <div class="aviso"><b>Solicitação pronta.</b> Toque no botão abaixo para enviar pelo WhatsApp. Seu certificado será enviado pelo WhatsApp.</div>
+  <a class="btn verde" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}">💬 Enviar solicitação pelo WhatsApp</a>
+  <a class="btn claro" target="_blank" rel="noopener" href="${LINK_GRUPO}">Entrar no grupo de dúvidas</a>`;
+ };
+}
+function render(){
+ document.documentElement.style.setProperty("--fs",estado.font+"px");
+ if(estado.etapa==="modulo")telaModulo();
+ else if(estado.etapa==="quiz")telaQuiz();
+ else if(estado.etapa==="fim")telaFim();
+ else telaInicio();
+}
+/* Acessibilidade */
+document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(24,estado.font+1);salvar();render()};
+document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(15,estado.font-1);salvar();render()};
+document.querySelectorAll("[data-vel]").forEach(b=>b.onclick=()=>{
+ velocidade=+b.dataset.vel;
+ document.querySelectorAll("[data-vel]").forEach(x=>x.classList.toggle("ativo",x===b));
+ if(falando)ouvir();});
+function ouvir(){
+ if(!("speechSynthesis" in window)){alert("A leitura em voz alta não está disponível neste navegador.");return}
+ if(falando){speechSynthesis.cancel();falando=false;document.getElementById("btn-ouvir").textContent="🔊 Ouvir";return}
+ const texto=app.innerText.replace(/\s+/g," ").slice(0,4000);
+ const u=new SpeechSynthesisUtterance(texto);
+ u.lang="pt-BR";u.rate=velocidade;u.pitch=1;
+ const voz=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt"));
+ if(voz)u.voice=voz;
+ u.onend=u.onerror=()=>{falando=false;document.getElementById("btn-ouvir").textContent="🔊 Ouvir"};
+ falando=true;document.getElementById("btn-ouvir").textContent="⏹️ Parar";
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+document.getElementById("btn-ouvir").onclick=ouvir;
+render();
+</script>
+</body>
+</html>

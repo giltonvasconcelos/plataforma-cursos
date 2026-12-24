@@ -231,7 +231,7 @@ async function viewCatalog() {
     const hero = document.getElementById("hero-course-link");
     if (hero) { hero.textContent = "Ver o curso em destaque"; hero.href = "#/"; hero.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("destaque")?.scrollIntoView({ behavior: "smooth" }); }); }
   } else {
-    box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}${emBreveCards(true)}</div>`;
+    box.innerHTML = `<div class="grid">${INTRO_CARD}${courses.map(courseCard).join("")}${emBreveCards(true)}</div>`;
   }
 
   // Trilhas
@@ -300,6 +300,14 @@ const CURSOS_EM_BREVE = [
   { titulo: "Atenção Psicossocial", capa: "assets/capas/atencao-psicossocial.svg", meta: "◷ 20h · certificado", desc: "Rede de cuidado, território e trabalho em equipe multiprofissional.", programa: "Saúde e Cuidado" },
   { titulo: "Cuidar de Quem Cuida", capa: "assets/capas/cuidar-quem-cuida.svg", meta: "◷ 20h · certificado", desc: "Autocuidado de quem atende pessoas todos os dias.", programa: "Saúde e Cuidado" },
 ];
+const INTRO_CARD = `<article class="card produto">
+  <img class="produto-capa" src="assets/capas/competencias-digitais.svg" alt="" />
+  <span class="badge">Curso introdutório</span>
+  <h3>Introdução à Transformação Digital no Serviço Público</h3>
+  <p class="produto-meta">◷ 10h · certificado · 5 módulos</p>
+  <p>Leitura simples pelo celular, atividade prática e 5 questões por módulo. Sem precisar de conta.</p>
+  <p class="preco">Gratuito</p>
+  <a class="btn" href="intro/">Começar agora</a></article>`;
 function emBreveCards(soIntrodutorios) {
   return CURSOS_EM_BREVE.filter((c) => !soIntrodutorios || c.introdutorio).map((c) => `<article class="card produto">
     <img class="produto-capa" src="${c.capa}" alt="" loading="lazy" />
@@ -360,7 +368,7 @@ async function viewCourses() {
   const box = document.getElementById("catalog");
   if (error) box.innerHTML = `<p class="error">Não foi possível carregar os cursos: ${esc(error.message)}</p>`;
   else if (!courses.length) box.innerHTML = '<p class="muted">Nenhum curso publicado ainda.</p>';
-  else box.innerHTML = `<div class="grid">${courses.map(courseCard).join("")}${emBreveCards()}</div>`;
+  else box.innerHTML = `<div class="grid">${INTRO_CARD}${courses.map(courseCard).join("")}${emBreveCards()}</div>`;
 }
 
 async function viewTracks() {
