@@ -279,12 +279,16 @@ const CURSOS_EM_BREVE = [
   { titulo: "LGPD na Prática para Servidores", capa: "assets/img/modulo2-lgpd.webp", meta: "◷ 20h · certificado", desc: "Dado pessoal e sensível, direitos do titular, prazos e o que fazer em caso de incidente." },
   { titulo: "LAI e Transparência Pública", capa: "assets/img/modulo3-lai.webp", meta: "◷ 20h · certificado", desc: "Pedidos pelo Fala.BR, transparência ativa e como publicar sem expor dado pessoal." },
   { titulo: "Governo Digital e Qualidade da Informação", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 20h · certificado", desc: "Serviços digitais, IA com responsabilidade e registro de qualidade nos sistemas oficiais." },
+  { titulo: "Inteligência Emocional no Dia a Dia", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 20h · certificado", desc: "Reconhecer emoções, reagir sem explodir e escutar antes de responder.", programa: "Socioemocionais" },
+  { titulo: "Comunicação e Relacionamento no Serviço Público", capa: "assets/img/modulo3-lai.webp", meta: "◷ 20h · certificado", desc: "Atendimento difícil, conflito com colega e chefia e dizer não sem romper.", programa: "Socioemocionais" },
+  { titulo: "Gestão do Estresse e Prevenção do Esgotamento", capa: "assets/img/modulo2-lgpd.webp", meta: "◷ 20h · certificado", desc: "Sinais do esgotamento, limites saudáveis e recuperação no ritmo do trabalho.", programa: "Socioemocionais" },
+  { titulo: "Liderança e Trabalho em Equipe", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 20h · certificado", desc: "Feedback, delegação e reuniões que funcionam com perfis diferentes.", programa: "Socioemocionais" },
 ];
 function emBreveCards() {
   return CURSOS_EM_BREVE.map((c) => `<article class="card produto">
     <img class="produto-capa" src="${c.capa}" alt="" loading="lazy" />
     <div class="produto-corpo">
-      <span class="badge warn">Em breve</span>
+      <span class="badge warn">Em breve</span>${c.programa ? ` <span class="badge">${esc(c.programa)}</span>` : ""}
       <h3>${esc(c.titulo)}</h3>
       <p class="produto-meta">${c.meta}</p>
       <p class="meta">${esc(c.desc)}</p>
