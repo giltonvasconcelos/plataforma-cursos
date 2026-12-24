@@ -13,7 +13,7 @@ let myOrgs = []; // [{ org_id, role, org: {id, kind, name, trade_name, cnpj} }]
 
 document.getElementById("platform-name").textContent = PLATFORM_NAME;
 document.getElementById("platform-tagline").textContent = PLATFORM_TAGLINE;
-document.getElementById("footer-name").textContent = PLATFORM_NAME;
+const footerName = document.getElementById("footer-name"); if (footerName) footerName.textContent = PLATFORM_NAME;
 document.title = PLATFORM_NAME;
 
 const esc = (s) =>
