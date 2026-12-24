@@ -159,35 +159,11 @@ async function viewCatalog() {
     </section>
 
 
-    <section class="section"><div class="grid">
-      <article class="card benefit"><div class="icon">◷</div><h3>No seu ritmo</h3><p>Sem horário fixo: estude pelo celular ou computador e continue de onde parou.</p></article>
-      <article class="card benefit"><div class="icon">✓</div><h3>Certificado verificável</h3><p>Cada certificado tem código público de conferência, para currículo e progressão.</p></article>
-      <article class="card benefit"><div class="icon">≡</div><h3>Programas organizados</h3><p>Cursos agrupados por tema, do introdutório ao aprofundamento, em sequência lógica.</p></article>
-      <article class="card benefit"><div class="icon">?</div><h3>Avaliação com gabarito</h3><p>Questionários por módulo com explicação das respostas e nota mínima de aprovação.</p></article>
-    </div></section>
 
 
-    <section class="section">
-      <h2>Cursos em destaque</h2>
-      <p class="lead">Catálogo atual da plataforma.</p>
-      <div id="catalog"><p class="muted">Carregando cursos…</p></div>
-    </section>
 
-    <section class="section">
-      <h2>Programas</h2>
-      <p class="lead">Programas de capacitação continuada: cursos em sequência, com certificado a cada curso e certificado da trilha ao final — no estilo das trilhas das escolas de governo.</p>
-      <div id="home-tracks"><p class="muted">Carregando trilhas…</p></div>
-    </section>
 
-    <section class="section">
-      <h2>Como funciona</h2>
-      <p class="lead">Três passos e você já está estudando.</p>
-      <div class="steps">
-        <div class="step"><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail. Sem cartão, sem compromisso.</p></div>
-        <div class="step"><div class="num">2</div><h3>Matricule-se e estude</h3><p>Escolha o curso, assista às aulas, leia as apostilas e responda aos questionários no seu ritmo.</p></div>
-        <div class="step"><div class="num">3</div><h3>Receba seu certificado</h3><p>Ao concluir e atingir a nota mínima, seu certificado é emitido com código de verificação pública.</p></div>
-      </div>
-    </section>
+
 
     <section class="cta-band">
       <h2>Seu próximo passo começa agora</h2>
@@ -250,6 +226,7 @@ async function viewCatalog() {
 
   // Trilhas
   const tracksBox = document.getElementById("home-tracks");
+  if (!tracksBox) return;
   const { data: tracks, error: tracksError } = await supabase
     .from("tracks")
     .select("*, track_courses(count)")
