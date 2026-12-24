@@ -283,6 +283,12 @@ const CURSOS_EM_BREVE = [
   { titulo: "Comunicação e Relacionamento no Serviço Público", capa: "assets/img/modulo3-lai.webp", meta: "◷ 20h · certificado", desc: "Atendimento difícil, conflito com colega e chefia e dizer não sem romper.", programa: "Socioemocionais" },
   { titulo: "Gestão do Estresse e Prevenção do Esgotamento", capa: "assets/img/modulo2-lgpd.webp", meta: "◷ 20h · certificado", desc: "Sinais do esgotamento, limites saudáveis e recuperação no ritmo do trabalho.", programa: "Socioemocionais" },
   { titulo: "Liderança e Trabalho em Equipe", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 20h · certificado", desc: "Feedback, delegação e reuniões que funcionam com perfis diferentes.", programa: "Socioemocionais" },
+  { titulo: "Primeiros passos no celular", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 6h · certificado", desc: "Ligar, tocar, aumentar a letra e salvar contatos, sem pressa e sem medo.", programa: "Autonomia 60+" },
+  { titulo: "WhatsApp sem medo", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 6h · certificado", desc: "Mensagens, áudios, fotos e videochamada com a família.", programa: "Autonomia 60+" },
+  { titulo: "Golpes e segurança para idosos", capa: "assets/img/modulo2-lgpd.webp", meta: "◷ 6h · certificado", desc: "Reconhecer fraude, proteger senhas e saber o que nunca compartilhar.", programa: "Autonomia 60+" },
+  { titulo: "Serviços públicos pelo celular", capa: "assets/img/modulo3-lai.webp", meta: "◷ 6h · certificado", desc: "gov.br, Meu SUS Digital, agendamentos e documentos na palma da mão.", programa: "Autonomia 60+" },
+  { titulo: "Banco e Pix com segurança", capa: "assets/img/modulo1-seguranca.webp", meta: "◷ 6h · certificado", desc: "Consultar saldo, pagar conta e conferir tudo antes de confirmar.", programa: "Autonomia 60+" },
+  { titulo: "Foto, vídeo e memória", capa: "assets/img/modulo4-tecnologias.webp", meta: "◷ 6h · certificado", desc: "Registrar, organizar e compartilhar momentos com quem importa.", programa: "Autonomia 60+" },
 ];
 function emBreveCards() {
   return CURSOS_EM_BREVE.map((c) => `<article class="card produto">
