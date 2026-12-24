@@ -1941,3 +1941,12 @@ init();
   window.addEventListener("online", avisar);
   document.addEventListener("DOMContentLoaded", avisar);
 })();
+
+document.getElementById("menu-btn")?.addEventListener("click", (e) => {
+  const nav = document.getElementById("topnav");
+  const aberto = nav.classList.toggle("aberto");
+  e.currentTarget.setAttribute("aria-expanded", String(aberto));
+});
+document.getElementById("topnav")?.addEventListener("click", () => {
+  document.getElementById("topnav").classList.remove("aberto");
+});

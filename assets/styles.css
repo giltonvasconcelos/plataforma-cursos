@@ -339,3 +339,14 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .footer{background:#16324f;color:#dbe7f5;padding:28px 5%;margin-top:64px;text-align:center}
 .footer a{color:#ffc857}
 @media(max-width:700px){.topbar{padding:8px 4%}.brand-text strong{font-size:.95rem}}
+
+/* Cabecalho celular estilo EV.G: hamburguer, logo, busca */
+.menu-btn,.busca-btn{display:none}
+@media(max-width:760px){
+  .topbar{display:flex;align-items:center;gap:12px}
+  .menu-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;background:#eef3f9;color:#16324f;font-size:1.25rem;cursor:pointer;flex:0 0 auto}
+  .busca-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#16324f;text-decoration:none;font-size:1rem;margin-left:auto;flex:0 0 auto}
+  .topnav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:14px 6%;box-shadow:0 14px 24px rgba(22,50,79,.16)}
+  .topnav.aberto{display:flex}
+  .topnav a{padding:12px 4px;border-bottom:1px solid #e3ebf5}
+}
