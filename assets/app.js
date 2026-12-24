@@ -41,13 +41,12 @@ function renderNav() {
   const role = profile?.role || "aluno";
   const isInstAdmin = myOrgs.some((m) => m.org?.kind === "instituicao" && m.role === "admin");
   topnav.innerHTML = `
-    <a href="#/">Início</a>
     <a href="#/cursos">Cursos</a>
     <a href="#/trilhas">Programas</a>
-    <a href="#/minha-area">Minha área</a>
+    ${role === "admin" ? '<a href="#/admin">Administração</a>' : ""}
     ${role === "professor" || role === "admin" ? '<a href="#/professor">Professor</a>' : ""}
     ${isInstAdmin || role === "admin" ? '<a href="#/instituicao">Instituição</a>' : ""}
-    ${role === "admin" ? '<a href="#/admin">Admin</a>' : ""}
+    ${role !== "admin" ? '<a href="#/minha-area">Minha área</a>' : ""}
     <a href="#" id="nav-logout">Sair</a>`;
   document.getElementById("nav-logout").addEventListener("click", async (e) => {
     e.preventDefault();
