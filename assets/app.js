@@ -1606,6 +1606,58 @@ async function viewAdmin() {
     .eq("status", "pendente")
     .order("created_at");
 
+  // Diagnóstico e curso introdutório (admin)
+  const diagRes = await supabase.from("diagnostico_respostas")
+    .select("id, conceito, perfil, criado_em").order("criado_em", { ascending: false }).limit(200);
+  const introRes = await supabase.from("intro_conclusoes")
+    .select("id, nome, email, telefone, nota, codigo, criado_em").order("criado_em", { ascending: false }).limit(200);
+  const perfilCampo = (perfil, chaves) => {
+    if (!perfil || typeof perfil !== "object") return "";
+    for (const k of Object.keys(perfil)) {
+      const lk = k.toLowerCase();
+      if (chaves.some((c) => lk.includes(c))) {
+        const v = perfil[k];
+        return Array.isArray(v) ? v.join(", ") : String(v ?? "");
+      }
+    }
+    return "";
+  };
+  let diagnosticoHtml;
+  if (diagRes.error) {
+    diagnosticoHtml = `<p class="muted">Não foi possível ler as respostas do diagnóstico (${esc(diagRes.error.message)}). Verifique se a tabela diagnostico_respostas existe e se a política de leitura do admin foi criada.</p>`;
+  } else if (!diagRes.data?.length) {
+    diagnosticoHtml = '<p class="muted">Nenhuma resposta do diagnóstico registrada ainda.</p>';
+  } else {
+    const porConceito = {};
+    diagRes.data.forEach((r) => { const c = r.conceito || "(sem conceito)"; porConceito[c] = (porConceito[c] || 0) + 1; });
+    diagnosticoHtml = `
+      <p><strong>${diagRes.data.length}</strong> resposta(s) no total · ${Object.entries(porConceito).map(([c, n]) => `${esc(c)}: <strong>${n}</strong>`).join(" · ")}</p>
+      <div style="overflow-x:auto"><table>
+        <tr><th>Data</th><th>Conceito</th><th>Secretaria/setor</th><th>Área de atuação</th><th>Vínculo</th></tr>
+        ${diagRes.data.map((r) => `<tr><td>${new Date(r.criado_em).toLocaleDateString("pt-BR")}</td>
+          <td><span class="badge ok">${esc(r.conceito || "—")}</span></td>
+          <td>${esc(perfilCampo(r.perfil, ["secretaria", "setor"]) || "—")}</td>
+          <td>${esc(perfilCampo(r.perfil, ["área", "area", "atuação", "atuacao"]) || "—")}</td>
+          <td>${esc(perfilCampo(r.perfil, ["vínculo", "vinculo"]) || "—")}</td></tr>`).join("")}
+      </table></div>`;
+  }
+  let introHtml;
+  if (introRes.error) {
+    introHtml = `<p class="muted">Não foi possível ler as conclusões do curso introdutório (${esc(introRes.error.message)}). Verifique se a tabela intro_conclusoes existe e se a política de leitura do admin foi criada.</p>`;
+  } else if (!introRes.data?.length) {
+    introHtml = '<p class="muted">Nenhuma conclusão do curso introdutório registrada ainda.</p>';
+  } else {
+    introHtml = `
+      <p><strong>${introRes.data.length}</strong> conclusão(ões) registrada(s).</p>
+      <div style="overflow-x:auto"><table>
+        <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Nota</th><th>Código</th><th>Data</th></tr>
+        ${introRes.data.map((r) => `<tr><td>${esc(r.nome || "")}</td><td>${esc(r.email || "—")}</td>
+          <td>${esc(r.telefone || "—")}</td><td>${r.nota ?? "—"}</td>
+          <td><span class="badge ok">${esc(r.codigo || "—")}</span></td>
+          <td>${new Date(r.criado_em).toLocaleDateString("pt-BR")}</td></tr>`).join("")}
+      </table></div>`;
+  }
+
   // Alunos matriculados e progresso (admin)
   const { data: enrollsAll } = await supabase
     .from("enrollments")
@@ -1666,6 +1718,10 @@ async function viewAdmin() {
     </div>
     <h2>Alunos matriculados e progresso</h2>
     ${alunosHtml}
+    <h2>Diagnóstico — respostas</h2>
+    ${diagnosticoHtml}
+    <h2>Curso introdutório — conclusões</h2>
+    ${introHtml}
     <h2>Pedidos de vagas de instituições</h2>
     ${seatOrders?.length
       ? `<table><tr><th>Instituição</th><th>Curso/Trilha</th><th>Vagas</th><th>Data</th><th></th></tr>${seatOrders
@@ -1709,6 +1765,22 @@ async function viewAdmin() {
       <p id="tr-msg"></p>
     </form>
     <p class="muted">Gestão completa (planos, professores, relatórios) chega na etapa 2.2.</p>`;
+  const busca = document.getElementById("busca-aluno");
+  if (busca) busca.addEventListener("input", () => {
+    const q = busca.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    document.querySelectorAll("#tabela-alunos tr[data-busca]").forEach((tr) => {
+      tr.style.display = tr.dataset.busca.normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q) ? "" : "none";
+    });
+  });
+  const exp = document.getElementById("exportar-alunos");
+  if (exp) exp.addEventListener("click", () => {
+    const linhas = window.__alunosLinhas || [];
+    const csv = "Aluno;Curso;Matricula;Status;Aulas concluidas;Total de aulas;Progresso %;Tentativas;Aprovacoes;Certificado\n" +
+      linhas.map((l) => [l.nome, l.curso, l.data, l.status, l.done, l.total, l.pct, l.tent, l.aprov, l.cert].join(";")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "alunos-progresso.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
   document.getElementById("track-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = document.getElementById("tr-title").value.trim();
@@ -1727,22 +1799,6 @@ async function viewAdmin() {
     const { error: err2 } = await supabase.from("track_courses").insert(chosen.map((cid, i) => ({ track_id: tr.id, course_id: cid, position: i + 1, required: true })));
     if (err2) return (msg.innerHTML = `<span class="error">${esc(err2.message)}</span>`);
 
-  const busca = document.getElementById("busca-aluno");
-  if (busca) busca.addEventListener("input", () => {
-    const q = busca.value.toLowerCase();
-    document.querySelectorAll("#tabela-alunos tr[data-busca]").forEach((tr) => {
-      tr.style.display = tr.dataset.busca.includes(q) ? "" : "none";
-    });
-  });
-  const exp = document.getElementById("exportar-alunos");
-  if (exp) exp.addEventListener("click", () => {
-    const linhas = window.__alunosLinhas || [];
-    const csv = "Aluno;Curso;Matricula;Status;Aulas concluidas;Total de aulas;Progresso %;Tentativas;Aprovacoes;Certificado\n" +
-      linhas.map((l) => [l.nome, l.curso, l.data, l.status, l.done, l.total, l.pct, l.tent, l.aprov, l.cert].join(";")).join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "alunos-progresso.csv"; a.click(); URL.revokeObjectURL(a.href);
-  });
     toast("Trilha criada!"); viewAdmin();
   });
   box.querySelectorAll("[data-confirm]").forEach((btn) =>
