@@ -1959,6 +1959,19 @@ async function viewConversaSuporte(id) {
   });
 }
 
+// ava70: Google nas telas Entrar e Criar conta, mesmo retorno limpo do ava69.
+async function entrarComGoogle(btn) {
+  btn.disabled = true;
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: location.origin + location.pathname + "?retorno=google" },
+  });
+  if (error) {
+    btn.disabled = false;
+    document.getElementById("form-msg").innerHTML = `<span class="error">Não foi possível abrir o Google: ${esc(error.message)} Você ainda pode usar e-mail e senha abaixo.</span>`;
+  }
+}
+
 function viewLogin() {
   app.innerHTML = `
     <form class="panel" id="login-form">
@@ -1974,22 +1987,7 @@ function viewLogin() {
       <p><a href="#" id="forgot">Esqueci minha senha</a></p>
       <p id="form-msg"></p>
     </form>`;
-  document.getElementById("login-google").addEventListener("click", async (e) => {
-    const btn = e.currentTarget; btn.disabled = true;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      // ava69: redirectTo SEM rota hash. O Supabase devolve os tokens no
-      // fragmento (#access_token=...); com "#/minha-area" antes, o token
-      // vira parte da rota, detectSessionInUrl não o encontra e a pessoa
-      // volta para Entrar sem sessão. O destino vai na query e o init
-      // leva para Minha área depois de ler a sessão.
-      options: { redirectTo: location.origin + location.pathname + "?retorno=google" },
-    });
-    if (error) {
-      btn.disabled = false;
-      document.getElementById("form-msg").innerHTML = `<span class="error">Não foi possível abrir o Google: ${esc(error.message)} Você ainda pode entrar com e-mail e senha abaixo.</span>`;
-    }
-  });
+  document.getElementById("login-google").addEventListener("click", (e) => entrarComGoogle(e.currentTarget));
   document.getElementById("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const { error } = await supabase.auth.signInWithPassword({
@@ -2038,6 +2036,9 @@ function viewSignup() {
     <form class="panel" id="signup-form">
       ${imagemLink("#/cursos", `<img class="panel-img" src="assets/hero/hero-todos-cursos.svg" alt="Novos alunos começando cursos variados" loading="lazy" />`, "Ver todos os cursos", "Ver cursos →")}
       <h2>Criar conta</h2>
+      <button class="btn btn-google" type="button" id="signup-google"><span class="g-mark" aria-hidden="true">G</span> Criar conta com Google</button>
+      <p class="muted login-note">Pelo Google, entrar já cria a conta — sem senha. Conta nova começa como <b>aluno</b>; professor e instituição seguem pelo cadastro com senha abaixo, por enquanto.</p>
+      <div class="login-divider" aria-hidden="true"><span>ou cadastre com e-mail e senha</span></div>
       <label for="name">Nome completo</label><input id="name" required autocomplete="name" />
       <label for="email">E-mail</label><input id="email" type="email" required autocomplete="email" />
       <label for="password">Senha (mínimo 8 caracteres)</label>
@@ -2059,6 +2060,7 @@ function viewSignup() {
       <p class="muted">Ao criar a conta, você concorda com o uso dos seus dados para operar a plataforma (LGPD). Você pode pedir a exclusão da conta a qualquer momento.</p>
       <p id="form-msg"></p>
     </form>`;
+  document.getElementById("signup-google").addEventListener("click", (e) => entrarComGoogle(e.currentTarget));
   const kindSel = document.getElementById("account-kind");
   kindSel.addEventListener("change", () => {
     document.getElementById("pj-fields").hidden = !["professor_pj", "instituicao"].includes(kindSel.value);
