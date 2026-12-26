@@ -486,3 +486,71 @@ body{font-size:18px;color:#16324f}
 .aluno-aula{border:1px solid #dbe6f2;border-radius:14px;padding:20px;background:#f7fafd}
 @media(max-width:900px){.curso-layout{grid-template-columns:1fr}.curso-card-inscricao{position:static;order:-1}}
 @media(max-width:760px){.curso-hero{grid-template-columns:1fr;padding:28px 22px}.curso-hero h1{font-size:1.85rem}.aluno-topo{grid-template-columns:1fr}}
+
+/* ava47: visual aprovado por Gilton: vida do introdutorio nos cursos 20h/30h e catalogo.
+   Referencia: intro/ — blocos coloridos alternados (verde/amarelo/azul), letra grande, respiro. */
+.prog-servidor{--prog:#24507e;--prog2:#2e9e63;--prog-soft:#e7f0f8;--prog-ink:#16324f}
+.prog-ia{--prog:#5b3a8c;--prog2:#0e8a7b;--prog-soft:#efe9f8;--prog-ink:#35205c}
+.prog-socio{--prog:#a03a5c;--prog2:#e08a2e;--prog-soft:#faeaf0;--prog-ink:#5c1f36}
+.prog-60{--prog:#0e7a5f;--prog2:#e0a100;--prog-soft:#e4f4ee;--prog-ink:#084c3b}
+.prog-saude{--prog:#0f6e8c;--prog2:#2e9e63;--prog-soft:#e3f2f7;--prog-ink:#0a4257}
+
+/* Catalogo / area de cursos: capa clicavel, cor do programa, movimento leve */
+.card.produto{border:2px solid var(--prog-soft,#c9d8ea);box-shadow:0 4px 16px rgba(22,50,79,.10);transition:transform .18s ease,box-shadow .18s ease}
+.card.produto:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(22,50,79,.20)}
+.capa-link{position:relative;display:block;overflow:hidden;cursor:pointer;background:linear-gradient(120deg,var(--prog,#24507e),var(--prog2,#2e9e63))}
+.capa-link .produto-capa{transition:transform .25s ease}
+.capa-link:hover .produto-capa,.capa-link:focus-visible .produto-capa{transform:scale(1.05)}
+.capa-link:focus-visible{outline:4px solid #ffc857;outline-offset:-4px}
+.capa-selo{position:absolute;top:12px;left:12px;background:#ffc857;color:#16324f;font-weight:800;font-size:.82rem;padding:5px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.capa-abrir{position:absolute;right:12px;bottom:12px;background:rgba(13,43,62,.88);color:#fff;font-weight:800;font-size:.88rem;padding:7px 14px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease}
+.capa-link:hover .capa-abrir,.capa-link:focus-visible .capa-abrir{opacity:1;transform:none}
+@media(hover:none){.capa-abrir{opacity:1;transform:none}}
+.produto-corpo{padding:20px;gap:8px}
+.produto-corpo h3{font-size:1.22rem;line-height:1.3}
+.titulo-link{color:var(--prog-ink,#16324f);text-decoration:none}
+.titulo-link:hover,.titulo-link:focus-visible{color:var(--prog,#24507e);text-decoration:underline;text-underline-offset:3px}
+.programa-badge{background:var(--prog-soft,#e7f0f8)!important;color:var(--prog-ink,#16324f)!important;border:1.5px solid var(--prog,#24507e);font-weight:800;align-self:flex-start}
+.produto-meta{color:var(--prog,#24507e);font-size:.98rem}
+.card.produto .meta{font-size:1rem;line-height:1.55;color:#2c4a6b}
+.card.produto .btn{background:linear-gradient(120deg,var(--prog,#24507e),var(--prog2,#2e9e63));border-radius:999px;font-weight:800}
+.card.produto .btn.secondary{background:var(--prog-soft,#e7f0f8);color:var(--prog-ink,#16324f);border:2px solid var(--prog,#24507e)}
+.programa-resumo{border-top:8px solid var(--prog,#24507e);background:linear-gradient(180deg,var(--prog-soft,#e7f0f8),#fff 70%)}
+.programa-resumo h3{color:var(--prog-ink,#16324f)}
+
+/* Pagina do curso: hero maior e colorido por programa, blocos alternados como o introdutorio */
+.curso-hero{background:linear-gradient(120deg,var(--prog-ink,#16324f),var(--prog,#24507e) 58%,var(--prog2,#2e9e63) 135%);padding:48px;position:relative;overflow:hidden}
+.curso-hero::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.10);right:-110px;top:-140px;pointer-events:none}
+.curso-hero-texto{position:relative;z-index:1}
+.curso-hero h1{font-size:2.7rem}
+.curso-promessa{font-size:1.28rem;line-height:1.55;color:#fff}
+.curso-hero-capa{aspect-ratio:4/3;border:4px solid rgba(255,255,255,.85);position:relative;z-index:1}
+.curso-layout{font-size:1.06rem;line-height:1.65}
+.curso-secao{border:2px solid var(--prog-soft,#c9d8ea);border-radius:22px;padding:30px;box-shadow:0 4px 16px rgba(22,50,79,.07)}
+.curso-secao h2{color:var(--prog-ink,#16324f);font-size:1.55rem;display:flex;align-items:center;gap:12px}
+.curso-secao h2::before{display:none}
+.secao-icone{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--prog,#24507e),var(--prog2,#2e9e63));color:#fff;font-size:1.25rem;font-weight:900;flex:0 0 auto}
+.secao-quem{background:linear-gradient(180deg,var(--prog-soft,#e7f0f8),#fff 75%)}
+.secao-aprender{background:#fff}
+.secao-funciona{background:#e7f6ee;border-color:#bfe6cf}
+.secao-pre{background:#eef3f9}
+.curso-nao-promete{background:#fff7e0;border:2px solid #ffc857;border-left:8px solid #ffc857}
+.secao-diag{background:linear-gradient(120deg,var(--prog-ink,#16324f),var(--prog,#24507e));color:#fff;border:0}
+.secao-diag h2{color:#fff}
+.secao-diag .secao-icone{background:#ffc857;color:#16324f}
+.secao-diag .btn.secondary{background:#ffc857;color:#16324f;border:0;font-weight:800}
+.curso-modulo{border:2px solid var(--prog-soft,#dbe6f2);border-left:8px solid var(--prog,#24507e);border-radius:18px;padding:20px 22px;background:#fff}
+.curso-modulo:nth-child(even){background:var(--prog-soft,#f7fafd)}
+.curso-modulo h3{color:var(--prog-ink,#16324f);font-size:1.2rem}
+.curso-modulo-num{width:40px;height:40px;font-size:1.1rem;background:linear-gradient(135deg,var(--prog,#24507e),var(--prog2,#2e9e63));color:#fff}
+.aulas-lista{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.aulas-lista li{background:rgba(255,255,255,.75);border:1.5px solid var(--prog-soft,#dbe6f2);border-radius:12px;padding:10px 14px 10px 38px;position:relative;font-weight:600;color:#1c3550}
+.aulas-lista li::before{content:"▶";position:absolute;left:14px;color:var(--prog2,#2e9e63);font-size:.85rem;top:13px}
+.curso-card-inscricao{border:3px solid var(--prog,#16324f);border-radius:24px}
+.curso-card-capa{border-radius:16px}
+.curso-card-lista li{font-size:1.02rem}
+@media(max-width:760px){
+  .curso-hero{padding:32px 22px}.curso-hero h1{font-size:2.05rem}.curso-promessa{font-size:1.15rem}
+  .curso-secao{padding:24px 20px}.curso-layout{font-size:1.05rem}
+  .produto-corpo{padding:18px}.produto-corpo h3{font-size:1.18rem}
+}

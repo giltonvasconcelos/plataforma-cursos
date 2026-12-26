@@ -1,8 +1,8 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava46";
-import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava46";
-import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava46";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava47";
+import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava47";
+import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava47";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -175,11 +175,11 @@ async function viewCatalog() {
       <h2>Programas</h2>
       <p class="lead">Resumo — todos os programas na página Programas.</p>
       <div class="grid grid-programas">
-        <article class="card"><h3>Servidor Digital</h3><p class="meta">5 cursos · 110h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card"><h3>IA na Prática</h3><p class="meta">6 cursos · 160h · em breve</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card"><h3>Competências Socioemocionais</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card"><h3>Autonomia Digital 60+</h3><p class="meta">6 cursos · 36h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card"><h3>Saúde e Cuidado</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card programa-resumo prog-servidor"><h3>Servidor Digital</h3><p class="meta">5 cursos · 110h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card programa-resumo prog-ia"><h3>IA na Prática</h3><p class="meta">6 cursos · 160h · em breve</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card programa-resumo prog-socio"><h3>Competências Socioemocionais</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card programa-resumo prog-60"><h3>Autonomia Digital 60+</h3><p class="meta">6 cursos · 36h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card programa-resumo prog-saude"><h3>Saúde e Cuidado</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
       </div>
     </section>
 `;
@@ -266,13 +266,30 @@ async function viewCatalog() {
 }
 
 
+// ava47: visual aprovado por Gilton: cor viva por programa + capa como link
+const CORES_PROGRAMA = [
+  [/^IA/, "prog-ia"], [/Servidor/, "prog-servidor"], [/Socioemocionais/, "prog-socio"],
+  [/60\+/, "prog-60"], [/Saúde/, "prog-saude"],
+];
+function classePrograma(nome) {
+  const achou = CORES_PROGRAMA.find(([re]) => re.test(nome || ""));
+  return achou ? achou[1] : "prog-servidor";
+}
+function capaLink(href, capa, titulo, selo) {
+  return `<a class="capa-link" href="${href}" aria-label="Abrir a página do curso ${esc(titulo)}">
+    <img class="produto-capa" src="${capa}" alt="Capa do curso ${esc(titulo)}" loading="lazy" />
+    ${selo ? `<span class="capa-selo">${selo}</span>` : ""}
+    <span class="capa-abrir" aria-hidden="true">Ver curso →</span>
+  </a>`;
+}
+
 function courseCard(c) {
   const capa = "assets/capas/competencias-digitais.svg";
   const meta = c.slug === FEATURED_SLUG ? "▶ 57 aulas &nbsp; ◷ 30h &nbsp; ✓ certificado" : esc(c.category || "Curso on-line");
-  return `<article class="card produto">
-    ${capa ? `<img class="produto-capa" src="${capa}" alt="" loading="lazy" />` : `<div class="produto-capa produto-capa-vazia">${esc(c.category || "Curso")}</div>`}
+  return `<article class="card produto prog-servidor">
+    ${capaLink(`#/curso/${esc(c.slug)}`, capa, c.title, "Publicado")}
     <div class="produto-corpo">
-      <h3>${esc(c.title)}</h3>
+      <h3><a class="titulo-link" href="#/curso/${esc(c.slug)}">${esc(c.title)}</a></h3>
       <p class="produto-meta">${meta}</p>
       <p class="meta">${esc(c.subtitle || "")}</p>
       <div class="spacer"></div>
@@ -283,20 +300,25 @@ function courseCard(c) {
 }
 
 
-const INTRO_CARD = `<article class="card produto">
-  <img class="produto-capa" src="assets/capas/competencias-digitais.svg" alt="" />
+const INTRO_CARD = `<article class="card produto prog-servidor">
+  <a class="capa-link" href="intro/" aria-label="Abrir o curso Introdução à Transformação Digital no Serviço Público">
+    <img class="produto-capa" src="assets/capas/competencias-digitais.svg" alt="Capa do curso Introdução à Transformação Digital no Serviço Público" loading="lazy" />
+    <span class="capa-selo">Gratuito · comece já</span>
+    <span class="capa-abrir" aria-hidden="true">Começar curso →</span>
+  </a>
+  <div class="produto-corpo">
   <span class="badge">Curso introdutório</span>
-  <h3>Introdução à Transformação Digital no Serviço Público</h3>
+  <h3><a class="titulo-link" href="intro/">Introdução à Transformação Digital no Serviço Público</a></h3>
   <p class="produto-meta">◷ 10h · certificado · 5 módulos</p>
   <p>Para quem quer entender a transformação digital sem juridiquês: leitura simples pelo celular, atividade prática em cada módulo e certificado ao final. Sem precisar de conta.</p>
   <p class="preco">Gratuito</p>
-  <a class="btn" href="intro/">Começar agora</a></article>`;
+  <a class="btn" href="intro/">Começar agora</a></div></article>`;
 function emBreveCards(soIntrodutorios) {
-  return CURSOS_EM_BREVE.filter((c) => !soIntrodutorios || c.introdutorio).map((c) => `<article class="card produto">
-    <img class="produto-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" loading="lazy" />
+  return CURSOS_EM_BREVE.filter((c) => !soIntrodutorios || c.introdutorio).map((c) => `<article class="card produto ${classePrograma(c.programa)}">
+    ${capaLink(`#/curso-em-breve/${esc(c.slug)}`, c.capa, c.titulo, "Em breve")}
     <div class="produto-corpo">
-      <span class="badge warn">Em breve</span> <span class="badge">${esc(c.programa.replace(": Inteligência Artificial e Novas Tecnologias", ""))}</span>
-      <h3>${esc(c.titulo)}</h3>
+      <span class="badge programa-badge">${esc(c.programa.replace(": Inteligência Artificial e Novas Tecnologias", ""))}</span>
+      <h3><a class="titulo-link" href="#/curso-em-breve/${esc(c.slug)}">${esc(c.titulo)}</a></h3>
       <p class="produto-meta">◷ ${c.horas}h · ${c.modulos.length} módulos · certificado</p>
       <p class="meta">${esc(c.desc)}</p>
       <div class="spacer"></div>
@@ -326,7 +348,7 @@ function viewCursoEmBreve(slug) {
   const totalAulas = modulos.reduce((n, m) => n + m.aulas.length, 0);
   app.innerHTML = `
     <p><a href="#/cursos">← Todos os cursos</a></p>
-    <section class="curso-hero">
+    <section class="curso-hero ${classePrograma(c.programa)}">
       <div class="curso-hero-texto">
         <p><span class="badge warn">Em breve</span> <span class="badge">${esc(c.programa)}</span>${c.introdutorio ? ' <span class="badge ok">Curso introdutório</span>' : ""}</p>
         <h1>${esc(c.titulo)}</h1>
@@ -342,26 +364,26 @@ function viewCursoEmBreve(slug) {
       </div>
       <img class="curso-hero-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />
     </section>
-    <div class="curso-layout">
+    <div class="curso-layout ${classePrograma(c.programa)}">
       <div class="curso-main">
-        <section class="curso-secao"><h2>Para quem é</h2><p>${esc(c.publico)}</p></section>
-        <section class="curso-secao"><h2>O que você vai aprender</h2>
+        <section class="curso-secao secao-quem"><h2><span class="secao-icone" aria-hidden="true">◎</span> Para quem é</h2><p>${esc(c.publico)}</p></section>
+        <section class="curso-secao secao-aprender"><h2><span class="secao-icone" aria-hidden="true">▦</span> O que você vai aprender</h2>
           ${modulos.map((m, i) => `<div class="curso-modulo">
             <h3><span class="curso-modulo-num">${i + 1}</span> ${esc(m.titulo)}</h3>
-            ${m.aulas.length ? `<ul>${m.aulas.map((a) => `<li>${esc(a.titulo)}</li>`).join("")}</ul>` : ""}
+            ${m.aulas.length ? `<ul class="aulas-lista">${m.aulas.map((a) => `<li>${esc(a.titulo)}</li>`).join("")}</ul>` : ""}
           </div>`).join("")}
         </section>
-        <section class="curso-secao"><h2>Como funciona</h2>
+        <section class="curso-secao secao-funciona"><h2><span class="secao-icone" aria-hidden="true">▶</span> Como funciona</h2>
           <p>${esc(c.formato)}.</p>
           ${det ? `<p>${esc(det.cargaDetalhe)}.</p>` : ""}
           <p>Aulas ilustradas pelo celular ou computador, no seu ritmo, com leitura assistida (botão Ouvir, A−/A+), exercício dentro da matéria, fixação comentada ao fim de cada aula e progresso salvo. Depois da inscrição, você entra na <strong>área do aluno</strong>: conteúdo detalhado, sala de aulas e os itens para iniciar o curso.</p>
         </section>
-        <section class="curso-secao"><h2>Pré-requisitos</h2><p>${esc(c.preRequisito)}</p></section>
-        <section class="curso-secao curso-nao-promete"><h2>O que este curso não promete</h2><p>${esc(c.naoPromete)}</p></section>
-        <section class="curso-secao"><h2>Não sabe se este curso é para você?</h2>${diagnosticoBloco(c)}</section>
+        <section class="curso-secao secao-pre"><h2><span class="secao-icone" aria-hidden="true">✓</span> Pré-requisitos</h2><p>${esc(c.preRequisito)}</p></section>
+        <section class="curso-secao curso-nao-promete"><h2><span class="secao-icone" aria-hidden="true">!</span> O que este curso não promete</h2><p>${esc(c.naoPromete)}</p></section>
+        <section class="curso-secao secao-diag"><h2><span class="secao-icone" aria-hidden="true">?</span> Não sabe se este curso é para você?</h2>${diagnosticoBloco(c)}</section>
       </div>
       <aside class="curso-card-inscricao">
-        <img src="${c.capa}" alt="" />
+        <img class="curso-card-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />
         <p class="curso-card-status"><span class="badge warn">Em breve</span></p>
         <ul class="curso-card-lista">
           <li><strong>${c.horas}h</strong> de carga horária</li>
@@ -487,10 +509,13 @@ async function viewTracks() {
       <p>Certificado a cada curso e certificado do programa ao final.</p>
     </section>
     <section class="section"><div class="grid grid-programas">
-      ${programas.map((pr) => `<article class="card produto">
-        <img class="produto-capa" src="${pr.capa}" alt="Capa do programa ${pr.nome}" />
+      ${programas.map((pr) => `<article class="card produto ${classePrograma(pr.nome)}">
+        <a class="capa-link" href="#/cursos" aria-label="Ver os cursos do programa ${pr.nome}">
+          <img class="produto-capa" src="${pr.capa}" alt="Capa do programa ${pr.nome}" loading="lazy" />
+          <span class="capa-abrir" aria-hidden="true">Ver cursos →</span>
+        </a>
         <div class="produto-corpo">
-        <h3>${pr.nome}</h3><p class="meta">${pr.meta}</p>
+        <h3><a class="titulo-link" href="#/cursos">${pr.nome}</a></h3><p class="meta">${pr.meta}</p>
         <ul>${pr.cursos.map((c) => `<li>${c}</li>`).join("")}</ul>
         ${pr.nome.startsWith("IA")
           ? `<p><span class="badge warn">Diagnóstico de IA — em breve</span></p>
