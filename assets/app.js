@@ -955,7 +955,37 @@ async function viewTrack(slug) {
   });
 }
 
-// ---------- Página do curso ----------
+// ---------- Página do curso publicado: camada 1 (apresentação) ----------
+// Mesmo padrão duas camadas dos cursos em breve: apresentação profissional
+// com capa e copy; conteúdo detalhado/aulas só na sala, após a inscrição.
+const APRESENTACAO_PUBLICADO = {
+  "competencias-digitais-servico-publico": {
+    capa: "assets/capas-novas/curso-competencias-digitais.svg",
+    capaAlt: "Servidores colaborando com planilha e documentos digitais",
+    programa: "Servidor Digital",
+    programaSlug: "servidor-digital",
+    horas: 30,
+    promessa: "Segurança, LGPD, LAI e governo digital para trabalhar com autonomia — sem precisar ser da área de tecnologia.",
+    publico: "Servidores e profissionais que usam computador, e-mail e sistemas no trabalho e querem segurança e autonomia no digital, no ritmo de quem tem rotina cheia.",
+    formato: "30h em 5 módulos de 6h, pelo celular ou computador, no seu ritmo e com progresso salvo",
+    preRequisito: "Saber usar o celular ou o computador no básico (abrir navegador, e-mail e arquivos). Não é preciso conhecimento prévio de tecnologia.",
+    naoPromete: "Não é formação em programação nem em suporte técnico, e não substitui as normas internas do seu órgão: é competência digital prática para o serviço público e para a vida.",
+  },
+};
+function apresentacaoPublicado(course) {
+  return APRESENTACAO_PUBLICADO[course.slug] || {
+    capa: "assets/capas-novas/programa-servidor-digital.svg",
+    capaAlt: `Capa do curso ${course.title}`,
+    programa: course.category || "Curso publicado",
+    programaSlug: null,
+    horas: null,
+    promessa: course.subtitle || "Curso on-line com aulas, avaliação e certificado verificável.",
+    publico: course.description || "Para quem quer aprender no seu ritmo, pelo celular ou computador.",
+    formato: "Pelo celular ou computador, no seu ritmo e com progresso salvo",
+    preRequisito: "Não é preciso conhecimento prévio além do uso básico do celular ou computador.",
+    naoPromete: "Não promete resultado sem estudo: o certificado depende de concluir as aulas e atingir a nota mínima nas avaliações.",
+  };
+}
 async function viewCourse(slug) {
   app.innerHTML = `<p class="muted">Carregando curso…</p>`;
   const { data: course, error } = await supabase
@@ -990,62 +1020,79 @@ async function viewCourse(slug) {
     enrollment = data;
   }
 
+  const ap = apresentacaoPublicado(course);
+  const totalAulas = (modules || []).reduce((n, m) => n + (lessonsByModule.get(m.id) || []).length, 0);
+  const matriculado = enrollment?.status === "ativa" || profile?.role === "admin" || course.owner_id === session?.user?.id;
   const cta = !session
-    ? `<a class="btn" href="#/cadastro">Criar conta para se matricular</a>`
-    : profile?.role === "admin" || course.owner_id === session.user.id
-      ? `<a class="btn big" href="#/sala/${esc(course.slug)}">Entrar na sala de aula →</a> <span class="badge ok">${profile?.role === "admin" ? "Administrador" : "Professor do curso"}</span>`
-      : enrollment?.status === "ativa"
-      ? `<a class="btn big" href="#/sala/${esc(course.slug)}">Entrar na sala de aula →</a> <span class="badge ok">Você está matriculado</span>`
+    ? `<a class="btn light big" href="#/cadastro">Criar conta gratuita e se matricular</a>`
+    : matriculado
+      ? `<a class="btn light big" href="#/sala/${esc(course.slug)}">Entrar na sala de aula →</a>`
       : enrollment?.status === "pendente"
         ? `<span class="badge warn">Matrícula aguardando confirmação do pagamento</span>`
-        : `<button class="btn" id="btn-enroll">${course.price_cents === 0 ? "Matricular-se gratuitamente" : "Matricular-se"}</button>`;
+        : `<button class="btn light big" id="btn-enroll">${course.price_cents === 0 ? "Matricular-se gratuitamente" : "Matricular-se"}</button>`;
+  const ctaCard = !session
+    ? `<a class="btn big curso-card-btn" href="#/cadastro">Criar conta e se matricular</a><p class="meta">Já tem conta? <a href="#/entrar">Entrar</a></p>`
+    : matriculado
+      ? `<a class="btn big curso-card-btn" href="#/sala/${esc(course.slug)}">Entrar na sala de aula →</a>`
+      : enrollment?.status === "pendente"
+        ? `<span class="badge warn">Matrícula aguardando confirmação do pagamento</span>`
+        : `<button class="btn big curso-card-btn" id="btn-enroll-card">${course.price_cents === 0 ? "Matricular-se gratuitamente" : "Matricular-se"}</button>`;
 
+  // Camada 1: apresentação. Módulos resumidos (título + nº de aulas);
+  // a lista de aulas e o conteúdo detalhado ficam na sala (camada 2).
   app.innerHTML = `
-    <p><a href="#/">← Catálogo</a></p>
-    <h1>${esc(course.title)}</h1>
-    <div style="margin:14px 0">${cta}</div>
-    <p><span class="badge">Carga horária: ${COURSE_HOURS}h</span> <span class="badge">5 módulos de 6h</span> <span class="badge">Nota mínima 6,0 por módulo</span></p>
-    <p class="muted">${esc(course.subtitle || "")}</p>
-    <p><span class="badge">${esc(course.category || "Curso")}</span>
-       <span class="badge">${money(course.price_cents)}</span></p>
-    <p>${esc(course.description || "")}</p>
-    ${course.slug === FEATURED_SLUG ? `<div class="panel">
-      <h2>Para quem é</h2><p>Servidores e profissionais que usam computador, e-mail e sistemas no trabalho e querem segurança e autonomia no digital — sem precisar ser da área de tecnologia.</p>
-      <h2>O que você vai aprender</h2><p>Segurança digital, LGPD, Lei de Acesso à Informação, governo digital e novas tecnologias, em 57 aulas com exercícios na matéria, fixação comentada e questionários com gabarito.</p>
-      <h2>Como funciona</h2><p>30h em 5 módulos, pelo celular ou computador, no seu ritmo, com progresso salvo e nota mínima 6,0 por módulo. Certificado verificável ao final.</p>
-      <h2>O que este curso não promete</h2><p>Não é formação em programação nem em suporte técnico: é competência digital prática para o serviço público e para a vida.</p>
-    </div>` : ""}
-    <p class="muted">Professor: ${esc(course.owner?.school || course.owner?.full_name || "")}</p>
-    <h2>Conteúdo do curso</h2>
-    ${(modules || [])
-      .map(
-        (m) => `
-      <div class="module">
-        <h4>${esc(m.title)}</h4>
-        ${(lessonsByModule.get(m.id) || [])
-          .map(
-            (l) => `<div class="lesson-row"><span><a href="#/sala/${esc(course.slug)}/aula/${l.id}">${esc(l.title)}</a></span>${
-              l.kind === "apostila" && l.external_url
-                ? enrollment?.status === "ativa"
-                  ? `<a class="btn" href="#/sala/${esc(course.slug)}/aula/${l.id}">Abrir na sala de aula</a>`
-                  : '<span class="badge">Apostila para alunos matriculados</span>'
-                : l.is_preview ? '<span class="badge ok">Prévia</span>' : `<span class="badge">${esc(l.kind)}</span>`
-            }</div>`
-          )
-          .join("") || '<p class="muted">Aulas em preparação.</p>'}
-      </div>`
-      )
-      .join("") || '<p class="muted">Conteúdo em preparação.</p>'}
-    <h2>Tem interesse?</h2>
-    <form id="lead-form" class="panel" style="margin:12px 0">
-      <label for="lead-name">Nome</label><input id="lead-name" required />
-      <label for="lead-email">E-mail</label><input id="lead-email" type="email" required />
-      <label for="lead-phone">WhatsApp (opcional)</label><input id="lead-phone" />
-      <label for="lead-msg">Mensagem (opcional)</label><textarea id="lead-msg" rows="3"></textarea>
-      <button class="btn" type="submit">Quero ser avisado</button>
-    </form>`;
+    <p><a href="#/trilhas">← Programas</a>${ap.programaSlug ? ` · <a href="#/programa/${ap.programaSlug}">${esc(ap.programa)}</a>` : ""} · <a href="#/cursos">Todos os cursos</a></p>
+    <section class="curso-hero ${classePrograma(ap.programa)}">
+      <div class="curso-hero-texto">
+        <p><span class="badge ok">Publicado · inscrições abertas</span> <span class="badge">${esc(ap.programa)}</span>${matriculado && session ? ' <span class="badge ok">Você está matriculado</span>' : ""}</p>
+        <h1>${esc(course.title)}</h1>
+        <p class="curso-promessa">${esc(ap.promessa)}</p>
+        <div class="hero-selos">
+          ${ap.horas ? `<span class="hero-selo"><b>◷</b> ${ap.horas}h de carga horária</span>` : ""}
+          <span class="hero-selo"><b>▦</b> ${(modules || []).length} módulos${totalAulas ? ` · ${totalAulas} aulas` : ""}</span>
+          <span class="hero-selo"><b>✓</b> certificado verificável</span>
+          ${course.price_cents === 0 ? '<span class="hero-selo"><b>R$</b> gratuito</span>' : `<span class="hero-selo"><b>R$</b> ${money(course.price_cents)}</span>`}
+        </div>
+        <p class="curso-hero-cta">${cta}</p>
+      </div>
+      <img class="curso-hero-capa" src="${ap.capa}" alt="${esc(ap.capaAlt)}" />
+    </section>
+    <div class="curso-layout ${classePrograma(ap.programa)}">
+      <div class="curso-main">
+        <section class="curso-secao secao-quem"><h2><span class="secao-icone" aria-hidden="true">◎</span> Para quem é</h2><p>${esc(ap.publico)}</p></section>
+        <section class="curso-secao secao-aprender"><h2><span class="secao-icone" aria-hidden="true">▦</span> O que você vai aprender</h2>
+          ${(modules || []).map((m, i) => {
+            const n = (lessonsByModule.get(m.id) || []).length;
+            return `<div class="curso-modulo"><h3><span class="curso-modulo-num">${i + 1}</span> ${esc(m.title)}</h3>
+            <p class="meta">${n ? `${n} aulas` : "Aulas em preparação"} · avaliação do módulo com nota mínima 6,0</p></div>`;
+          }).join("") || '<p class="muted">Módulos em preparação.</p>'}
+          <p>Depois da inscrição, você entra na <strong>área do aluno</strong>: sala de aulas com o conteúdo detalhado, exercícios, fixação comentada e questionários com gabarito.</p>
+        </section>
+        <section class="curso-secao secao-funciona"><h2><span class="secao-icone" aria-hidden="true">▶</span> Como funciona</h2>
+          <p>${esc(ap.formato)}.</p>
+          <p>Aulas ilustradas com leitura assistida (botão Ouvir, A−/A+), exercício dentro da matéria, fixação comentada ao fim de cada aula e avaliação por módulo com nota mínima 6,0 e refazer liberado. Certificado verificável ao concluir.</p>
+          ${course.owner?.school || course.owner?.full_name ? `<p class="meta">Professor: ${esc(course.owner?.school || course.owner?.full_name)}</p>` : ""}
+        </section>
+        <section class="curso-secao secao-pre"><h2><span class="secao-icone" aria-hidden="true">✓</span> Pré-requisitos</h2><p>${esc(ap.preRequisito)}</p></section>
+        <section class="curso-secao curso-nao-promete"><h2><span class="secao-icone" aria-hidden="true">!</span> O que este curso não promete</h2><p>${esc(ap.naoPromete)}</p></section>
+        <section class="curso-secao secao-diag"><h2><span class="secao-icone" aria-hidden="true">?</span> Não sabe se este curso é para você?</h2>${diagnosticoBloco({ programa: ap.programa })}</section>
+      </div>
+      <aside class="curso-card-inscricao">
+        <img class="curso-card-capa" src="${ap.capa}" alt="${esc(ap.capaAlt)}" />
+        <p class="curso-card-status"><span class="badge ok">Publicado · inscrições abertas</span></p>
+        <ul class="curso-card-lista">
+          ${ap.horas ? `<li><strong>${ap.horas}h</strong> de carga horária</li>` : ""}
+          <li><strong>${(modules || []).length} módulos</strong>${totalAulas ? ` · ${totalAulas} aulas` : ""}</li>
+          <li>Avaliação por módulo · nota mínima 6,0</li>
+          <li>Certificado verificável</li>
+          <li>Celular ou computador, no seu ritmo</li>
+        </ul>
+        <p class="price">${course.price_cents === 0 ? "Gratuito" : money(course.price_cents)}</p>
+        ${ctaCard}
+      </aside>
+    </div>`;
 
-  document.getElementById("btn-enroll")?.addEventListener("click", async (e) => {
+  document.querySelectorAll("#btn-enroll, #btn-enroll-card").forEach((b) => b.addEventListener("click", async (e) => {
     e.target.disabled = true;
     const free = course.price_cents === 0;
     // Curso pago: tenta usar vaga (assento) da instituição do aluno
@@ -1069,20 +1116,8 @@ async function viewCourse(slug) {
     }
     toast(free ? "Matrícula confirmada!" : "Matrícula registrada. A confirmação do pagamento (Pix) libera o acesso.");
     viewCourse(slug);
-  });
+  }));
 
-  document.getElementById("lead-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const { error: err } = await supabase.from("leads").insert({
-      course_id: course.id,
-      name: document.getElementById("lead-name").value.trim(),
-      email: document.getElementById("lead-email").value.trim(),
-      phone: document.getElementById("lead-phone").value.trim(),
-      message: document.getElementById("lead-msg").value.trim(),
-    });
-    toast(err ? `Erro: ${err.message}` : "Interesse registrado. Avisaremos você!");
-    if (!err) e.target.reset();
-  });
 }
 
 // ---------- Sala de aula (AVA) ----------

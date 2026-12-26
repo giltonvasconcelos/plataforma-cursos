@@ -15,7 +15,13 @@ header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10
 .acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .acess button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:.92rem}
 .acess button.ativo{background:var(--azul);color:#fff}
-.hero{background:linear-gradient(120deg,var(--azul),#24507e);color:#fff;padding:38px 6%}
+.hero{background:linear-gradient(120deg,var(--azul),#24507e 65%,#2e9e63 140%);color:#fff;padding:38px 6%;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
+.hero-capa{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.hero-selos{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hero-selo{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 13px;font-weight:800;font-size:.9rem}
+.apres-mod{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--borda)}
+.apres-mod:last-child{border-bottom:0}
+.apres-num{background:var(--verde);color:#fff;font-weight:900;border-radius:50%;width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center}
 .hero small{color:#ffd97a;font-weight:800;letter-spacing:.12em}
 .hero h1{margin:10px 0;font-size:1.9rem;line-height:1.2}
 main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
@@ -52,6 +58,7 @@ a{color:#1c5d8f;font-weight:700}
 .cert h2{font-size:1.7rem;margin:8px 0}
 .cert .nome{font-size:1.5rem;font-weight:900}
 footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:28px 6%}}
 @media(max-width:480px){.hero h1{font-size:1.55rem}.card{padding:18px}}
 @media print{header.topo,.hero,footer,.nao-imprimir{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;border:0}}
 </style>
@@ -69,9 +76,13 @@ footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
   </div>
 </header>
 <section class="hero">
-  <small>CURSO GRATUITO · 10 HORAS · CERTIFICADO</small>
+  <div>
+  <small>CURSO INTRODUTÓRIO · GRATUITO · INSCRIÇÕES ABERTAS</small>
   <h1>Introdução à Transformação Digital no Serviço Público</h1>
-  <p>Leitura simples pelo celular: 5 módulos curtos, atividade prática e 5 questões ao fim de cada módulo.</p>
+  <p>Entenda o governo digital pelo celular, em linguagem simples: conta gov.br, segurança, LGPD, transparência e IA com responsabilidade.</p>
+  <div class="hero-selos"><span class="hero-selo">◷ 10h de carga horária</span><span class="hero-selo">▦ 5 módulos · 25 questões</span><span class="hero-selo">✓ certificado de 10h</span><span class="hero-selo">R$ gratuito</span></div>
+  </div>
+  <img class="hero-capa" src="../assets/capas-novas/curso-introducao-transformacao-digital.svg" alt="Servidora apresentando caminho digital a colegas, com cidadã atendida ao fundo" />
 </section>
 <main id="app" aria-live="polite"></main>
 <footer>GV Plataforma de Cursos · Capacitação on-line com certificado verificável</footer>
@@ -184,6 +195,18 @@ function telaInicio(){
  <p>Você parou no <b>Módulo ${estado.modulo+1} — ${MODULOS[estado.modulo].titulo}</b>, com ${respondidas()} de 25 questões respondidas.</p>
  <button class="btn verde" id="continuar">Continuar de onde parei</button>
  <button class="btn claro" id="recomecar">Recomeçar do zero</button></section>`:""}
+
+ ${tem?"":`<section class="card">
+  <h2>Para quem é</h2>
+  <p>Servidores e profissionais do serviço público que querem dar o primeiro passo no digital — sem precisar ser da área de tecnologia e sem sair do celular.</p>
+  <h2>O que você vai aprender</h2>
+  ${MODULOS.map((m,i)=>`<div class="apres-mod"><span class="apres-num">${i+1}</span><div><b>${esc(m.titulo)}</b><br><span class="meta">Leitura curta, atividade prática no celular e 5 questões ao fim do módulo.</span></div></div>`).join("")}
+  <p>O conteúdo detalhado de cada módulo aparece depois que você começa: esta página é a apresentação do curso.</p>
+  <h2>O que este curso não promete</h2>
+  <p>Não é formação em programação nem em suporte técnico, e o certificado não sai na hora: ele é emitido pela administração após o prazo mínimo de 12h do início, com média 6,0 ou mais.</p>
+  <h2>Não sabe se este curso é para você?</h2>
+  <p>Faça o <a href="../diagnostico/">diagnóstico gratuito de competências digitais</a> e receba a indicação do ponto de partida.</p>
+ </section>`}
  <section class="card">
   <h2>Como funciona</h2>
   <p>São <b>5 módulos de 2 horas</b> (10h no total): leitura curta e direta, uma <b>atividade prática no celular</b>, um vídeo oficial indicado, leitura complementar e <b>5 questões</b> ao fim de cada módulo — 25 no total. Com média <b>6,0</b> ou mais, você solicita o <b>certificado de 10h</b>.</p>
