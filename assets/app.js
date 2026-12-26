@@ -123,34 +123,49 @@ async function viewCatalog() {
     <section class="carrossel" id="carrossel">
       <div class="carrossel-trilha">
         <article class="slide" style="background:linear-gradient(120deg,#16324f,#24507e)">
-          <p class="eyebrow">Escola on-line de capacitação</p>
-          <h1>Aprenda no seu ritmo, com certificado verificável</h1>
-          <p>Cursos e programas para servidores, profissionais e pessoas 60+, pelo celular ou computador.</p>
-          <a class="btn light big" href="#/cursos">Ver cursos</a>
+          <div class="slide-texto">
+            <p class="eyebrow">Escola on-line de capacitação</p>
+            <h1>Aprenda no seu ritmo, com certificado verificável</h1>
+            <p>Cursos e programas para servidores, profissionais e pessoas 60+, pelo celular ou computador.</p>
+            <a class="btn light big" href="#/cursos">Ver cursos</a>
+          </div>
+          <img class="slide-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Servidora, profissional e pessoa 60+ estudando no seu ritmo, uma delas com certificado" fetchpriority="high" />
         </article>
         <article class="slide" style="background:linear-gradient(120deg,#16324f,#2e9e63)">
-          <p class="eyebrow">Cursos</p>
-          <h1>Competências Digitais para o Serviço Público</h1>
-          <p>57 aulas, 30h, questionários com gabarito e certificado — gratuito para a turma piloto.</p>
-          <a class="btn light big" href="#/curso/${FEATURED_SLUG}">Conhecer o curso</a>
+          <div class="slide-texto">
+            <p class="eyebrow">Cursos</p>
+            <h1>Cursos para cada momento da sua trajetória</h1>
+            <p>Do introdutório gratuito aos cursos de aprofundamento, escolha pelo seu momento e pelo seu objetivo.</p>
+            <a class="btn light big" href="#/cursos">Ver todos os cursos</a>
+          </div>
+          <img class="slide-img" src="assets/hero/hero-todos-cursos.svg" alt="Pessoas de diferentes perfis fazendo cursos variados de tecnologia, IA, bem-estar, autonomia 60+ e saúde" loading="lazy" decoding="async" />
         </article>
         <article class="slide" style="background:linear-gradient(120deg,#24507e,#7a4a8c)">
-          <p class="eyebrow">Programas</p>
-          <h1>Programas completos, do introdutório ao aprofundamento</h1>
-          <p>Servidor Digital, IA na Prática, Competências Socioemocionais, Autonomia Digital 60+ e Saúde e Cuidado.</p>
-          <a class="btn light big" href="#/trilhas">Ver programas</a>
+          <div class="slide-texto">
+            <p class="eyebrow">Programas</p>
+            <h1>Programas completos, do introdutório ao aprofundamento</h1>
+            <p>Servidor Digital, IA na Prática, Competências Socioemocionais, Autonomia Digital 60+ e Saúde e Cuidado.</p>
+            <a class="btn light big" href="#/trilhas">Ver todos os programas</a>
+          </div>
+          <img class="slide-img" src="assets/hero/hero-programas.svg" alt="Trilha de aprendizagem com cinco paradas: serviço público, IA, bem-estar, autonomia 60+ e saúde" loading="lazy" decoding="async" />
         </article>
         <article class="slide" style="background:linear-gradient(120deg,#2e9e63,#16324f)">
-          <p class="eyebrow">Vantagens do EAD</p>
-          <h1>Sem horário fixo, sem mensalidade para ser aluno</h1>
-          <p>Progresso salvo, avaliação com gabarito comentado e certificado com código de verificação.</p>
-          <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
+          <div class="slide-texto">
+            <p class="eyebrow">Vantagens do EAD</p>
+            <h1>Sem horário fixo, sem mensalidade para ser aluno</h1>
+            <p>Progresso salvo, avaliação com gabarito comentado e certificado com código de verificação.</p>
+            <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
+          </div>
+          <img class="slide-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna estudando em casa à noite, com progresso marcado e certificado ao lado" loading="lazy" decoding="async" />
         </article>
         <article class="slide" style="background:linear-gradient(120deg,#7a4a8c,#16324f)">
-          <p class="eyebrow">Para professores e instituições</p>
-          <h1>Publique seu curso e acompanhe seus alunos</h1>
-          <p>Sala de aula pronta, turmas, questionários e certificados — comece grátis.</p>
-          <a class="btn light big" href="#/planos">Ver planos</a>
+          <div class="slide-texto">
+            <p class="eyebrow">Para professores e instituições</p>
+            <h1>Publique seu curso e acompanhe seus alunos</h1>
+            <p>Sala de aula pronta, turmas, questionários e certificados — comece grátis.</p>
+            <a class="btn light big" href="#/planos">Ver planos</a>
+          </div>
+          <img class="slide-img" src="assets/hero/hero-professores.svg" alt="Professora gravando aula e acompanhando alunos e progresso em painel" loading="lazy" decoding="async" />
         </article>
       </div>
       <button class="carrossel-seta anterior" aria-label="Anterior">‹</button>
