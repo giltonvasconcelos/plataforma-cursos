@@ -6,7 +6,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Servidor Digital",
   "horas": 20,
   "capa": "assets/capas/seguranca-digital.svg",
-  "desc": "Senhas, 2FA, golpes e phishing, uso seguro de e-mail e WhatsApp e assinatura gov.br.",
+  "desc": "Senhas, 2FA e golpes: e-mail, WhatsApp e gov.br seguros.",
   "promessa": "Você sai sabendo proteger suas contas, reconhecer golpe antes de clicar e usar a assinatura gov.br com segurança no trabalho.",
   "publico": "servidores públicos",
   "modulos": [
@@ -27,7 +27,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Servidor Digital",
   "horas": 20,
   "capa": "assets/capas/governo-digital.svg",
-  "desc": "Serviços digitais, IA com responsabilidade e registro de qualidade nos sistemas oficiais.",
+  "desc": "Serviços digitais e registro de qualidade nos sistemas.",
   "promessa": "Você passa a registrar informação que confere depois: o dado de hoje vira relatório confiável amanhã.",
   "publico": "servidores públicos",
   "modulos": [
@@ -48,7 +48,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Servidor Digital",
   "horas": 20,
   "capa": "assets/capas/lai.svg",
-  "desc": "Pedidos pelo Fala.BR, transparência ativa e como publicar sem expor dado pessoal.",
+  "desc": "Fala.BR, transparência ativa e publicação sem expor dados.",
   "promessa": "Você aprende a responder pedido de informação no prazo e a publicar com transparência sem expor dado pessoal.",
   "publico": "servidores públicos",
   "modulos": [
@@ -69,7 +69,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Servidor Digital",
   "horas": 20,
   "capa": "assets/capas/lgpd.svg",
-  "desc": "Dado pessoal e sensível, direitos do titular, prazos e o que fazer em caso de incidente.",
+  "desc": "Dado pessoal, direitos e incidentes, sem juridiquês.",
   "promessa": "Você entende o que a LGPD pede do seu setor e sabe o que fazer — e o que nunca fazer — com dado do cidadão.",
   "publico": "servidores públicos",
   "modulos": [
@@ -90,7 +90,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
   "horas": 10,
   "capa": "assets/capas/introducao-ia-dia-a-dia.svg",
-  "desc": "O que a IA faz e o que não faz, como pedir bem e como conferir antes de usar.",
+  "desc": "O que a IA faz, como pedir bem e conferir antes de usar.",
   "promessa": "Você perde o medo e o deslumbramento: usa a IA como ferramenta, conferindo cada resposta antes de confiar.",
   "publico": "Servidores públicos, MEI, autônomos, pequenos comerciantes, estudantes e pessoas 60+ com autonomia digital básica. Pré-requisito: usar celular ou computador, e-mail e navegador. Não exige programar nem pagar ferramenta.",
   "modulos": [
@@ -112,7 +112,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
   "horas": 30,
   "capa": "assets/capas/automacao-de-tarefas-e-fluxos-digitais.svg",
-  "desc": "Automatizar tarefa repetida com formulário, planilha e IA — com freio humano.",
+  "desc": "Automatizar tarefa repetida com IA e freio humano.",
   "promessa": "Você automatiza um fluxo real e pequeno do seu trabalho, sem programar e sem perder o controle.",
   "publico": "Quem já usa IA no básico e repete tarefa manual toda semana: servidor, MEI, autônomo e profissional liberal que quer automatizar fluxo pequeno sem programar.",
   "modulos": [
@@ -134,7 +134,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
   "horas": 30,
   "capa": "assets/capas/conteudo-com-ia-texto-imagem-audio-video-responsabilidade.svg",
-  "desc": "Texto, imagem, áudio e vídeo com IA, com direito autoral e verdade no centro.",
+  "desc": "Texto, imagem, áudio e vídeo com IA e responsabilidade.",
   "promessa": "Você produz conteúdo claro e honesto com IA, sabendo o que pode, o que não pode e o que precisa declarar.",
   "publico": "Quem divulga trabalho, projeto, serviço ou causa: servidor de comunicação, MEI, autônomo, profissional liberal e criador iniciante. Pré-requisito: introdutório de IA ou conhecimento equivalente. Não exige programar nem ferramenta paga; não é curso de monetização e não promete audiência nem renda.",
   "modulos": [
@@ -156,7 +156,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
   "horas": 30,
   "capa": "assets/capas/ia-trabalho-servico-publico.svg",
-  "desc": "Documentos, reuniões e atendimento com IA — sempre com revisão humana e LGPD.",
+  "desc": "Documentos e atendimento com IA, revisão humana e LGPD.",
   "promessa": "Você ganha tempo em documento, reunião e atendimento, sem entregar dado do cidadão nem assinar o que não conferiu.",
   "publico": "Servidores públicos municipais e estaduais e profissionais administrativos que escrevem documentos, participam de reuniões e atendem cidadãos. Pré-requisito: curso introdutório de 10h ou conhecimento equivalente. Não exige programar nem pagar ferramenta.",
   "modulos": [
@@ -178,7 +178,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
   "horas": 30,
   "capa": "assets/capas/ia-para-mei-autonomo-pequeno-negocio.svg",
-  "desc": "Atendimento, divulgação e organização do negócio com ajuda da IA, sem programar.",
+  "desc": "Atendimento e divulgação do negócio com IA, sem programar.",
   "promessa": "Você organiza atendimento, divulgação e rotina com ferramentas gratuitas e um kit pronto para o seu negócio.",
   "publico": "MEI, autônomos, lojas pequenas e prestadores de serviço que atendem pelo celular e querem organizar atendimento, divulgação e rotina com ajuda da IA, sem programar e sem ferramenta paga obrigatória.",
   "modulos": [
@@ -200,7 +200,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
   "horas": 30,
   "capa": "assets/capas/ia-dados-decisao-planilhas-relatorios-que-conferem.svg",
-  "desc": "Planilha, gráfico e relatório que conferem, com ajuda da IA e conferência sua.",
+  "desc": "Planilha, gráfico e relatório que conferem, com IA.",
   "promessa": "Você lê número e gráfico sem ser enganado e entrega relatório que bate com a fonte.",
   "publico": "Servidores que alimentam sistemas e planilhas, quem cuida de números no setor, MEI, autônomos e pequenos negócios. Pré-requisito: introdutório de IA ou conhecimento equivalente e noção básica de planilha (o curso revisa o essencial). Não exige programar nem ferramenta paga.",
   "modulos": [
@@ -222,7 +222,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Competências Socioemocionais",
   "horas": 20,
   "capa": "assets/capas/inteligencia-emocional.svg",
-  "desc": "Reconhecer emoções, reagir sem explodir e escutar antes de responder.",
+  "desc": "Reconhecer emoções e escutar antes de responder.",
   "promessa": "Você ganha repertório para lidar com pressão, conflito e cansaço sem perder a si mesmo no caminho.",
   "publico": "profissionais e servidores",
   "modulos": [
@@ -243,7 +243,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Competências Socioemocionais",
   "horas": 20,
   "capa": "assets/capas/comunicacao.svg",
-  "desc": "Atendimento difícil, conflito com colega e chefia e dizer não sem romper.",
+  "desc": "Atendimento difícil e dizer não sem romper a relação.",
   "promessa": "Você aprende a se comunicar com clareza mesmo quando o outro lado está difícil — inclusive com a chefia.",
   "publico": "servidores públicos",
   "modulos": [
@@ -264,7 +264,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Competências Socioemocionais",
   "horas": 20,
   "capa": "assets/capas/estresse.svg",
-  "desc": "Sinais do esgotamento, limites saudáveis e recuperação no ritmo do trabalho.",
+  "desc": "Sinais de esgotamento, limites e recuperação no trabalho.",
   "promessa": "Você reconhece os sinais antes de adoecer e monta um plano simples de recuperação e limites.",
   "publico": "profissionais e servidores",
   "modulos": [
@@ -285,7 +285,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Competências Socioemocionais",
   "horas": 20,
   "capa": "assets/capas/lideranca.svg",
-  "desc": "Feedback, delegação e reuniões que funcionam com perfis diferentes.",
+  "desc": "Feedback, delegação e reuniões com perfis diferentes.",
   "promessa": "Você sai com ferramentas práticas para liderar pessoas diferentes sem virar o gargalo da equipe.",
   "publico": "gestores e equipes",
   "modulos": [
@@ -306,7 +306,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Autonomia Digital 60+",
   "horas": 6,
   "capa": "assets/capas/primeiros-passos.svg",
-  "desc": "Ligar, tocar, aumentar a letra e salvar contatos, sem pressa e sem medo.",
+  "desc": "Ligar, tocar, aumentar a letra e salvar contatos.",
   "promessa": "Você perde o medo do aparelho e passa a usar o celular no seu ritmo, com a letra do seu tamanho.",
   "publico": "pessoas 60+",
   "modulos": [
@@ -326,7 +326,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Autonomia Digital 60+",
   "horas": 6,
   "capa": "assets/capas/pix-60.svg",
-  "desc": "Consultar saldo, pagar conta e conferir tudo antes de confirmar.",
+  "desc": "Consultar saldo, pagar conta e conferir antes de confirmar.",
   "promessa": "Você usa banco e Pix conferindo cada passo antes de confirmar, sem medo de apertar o botão errado.",
   "publico": "pessoas 60+",
   "modulos": [
@@ -346,7 +346,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Autonomia Digital 60+",
   "horas": 6,
   "capa": "assets/capas/foto-60.svg",
-  "desc": "Registrar, organizar e compartilhar momentos com quem importa.",
+  "desc": "Registrar, organizar e compartilhar momentos da família.",
   "promessa": "Você registra, organiza e compartilha suas fotos e vídeos sem perder as memórias da família.",
   "publico": "pessoas 60+",
   "modulos": [
@@ -366,7 +366,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Autonomia Digital 60+",
   "horas": 6,
   "capa": "assets/capas/golpes-60.svg",
-  "desc": "Reconhecer fraude, proteger senhas e saber o que nunca compartilhar.",
+  "desc": "Reconhecer fraude, proteger senhas e não compartilhar.",
   "promessa": "Você aprende a reconhecer o golpe antes de cair e sabe o que fazer se algo der errado.",
   "publico": "pessoas 60+",
   "modulos": [
@@ -386,7 +386,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Autonomia Digital 60+",
   "horas": 6,
   "capa": "assets/capas/servicos-60.svg",
-  "desc": "gov.br, Meu SUS Digital, agendamentos e documentos na palma da mão.",
+  "desc": "gov.br, Meu SUS Digital e documentos na palma da mão.",
   "promessa": "Você resolve serviço público pelo celular, sem fila e sem depender de favor.",
   "publico": "pessoas 60+",
   "modulos": [
@@ -447,7 +447,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Saúde e Cuidado",
   "horas": 20,
   "capa": "assets/capas/atencao-psicossocial.svg",
-  "desc": "Rede de cuidado, território e trabalho em equipe multiprofissional.",
+  "desc": "Rede de cuidado, território e equipe multiprofissional.",
   "promessa": "Você entende a rede de atenção psicossocial e o seu lugar nela, com direitos e inclusão no centro.",
   "publico": "profissionais da rede de saúde e assistência",
   "modulos": [
@@ -489,7 +489,7 @@ export const CURSOS_EM_BREVE = [
   "programa": "Saúde e Cuidado",
   "horas": 20,
   "capa": "assets/capas/humanizacao.svg",
-  "desc": "Acolhimento, comunicação clara e respeito a quem busca o serviço.",
+  "desc": "Acolhimento, comunicação clara e respeito no serviço.",
   "promessa": "Você atende com acolhimento e clareza, mesmo em dia de fila grande e gente cansada dos dois lados.",
   "publico": "profissionais de atendimento e saúde",
   "modulos": [

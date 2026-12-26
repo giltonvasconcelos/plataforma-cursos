@@ -1,8 +1,8 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava51";
-import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava51";
-import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava51";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava52";
+import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava52";
+import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava52";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -167,8 +167,8 @@ async function viewCatalog() {
 
     <section class="section">
       <h2>Cursos em destaque</h2>
-      <p class="lead">Resumo da sessão — catálogo completo na página Cursos.</p>
-      <div id="catalog"><div class="grid">${INTRO_CARD}${emBreveCards(true)}</div></div>
+      <p class="lead">Quatro cursos para começar. Use as setas no computador ou abra o catálogo completo.</p>
+      <div id="catalog">${vitrineCursos([INTRO_CARD, ...emBreveCardsLista(true)], "Cursos em destaque")}</div>
     </section>
 
     <section class="section">
@@ -179,6 +179,7 @@ async function viewCatalog() {
 `;
 
 
+  ativarVitrines();
   // Carrossel da home
   (() => {
     const trilha = document.querySelector(".carrossel-trilha");
@@ -219,16 +220,12 @@ async function viewCatalog() {
 
   const box = document.getElementById("catalog");
   if (error) {
-    box.insertAdjacentHTML("afterbegin", `<p class="error">Não foi possível carregar os cursos publicados agora. Os cursos em breve seguem abaixo.</p>`);
+    box.insertAdjacentHTML("afterbegin", `<p class="error">Não foi possível carregar os cursos publicados agora. Os cursos em destaque seguem abaixo.</p>`);
   } else if (!courses.length) {
-    box.innerHTML = `<div class="notice"><strong>Inscrições em breve.</strong> O curso <strong>Competências Digitais para o Serviço Público</strong> (30h) está em preparação final. <a href="#/cadastro">Crie sua conta gratuita</a> para ser avisado na abertura.</div>`;
-    // Sem curso publicado, o destaque leva ao cadastro (aviso de abertura)
-    const cta = document.getElementById("featured-cta");
-    if (cta) { cta.textContent = "Quero ser avisado da abertura"; cta.href = "#/cadastro"; }
-    const hero = document.getElementById("hero-course-link");
-    if (hero) { hero.textContent = "Ver o curso em destaque"; hero.href = "#/"; hero.addEventListener("click", (e) => { e.preventDefault(); document.getElementById("destaque")?.scrollIntoView({ behavior: "smooth" }); }); }
+    box.insertAdjacentHTML("afterbegin", `<div class="notice"><strong>Inscrições em breve.</strong> Crie sua conta gratuita para ser avisado na abertura dos próximos cursos.</div>`);
   } else {
-    box.innerHTML = `<div class="grid">${INTRO_CARD}${courses.map(courseCard).join("")}${emBreveCards(true)}</div>`;
+    box.innerHTML = vitrineCursos([INTRO_CARD, ...courses.map(courseCard), ...emBreveCardsLista(true)], "Cursos em destaque");
+    ativarVitrines(box);
   }
 
   // Trilhas
@@ -277,24 +274,87 @@ function capaLink(href, capa, titulo, selo) {
   </a>`;
 }
 
+
+// ava52-local (aguardando aval): card de curso em tamanho padrao, vitrine de 4
+// e catalogo organizado por programa com busca/filtro. Nada publicado ainda.
+function textoBusca(t) {
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function descCurta(t, max = 60) {
+  const limpo = String(t || "").trim().replace(/\s+/g, " ");
+  if (limpo.length <= max) return limpo;
+  return limpo.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+}
+function nomeProgramaCurto(nome) {
+  return String(nome || "").replace(": Inteligência Artificial e Novas Tecnologias", "");
+}
+function vitrineCursos(cards, rotulo) {
+  const total = cards.length;
+  return `<div class="cursos-vitrine" data-vitrine data-total="${total}" aria-label="${esc(rotulo)}">
+    <div class="vitrine-topo">
+      <p class="vitrine-contagem" data-vitrine-contagem>Mostrando ${Math.min(4, total)} de ${total} cursos</p>
+      <div class="vitrine-controles">
+        <button type="button" class="vitrine-seta" data-vitrine-anterior aria-label="Ver cursos anteriores" disabled>‹</button>
+        <button type="button" class="vitrine-seta" data-vitrine-proxima aria-label="Ver mais cursos">›</button>
+      </div>
+    </div>
+    <div class="vitrine-janela"><div class="vitrine-trilha" data-vitrine-trilha>${cards.join("")}</div></div>
+    <div class="vitrine-barra" aria-hidden="true"><span data-vitrine-progresso></span></div>
+    <p class="vitrine-acoes"><a class="btn secondary vitrine-todos" href="#/cursos"><span class="so-computador">Ver todos os cursos</span><span class="so-celular">Mais cursos</span></a></p>
+  </div>`;
+}
+function ativarVitrines(raiz = document) {
+  raiz.querySelectorAll("[data-vitrine]").forEach((box) => {
+    if (box.dataset.ativo) return;
+    box.dataset.ativo = "1";
+    const trilha = box.querySelector("[data-vitrine-trilha]");
+    const anterior = box.querySelector("[data-vitrine-anterior]");
+    const proxima = box.querySelector("[data-vitrine-proxima]");
+    const contagem = box.querySelector("[data-vitrine-contagem]");
+    const progresso = box.querySelector("[data-vitrine-progresso]");
+    const total = trilha.children.length;
+    const paginas = Math.max(1, Math.ceil(total / 4));
+    let pagina = 0;
+    function atualizar() {
+      const computador = window.matchMedia("(min-width: 761px)").matches;
+      trilha.style.transform = computador ? `translateX(calc(${-pagina * 100}% - ${pagina * 16}px))` : "";
+      anterior.disabled = pagina === 0;
+      proxima.disabled = pagina >= paginas - 1;
+      const inicio = computador ? pagina * 4 + 1 : 1;
+      const fim = computador ? Math.min(total, inicio + 3) : Math.min(4, total);
+      contagem.textContent = total <= 4 ? `${total} cursos` : `Cursos ${inicio}–${fim} de ${total}`;
+      progresso.style.width = `${((pagina + 1) / paginas) * 100}%`;
+    }
+    anterior.addEventListener("click", () => { pagina = Math.max(0, pagina - 1); atualizar(); });
+    proxima.addEventListener("click", () => { pagina = Math.min(paginas - 1, pagina + 1); atualizar(); });
+    window.addEventListener("resize", atualizar);
+    atualizar();
+  });
+}
+
 function courseCard(c) {
   const capa = "assets/capas/competencias-digitais.svg";
-  const meta = c.slug === FEATURED_SLUG ? "▶ 57 aulas &nbsp; ◷ 30h &nbsp; ✓ certificado" : esc(c.category || "Curso on-line");
-  return `<article class="card produto prog-servidor">
+  const destaque = c.slug === FEATURED_SLUG;
+  const programa = destaque ? "Servidor Digital" : (c.category || "Curso publicado");
+  const meta = destaque ? "◷ 30h · 5 módulos · certificado" : "◷ Curso on-line · certificado";
+  const desc = descCurta(c.subtitle || (destaque ? "Segurança, LGPD, LAI e governo digital, com gabarito." : "Curso on-line com aulas, avaliação e certificado."));
+  return `<article class="card produto curso-card ${classePrograma(programa)}" data-programa="${esc(textoBusca(programa))}" data-busca="${esc(textoBusca(`${c.title} ${desc} ${programa}`))}">
     ${capaLink(`#/curso/${esc(c.slug)}`, capa, c.title, "Publicado")}
     <div class="produto-corpo">
+      <span class="badge programa-badge">${esc(programa)}</span>
       <h3><a class="titulo-link" href="#/curso/${esc(c.slug)}">${esc(c.title)}</a></h3>
       <p class="produto-meta">${meta}</p>
-      <p class="meta card-desc">${esc(c.subtitle || "")}</p>
+      <p class="meta card-desc">${esc(desc)}</p>
       <div class="spacer"></div>
       <p class="price">${c.price_cents ? money(c.price_cents) : "Gratuito"}</p>
       <a class="btn" href="#/curso/${esc(c.slug)}">Ver detalhes</a>
+      <a class="card-link-discreto" href="${destaque ? "#/programa/servidor-digital" : "#/cursos"}">${destaque ? "Conhecer o programa" : "Ver todos os cursos"}</a>
     </div>
   </article>`;
 }
 
 
-const INTRO_CARD = `<article class="card produto prog-servidor">
+const INTRO_CARD = `<article class="card produto curso-card prog-servidor" data-programa="servidor digital" data-busca="introducao transformacao digital servico publico servidor digital certificado">
   <a class="capa-link" href="intro/" aria-label="Abrir o curso Introdução à Transformação Digital no Serviço Público">
     <img class="produto-capa" src="assets/capas/competencias-digitais.svg" alt="Capa do curso Introdução à Transformação Digital no Serviço Público" loading="lazy" />
     <span class="capa-selo">Gratuito · comece já</span>
@@ -303,33 +363,38 @@ const INTRO_CARD = `<article class="card produto prog-servidor">
   <div class="produto-corpo">
   <span class="badge programa-badge">Servidor Digital</span>
   <h3><a class="titulo-link" href="intro/">Introdução à Transformação Digital no Serviço Público</a></h3>
-  <p class="produto-meta">◷ 10h · certificado · 5 módulos</p>
-  <p class="meta card-desc">Transformação digital sem juridiquês, pelo celular e com certificado. Sem precisar de conta.</p>
+  <p class="produto-meta">◷ 10h · 5 módulos · certificado</p>
+  <p class="meta card-desc">Transformação digital pelo celular, com certificado.</p>
   <div class="spacer"></div><p class="price">Gratuito</p>
-  <a class="btn" href="intro/">Começar agora</a></div></article>`;
-const FEATURED_CARD = `<article class="card produto prog-servidor">
+  <a class="btn" href="intro/">Começar agora</a>
+  <a class="card-link-discreto" href="diagnostico/">Fazer diagnóstico gratuito</a></div></article>`;
+const FEATURED_CARD = `<article class="card produto curso-card prog-servidor" data-programa="servidor digital" data-busca="competencias digitais servico publico seguranca lgpd lai governo digital servidor digital">
   <a class="capa-link" href="#/curso/${FEATURED_SLUG}" aria-label="Abrir o curso Competências Digitais para o Serviço Público">
     <img class="produto-capa" src="assets/capas/competencias-digitais.svg" alt="Capa do curso Competências Digitais para o Serviço Público" loading="lazy" />
     <span class="capa-selo">Publicado</span><span class="capa-abrir" aria-hidden="true">Ver curso →</span></a>
   <div class="produto-corpo"><span class="badge programa-badge">Servidor Digital</span>
   <h3><a class="titulo-link" href="#/curso/${FEATURED_SLUG}">Competências Digitais para o Serviço Público</a></h3>
-  <p class="produto-meta">◷ 30h · 57 aulas · certificado</p>
-  <p class="meta card-desc">Segurança, LGPD, LAI e governo digital, com questionários e gabarito comentado.</p>
-  <div class="spacer"></div><a class="btn" href="#/curso/${FEATURED_SLUG}">Ver detalhes</a></div></article>`;
-function emBreveCards(soIntrodutorios, programa) {
-  return CURSOS_EM_BREVE.filter((c) => (!soIntrodutorios || c.introdutorio) && (!programa || c.programa === programa)).map((c) => `<article class="card produto ${classePrograma(c.programa)}">
+  <p class="produto-meta">◷ 30h · 5 módulos · certificado</p>
+  <p class="meta card-desc">Segurança, LGPD, LAI e governo digital, com gabarito.</p>
+  <div class="spacer"></div><p class="price">Gratuito</p><a class="btn" href="#/curso/${FEATURED_SLUG}">Ver detalhes</a>
+  <a class="card-link-discreto" href="#/programa/servidor-digital">Conhecer o programa</a></div></article>`;
+function emBreveCardsLista(soIntrodutorios, programa) {
+  return CURSOS_EM_BREVE.filter((c) => (!soIntrodutorios || c.introdutorio) && (!programa || c.programa === programa)).map((c) => `<article class="card produto curso-card ${classePrograma(c.programa)}" data-programa="${esc(textoBusca(nomeProgramaCurto(c.programa)))}" data-busca="${esc(textoBusca(`${c.titulo} ${c.desc} ${nomeProgramaCurto(c.programa)}`))}">
     ${capaLink(`#/curso-em-breve/${esc(c.slug)}`, c.capa, c.titulo, "Em breve")}
     <div class="produto-corpo">
-      <span class="badge programa-badge">${esc(c.programa.replace(": Inteligência Artificial e Novas Tecnologias", ""))}</span>
+      <span class="badge programa-badge">${esc(nomeProgramaCurto(c.programa))}</span>
       <h3><a class="titulo-link" href="#/curso-em-breve/${esc(c.slug)}">${esc(c.titulo)}</a></h3>
       <p class="produto-meta">◷ ${c.horas}h · ${c.modulos.length} módulos · certificado</p>
-      <p class="meta card-desc">${esc(c.desc)}</p>
+      <p class="meta card-desc">${esc(descCurta(c.desc))}</p>
       <div class="spacer"></div>
-      ${c.gratuito ? '<p class="price">Gratuito</p>' : ""}
+      <p class="price">${c.gratuito ? "Gratuito" : "Preço na abertura"}</p>
       <a class="btn" href="#/curso-em-breve/${esc(c.slug)}">Ver detalhes</a>
-      <a class="btn secondary" href="#/cadastro">Quero ser avisado</a>
+      <a class="card-link-discreto" href="#/cadastro">Quero ser avisado</a>
     </div>
-  </article>`).join("");
+  </article>`);
+}
+function emBreveCards(soIntrodutorios, programa) {
+  return emBreveCardsLista(soIntrodutorios, programa).join("");
 }
 
 // ---------- Padrao em duas camadas (20h/30h; 6h 60+ e introdutorio 10h adaptados) — ava46 ----------
@@ -475,16 +540,43 @@ function trackCard(t) {
 // ---------- Trilhas ----------
 
 async function viewCourses() {
+  const opcoesArea = PROGRAMAS.map((pr) => `<option value="${esc(textoBusca(pr.nomeCurto || pr.nome))}">${esc(pr.nomeCurto || pr.nome)}</option>`).join("");
+  const secoes = PROGRAMAS.map((pr) => {
+    const nome = pr.nomeCurto || pr.nome;
+    const iniciais = pr.slug === "servidor-digital" ? [INTRO_CARD, ...emBreveCardsLista(false, pr.nome)] : emBreveCardsLista(false, pr.nome);
+    return `<section class="catalogo-programa ${classePrograma(pr.nome)}" data-secao-programa="${esc(textoBusca(nome))}" aria-labelledby="catalogo-${pr.slug}">
+      <div class="catalogo-programa-topo">
+        <div><p class="catalogo-programa-rotulo">Programa</p><h3 id="catalogo-${pr.slug}">${esc(nome)}</h3>
+        <p>${esc(pr.breve)}</p></div>
+        <a class="btn secondary" href="#/programa/${pr.slug}">Conhecer o programa</a>
+      </div>
+      <div class="grid cursos-grid" data-grid-programa="${pr.slug}">${iniciais.join("")}</div>
+    </section>`;
+  }).join("");
   app.innerHTML = `
     <section class="landing-hero">
       <p class="eyebrow">Catálogo</p>
-      <h1>Cursos disponíveis</h1>
-      <p>Capacitação on-line com aulas em vídeo, apostilas, questionários com gabarito comentado e certificado verificável. Estude pelo celular ou computador, no seu ritmo.</p>
+      <h1>Todos os cursos</h1>
+      <p>Organizados por programa, para você achar o curso certo sem se perder numa lista misturada.</p>
       <div class="hero-selos"><span class="hero-selo"><b>+</b> certificado verificável</span><span class="hero-selo"><b>+</b> progresso salvo</span><span class="hero-selo"><b>+</b> conta gratuita</span></div>
     </section>
-    <section class="section"><h2>Todos os cursos</h2>
-      <p class="lead">Escolha um curso para ver módulos, carga horária e se matricular.</p>
-      <div id="catalog"><div class="grid">${INTRO_CARD}${emBreveCards()}</div></div>
+    <section class="section catalogo-completo"><h2>Cursos por programa</h2>
+      <p class="lead">Busque pelo título ou filtre pela área. O status de cada curso está no cartão: aberto ou em breve.</p>
+      <form class="catalogo-filtros" id="catalogo-filtros" role="search">
+        <label class="filtro-campo filtro-busca"><span>Buscar curso</span>
+          <input id="filtro-busca" type="search" placeholder="Ex.: LGPD, Pix, estresse…" autocomplete="off" /></label>
+        <label class="filtro-campo"><span>Área do curso</span>
+          <select id="filtro-area"><option value="">Todas as áreas</option>${opcoesArea}</select></label>
+        <button class="btn secondary filtro-limpar" id="filtro-limpar" type="button">Limpar</button>
+      </form>
+      <p class="catalogo-resultado" id="catalogo-resultado" aria-live="polite"></p>
+      <p class="muted" id="catalogo-aviso" hidden></p>
+      <div id="catalogo-grupos">${secoes}</div>
+      <div class="catalogo-vazio" id="catalogo-vazio" hidden>
+        <h3>Nenhum curso encontrado</h3>
+        <p>Tente outra palavra ou volte para todas as áreas.</p>
+        <button class="btn" id="catalogo-vazio-limpar" type="button">Mostrar todos os cursos</button>
+      </div>
     </section>
     <section class="section"><h2>Como funciona</h2>
       <div class="steps">
@@ -497,13 +589,57 @@ async function viewCourses() {
       <p>Faça o diagnóstico gratuito de competências digitais e receba a indicação do ponto de partida.</p>
       <a class="btn light big" href="diagnostico/">Fazer o diagnóstico de competências digitais</a>
     </section>`;
+  ativarFiltroCatalogo();
   const { data: courses, error } = await supabase.from("courses")
     .select("id, slug, title, subtitle, category, price_cents, featured, owner:profiles!courses_owner_id_fkey(full_name, school)")
     .eq("status", "publicado").order("featured", { ascending: false }).order("created_at", { ascending: false });
-  const box = document.getElementById("catalog");
-  if (error) box.insertAdjacentHTML("afterbegin", `<p class="error">Não foi possível carregar os cursos publicados agora. Os cursos em breve seguem abaixo.</p>`);
-  else if (!courses.length) box.insertAdjacentHTML("afterbegin", '<p class="muted">Nenhum curso publicado ainda.</p>');
-  else box.innerHTML = `<div class="grid">${INTRO_CARD}${courses.map(courseCard).join("")}${emBreveCards()}</div>`;
+  const aviso = document.getElementById("catalogo-aviso");
+  if (error) {
+    aviso.hidden = false;
+    aviso.textContent = "Não foi possível carregar os cursos publicados agora. Os demais cursos seguem abaixo.";
+  } else if (courses.length) {
+    const gridServidor = document.querySelector('[data-grid-programa="servidor-digital"]');
+    const publicados = courses.map(courseCard).join("");
+    if (gridServidor?.firstElementChild) gridServidor.firstElementChild.insertAdjacentHTML("afterend", publicados);
+    else if (gridServidor) gridServidor.insertAdjacentHTML("afterbegin", publicados);
+    ativarFiltroCatalogo();
+  }
+}
+function ativarFiltroCatalogo() {
+  const form = document.getElementById("catalogo-filtros");
+  if (!form) return;
+  const busca = document.getElementById("filtro-busca");
+  const area = document.getElementById("filtro-area");
+  const resultado = document.getElementById("catalogo-resultado");
+  const vazio = document.getElementById("catalogo-vazio");
+  function aplicar() {
+    const q = textoBusca(busca.value.trim());
+    const termos = q.split(/\s+/).filter(Boolean);
+    let visiveis = 0;
+    document.querySelectorAll("[data-secao-programa]").forEach((secao) => {
+      let naSecao = 0;
+      secao.querySelectorAll(".curso-card").forEach((card) => {
+        const okArea = !area.value || card.dataset.programa === area.value;
+        const okBusca = termos.every((t) => (card.dataset.busca || "").includes(t));
+        const mostrar = okArea && okBusca;
+        card.hidden = !mostrar;
+        if (mostrar) { visiveis++; naSecao++; }
+      });
+      secao.hidden = naSecao === 0;
+    });
+    resultado.textContent = visiveis === 1 ? "1 curso encontrado" : `${visiveis} cursos encontrados`;
+    vazio.hidden = visiveis !== 0;
+  }
+  function limpar() { busca.value = ""; area.value = ""; aplicar(); busca.focus(); }
+  if (!form.dataset.ativo) {
+    form.dataset.ativo = "1";
+    form.addEventListener("submit", (e) => e.preventDefault());
+    busca.addEventListener("input", aplicar);
+    area.addEventListener("change", aplicar);
+    document.getElementById("filtro-limpar").addEventListener("click", limpar);
+    document.getElementById("catalogo-vazio-limpar").addEventListener("click", limpar);
+  }
+  aplicar();
 }
 
 // ---------- Pagina de apresentacao do programa (delta local, aguardando aval) ----------
@@ -643,9 +779,10 @@ function viewPrograma(slug) {
     <section class="section programa-cursos ${classePrograma(pr.nome)}">
       <h2>Cursos do programa ${esc(nomeCurto)}</h2>
       <p class="lead">Toque na capa ou no título para conhecer cada curso. Status honesto em cada cartão: o que está aberto e o que está em breve.</p>
-      <div class="grid">${pr.slug === "servidor-digital" ? INTRO_CARD + FEATURED_CARD : ""}${emBreveCards(false, pr.nome)}</div>
+      ${(() => { const cards = [...(pr.slug === "servidor-digital" ? [INTRO_CARD, FEATURED_CARD] : []), ...emBreveCardsLista(false, pr.nome)]; return cards.length > 4 ? vitrineCursos(cards, `Cursos do programa ${nomeCurto}`) : `<div class="grid cursos-grid">${cards.join("")}</div>`; })()}
       ${cursos.length === 0 ? `<p class="muted">Cursos em preparação.</p>` : ""}
     </section>`;
+  ativarVitrines();
 }
 
 
@@ -2484,13 +2621,16 @@ document.getElementById("topnav")?.addEventListener("click", () => {
 
 document.getElementById("busca-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
-  const q = document.getElementById("busca-input").value.trim().toLowerCase();
+  const q = document.getElementById("busca-input").value.trim();
   location.hash = "#/cursos";
-  setTimeout(() => {
-    document.querySelectorAll(".card.produto").forEach((card) => {
-      card.style.display = !q || card.textContent.toLowerCase().includes(q) ? "" : "none";
-    });
-  }, 600);
+  const aplicar = () => {
+    const campo = document.getElementById("filtro-busca");
+    if (!campo) return false;
+    campo.value = q;
+    campo.dispatchEvent(new Event("input", { bubbles: true }));
+    return true;
+  };
+  if (!aplicar()) setTimeout(aplicar, 600);
 });
 
 // Ajuda guiada (respostas prontas, custo zero)

@@ -605,3 +605,67 @@ body{font-size:18px;color:#16324f}
 .card.produto .price{margin:0}
 .programa-card .produto-meta{font-weight:700}
 @media(max-width:760px){.grid-programas{gap:18px}}
+
+
+/* ava52-local (aguardando aval, nao publicado): tamanho padrao do card de curso,
+   vitrine de 4 com setas/barra no computador e botao no celular, catalogo por
+   programa com busca e filtro de area. */
+[hidden]{display:none!important}
+.cursos-grid{grid-template-columns:1fr;align-items:stretch}
+@media(min-width:640px){.cursos-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.cursos-grid{grid-template-columns:repeat(4,1fr)}}
+.curso-card{height:100%;min-height:100%}
+.curso-card .capa-link{flex:0 0 auto}
+.curso-card .produto-capa{aspect-ratio:16/10}
+.curso-card .produto-corpo{flex:1}
+.curso-card h3{min-height:2.6em}
+.curso-card .produto-meta{min-height:1.45em}
+.curso-card .card-desc{min-height:3.1em}
+.curso-card .price{min-height:1.45em}
+.curso-card .btn{text-align:center}
+.card-link-discreto{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--prog-ink,#16324f);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.card-link-discreto:hover,.card-link-discreto:focus-visible{color:var(--prog,#24507e)}
+.so-celular{display:none}
+.cursos-vitrine{margin-top:20px}
+.vitrine-topo{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.vitrine-contagem{margin:0;font-weight:800;color:#16324f}
+.vitrine-controles{display:flex;gap:8px}
+.vitrine-seta{width:46px;height:46px;border-radius:50%;border:2px solid #16324f;background:#fff;color:#16324f;font-size:1.55rem;font-weight:900;cursor:pointer;line-height:1}
+.vitrine-seta:hover:not(:disabled),.vitrine-seta:focus-visible{background:#ffc857}
+.vitrine-seta:disabled{opacity:.35;cursor:default}
+.vitrine-janela{overflow:hidden;padding:4px 2px 10px}
+.vitrine-trilha{display:flex;gap:16px;align-items:stretch;transition:transform .45s ease}
+.vitrine-trilha>.curso-card{flex:0 0 calc((100% - 48px)/4)}
+.vitrine-barra{height:8px;border-radius:999px;background:#dbe6f2;overflow:hidden;margin:8px 0 18px}
+.vitrine-barra span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#24507e,#2e9e63);transition:width .35s ease}
+.vitrine-acoes{text-align:center;margin:0}
+.vitrine-todos{min-width:min(100%,320px)}
+.catalogo-filtros{display:grid;grid-template-columns:minmax(260px,1fr) minmax(220px,.55fr) auto;gap:14px;align-items:end;background:#fff;border:2px solid #c9d8ea;border-radius:20px;padding:18px;margin:22px 0 12px;box-shadow:0 4px 16px rgba(22,50,79,.08)}
+.filtro-campo{display:grid;gap:7px;font-weight:800;color:#16324f}
+.filtro-campo input,.filtro-campo select{min-height:52px;border:2px solid #16324f;border-radius:14px;padding:10px 14px;font:inherit;color:#16324f;background:#fff;width:100%;box-sizing:border-box}
+.filtro-campo input:focus,.filtro-campo select:focus{outline:4px solid #ffc857;outline-offset:1px}
+.filtro-limpar{min-height:52px}
+.catalogo-resultado{font-weight:800;color:#24507e;margin:8px 0 0}
+.catalogo-programa{margin-top:34px}
+.catalogo-programa-topo{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(120deg,var(--prog-ink,#16324f),var(--prog,#24507e) 62%,var(--prog2,#2e9e63) 135%);color:#fff;border-radius:22px;padding:24px 26px}
+.catalogo-programa-topo h3{margin:0;font-size:1.65rem;color:#fff}
+.catalogo-programa-topo p{margin:6px 0 0;color:#eef5fc;max-width:760px}
+.catalogo-programa-rotulo{margin:0!important;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:900;color:#ffc857!important}
+.catalogo-programa-topo .btn{flex:0 0 auto;background:#ffc857;color:#16324f;border:0}
+.catalogo-programa .cursos-grid{margin-top:18px}
+.catalogo-vazio{background:#fff7e0;border:2px solid #ffc857;border-radius:20px;padding:28px;text-align:center;margin-top:28px}
+@media(max-width:760px){
+  .so-computador{display:none}.so-celular{display:inline}
+  .vitrine-controles,.vitrine-barra{display:none}
+  .vitrine-janela{overflow:visible;padding:0}
+  .vitrine-trilha{display:grid;grid-template-columns:1fr;gap:18px;transform:none!important}
+  .vitrine-trilha>.curso-card{flex:none}
+  .vitrine-trilha>.curso-card:nth-child(n+5){display:none}
+  .vitrine-acoes{margin-top:20px}
+  .catalogo-filtros{grid-template-columns:1fr;padding:16px}
+  .filtro-limpar{width:100%}
+  .catalogo-programa-topo{align-items:flex-start;flex-direction:column;padding:22px}
+  .catalogo-programa-topo .btn{width:100%;text-align:center}
+  .curso-card h3{min-height:0}
+  .curso-card .card-desc{min-height:0}
+}
