@@ -669,3 +669,25 @@ body{font-size:18px;color:#16324f}
   .curso-card h3{min-height:0}
   .curso-card .card-desc{min-height:0}
 }
+
+/* ava53-local (aguardando aval, nao publicado): vitrine resumida tambem nos
+   programas da home — mesmo padrao dos cursos, tamanho padronizado, rolagem. */
+.vitrine-trilha>.programa-card{flex:0 0 calc((100% - 48px)/4)}
+.programa-card{height:100%;min-height:100%}
+.programa-card .capa-link{flex:0 0 auto}
+.programa-card .produto-capa{aspect-ratio:16/10}
+.programa-card .produto-corpo{flex:1}
+.programa-card h3{min-height:2.6em}
+.programa-card .produto-meta{min-height:2.9em}
+.programa-card .card-desc{min-height:4.65em}
+.programa-card .btn{text-align:center}
+@media(max-width:760px){
+  .programas-vitrine .vitrine-janela{overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .programas-vitrine .vitrine-trilha{display:flex;flex-direction:row;gap:16px;transform:none!important}
+  .programas-vitrine .vitrine-trilha>.programa-card{flex:0 0 86%;scroll-snap-align:start}
+  .programas-vitrine .vitrine-trilha>.programa-card:nth-child(n+5){display:flex}
+  .programas-vitrine .vitrine-barra{display:block}
+  .programa-card h3{min-height:0}
+  .programa-card .produto-meta{min-height:0}
+  .programa-card .card-desc{min-height:0}
+}

@@ -173,8 +173,8 @@ async function viewCatalog() {
 
     <section class="section">
       <h2>Programas</h2>
-      <p class="lead">Resumo — todos os programas na página Programas.</p>
-      <div class="grid grid-programas">${programaCards()}</div>
+      <p class="lead">Quatro programas para começar. Use as setas no computador, arraste no celular ou abra a página Programas.</p>
+      ${vitrineProgramas()}
     </section>
 `;
 
@@ -313,20 +313,37 @@ function ativarVitrines(raiz = document) {
     const contagem = box.querySelector("[data-vitrine-contagem]");
     const progresso = box.querySelector("[data-vitrine-progresso]");
     const total = trilha.children.length;
-    const paginas = Math.max(1, Math.ceil(total / 4));
+    const tipo = box.dataset.tipo || "cursos";
+    const rotuloTipo = tipo === "programas" ? "Programas" : "Cursos";
+    const passo = Number(box.dataset.passo || 4);
+    const maxPagina = Math.max(0, passo === 1 ? total - 4 : Math.ceil(total / 4) - 1);
     let pagina = 0;
     function atualizar() {
       const computador = window.matchMedia("(min-width: 761px)").matches;
-      trilha.style.transform = computador ? `translateX(calc(${-pagina * 100}% - ${pagina * 16}px))` : "";
+      trilha.style.transform = computador
+        ? (passo === 1
+          ? `translateX(calc(${-pagina * 25}% - ${pagina * 4}px))`
+          : `translateX(calc(${-pagina * 100}% - ${pagina * 16}px))`)
+        : "";
       anterior.disabled = pagina === 0;
-      proxima.disabled = pagina >= paginas - 1;
-      const inicio = computador ? pagina * 4 + 1 : 1;
+      proxima.disabled = pagina >= maxPagina;
+      const inicio = computador ? pagina * passo + 1 : 1;
       const fim = computador ? Math.min(total, inicio + 3) : Math.min(4, total);
-      contagem.textContent = total <= 4 ? `${total} cursos` : `Cursos ${inicio}–${fim} de ${total}`;
-      progresso.style.width = `${((pagina + 1) / paginas) * 100}%`;
+      contagem.textContent = !computador && tipo === "programas"
+        ? `${total} programas — arraste para o lado`
+        : total <= 4 ? `${total} ${tipo}` : `${rotuloTipo} ${inicio}–${fim} de ${total}`;
+      progresso.style.width = !computador && tipo === "programas" ? "20%" : `${((pagina + 1) / (maxPagina + 1)) * 100}%`;
+    }
+    if (tipo === "programas") {
+      const janela = box.querySelector(".vitrine-janela");
+      janela.addEventListener("scroll", () => {
+        if (window.matchMedia("(min-width: 761px)").matches) return;
+        const max = janela.scrollWidth - janela.clientWidth;
+        progresso.style.width = `${max > 0 ? 20 + 80 * (janela.scrollLeft / max) : 100}%`;
+      }, { passive: true });
     }
     anterior.addEventListener("click", () => { pagina = Math.max(0, pagina - 1); atualizar(); });
-    proxima.addEventListener("click", () => { pagina = Math.min(paginas - 1, pagina + 1); atualizar(); });
+    proxima.addEventListener("click", () => { pagina = Math.min(maxPagina, pagina + 1); atualizar(); });
     window.addEventListener("resize", atualizar);
     atualizar();
   });
@@ -806,6 +823,24 @@ function programaCard(pr) {
   </article>`;
 }
 function programaCards() { return PROGRAMAS.map(programaCard).join(""); }
+// ava53-local (aguardando aval): mesma vitrine resumida dos cursos aplicada aos
+// programas na home — 4 visiveis, setas/barra no computador (passo de 1 card,
+// sem buraco com 5 programas), rolagem lateral no celular, botao p/ guia completa.
+function vitrineProgramas() {
+  const total = PROGRAMAS.length;
+  return `<div class="cursos-vitrine programas-vitrine" data-vitrine data-tipo="programas" data-passo="1" data-total="${total}" aria-label="Programas">
+    <div class="vitrine-topo">
+      <p class="vitrine-contagem" data-vitrine-contagem>Mostrando ${Math.min(4, total)} de ${total} programas</p>
+      <div class="vitrine-controles">
+        <button type="button" class="vitrine-seta" data-vitrine-anterior aria-label="Ver programas anteriores" disabled>‹</button>
+        <button type="button" class="vitrine-seta" data-vitrine-proxima aria-label="Ver mais programas">›</button>
+      </div>
+    </div>
+    <div class="vitrine-janela"><div class="vitrine-trilha" data-vitrine-trilha>${programaCards()}</div></div>
+    <div class="vitrine-barra" aria-hidden="true"><span data-vitrine-progresso></span></div>
+    <p class="vitrine-acoes"><a class="btn secondary vitrine-todos" href="#/trilhas">Ver todos os programas</a></p>
+  </div>`;
+}
 
 async function viewTracks() {
   app.innerHTML = `
