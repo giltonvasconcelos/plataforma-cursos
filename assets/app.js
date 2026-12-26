@@ -1,8 +1,8 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava47";
-import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava47";
-import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava47";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava48";
+import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava48";
+import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava48";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -266,7 +266,7 @@ async function viewCatalog() {
 }
 
 
-// ava47: visual aprovado por Gilton: cor viva por programa + capa como link
+// ava48: visual aprovado por Gilton: cor viva por programa + capa como link
 const CORES_PROGRAMA = [
   [/^IA/, "prog-ia"], [/Servidor/, "prog-servidor"], [/Socioemocionais/, "prog-socio"],
   [/60\+/, "prog-60"], [/Saúde/, "prog-saude"],
@@ -333,11 +333,20 @@ function emBreveCards(soIntrodutorios) {
 // Camada 1: pagina publica de apresentacao/divulgacao profissional.
 // Camada 2: apos a inscricao, area do aluno (conteudo detalhado, sala de aulas, itens para iniciar).
 function diagnosticoBloco(c) {
-  return c.programa.startsWith("IA")
-    ? `<p>O <strong>diagnóstico de IA e novas tecnologias</strong> mede conhecimento, habilidades, lógica e uso da IA e indica seu ponto de partida. Ele chega junto com o programa; enquanto isso, faça o diagnóstico gratuito de competências digitais.</p>
-       <p><span class="badge warn">Diagnóstico de IA — em breve</span> <a class="btn secondary" href="diagnostico/">Fazer o diagnóstico de competências digitais</a></p>`
-    : `<p>Faça o <strong>diagnóstico gratuito de competências digitais</strong>: perguntas rápidas sobre o seu uso do celular e do computador, com a indicação do ponto de partida ideal.</p>
+  if (c.programa.startsWith("IA")) return `<p>Faça o <strong>diagnóstico de IA e novas tecnologias</strong>: 32 questões sobre conhecimento, habilidades, lógica e uso crítico da IA, com nível por dimensão e recomendação de curso. Gratuito e anônimo.</p>
+       <p><a class="btn secondary" href="diagnostico-ia/">Fazer o diagnóstico de IA</a></p>`;
+  if (c.programa.startsWith("Autonomia")) return `<p>O <strong>diagnóstico Autonomia Digital 60+</strong> está sendo preparado em linguagem simples, com letra grande e sem nota, para identificar necessidades e indicar o primeiro curso. Ele entra após avaliação e teste com pessoas 60+.</p>
+       <p><span class="badge warn">Diagnóstico 60+ — em preparação</span></p>`;
+  if (c.programa.startsWith("Servidor")) return `<p>Faça o <strong>diagnóstico de competências digitais do servidor</strong>: segurança, LGPD, LAI, governo digital e qualidade da informação, com a indicação do ponto de partida. Gratuito e anônimo.</p>
+       <p><a class="btn secondary" href="diagnostico/">Fazer o diagnóstico do servidor</a></p>`;
+  return `<p>Este programa não tem diagnóstico clínico — e não deve ter. Use a descrição do curso para escolher; se a dúvida for sobre seu nível digital, faça o diagnóstico gratuito de competências digitais.</p>
        <p><a class="btn secondary" href="diagnostico/">Fazer o diagnóstico de competências digitais</a></p>`;
+}
+function diagnosticoPrograma(pr) {
+  if (pr.nome.startsWith("IA")) return `<p><a href="diagnostico-ia/">Não sabe por onde começar? Faça o diagnóstico de IA e novas tecnologias</a> e receba nível por dimensão e recomendação de curso.</p>`;
+  if (pr.nome.startsWith("Autonomia")) return `<p><span class="badge warn">Diagnóstico 60+ — em preparação</span></p><p class="meta">Linguagem simples, letra grande e sem nota, para identificar necessidades e indicar o primeiro curso. Entra após avaliação e teste com pessoas 60+.</p>`;
+  if (pr.nome.startsWith("Servidor")) return `<p><a href="diagnostico/">Não sabe por onde começar? Faça o diagnóstico do servidor</a> e receba a indicação do ponto de partida.</p>`;
+  return `<p class="meta">Sem diagnóstico clínico: escolha pela descrição dos cursos. Para nível digital, use o <a href="diagnostico/">diagnóstico de competências digitais</a>.</p>`;
 }
 
 function viewCursoEmBreve(slug) {
@@ -517,10 +526,7 @@ async function viewTracks() {
         <div class="produto-corpo">
         <h3><a class="titulo-link" href="#/cursos">${pr.nome}</a></h3><p class="meta">${pr.meta}</p>
         <ul>${pr.cursos.map((c) => `<li>${c}</li>`).join("")}</ul>
-        ${pr.nome.startsWith("IA")
-          ? `<p><span class="badge warn">Diagnóstico de IA — em breve</span></p>
-        <p class="meta">Ele mede conhecimento, habilidades, lógica e uso da IA e indica por qual curso começar.</p>`
-          : `<p><a href="diagnostico/">Não sabe por onde começar? Faça o diagnóstico gratuito de competências digitais</a> e receba a indicação do ponto de partida.</p>`}
+        ${diagnosticoPrograma(pr)}
         <a class="btn secondary" href="#/cursos">Ver cursos</a></div></article>`).join("")}
     </div></section>`;
 }

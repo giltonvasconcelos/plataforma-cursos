@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico de IA e Novas Tecnologias</title>
+<meta name="description" content="Diagnóstico gratuito e anônimo de nível em inteligência artificial e novas tecnologias. Não é prova: sem nota, sem ranking.">
+<style>
+:root{--azul:#35205c;--verde:#0e8a7b;--amarelo:#ffc857;--fundo:#f3effa;--texto:#35205c;--borda:#d8cdea;--fs:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:var(--fs);line-height:1.55}
+header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marca{background:var(--azul);color:#fff;border-radius:12px;padding:7px 10px;font-weight:900}
+.acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acess button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:.92rem}
+.hero{background:linear-gradient(120deg,#35205c,#5b3a8c 58%,#0e8a7b 135%);color:#fff;padding:42px 6%}.hero p{font-size:1.08rem;max-width:760px}.hero a{color:#ffe08a;font-weight:800}
+.hero small{color:#ffd97a;font-weight:800;letter-spacing:.12em}
+.hero h1{margin:10px 0;font-size:1.9rem;line-height:1.2}
+main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(22,50,79,.06)}
+.aviso{background:#fff7e0;border:2px solid var(--amarelo);border-radius:16px;padding:14px 16px;font-weight:600}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px 20px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center;margin:12px 0;background:var(--azul);color:#fff}
+.btn.verde{background:var(--verde)} .btn.claro{background:#e3ebf5;color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.barra{height:12px;background:#e3ebf5;border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .3s}
+.meta{color:#2c4a6b;font-weight:700}
+.alt{display:block;width:100%;text-align:left;border:2px solid var(--borda);background:#fff;color:var(--texto);border-radius:14px;padding:15px 16px;margin:9px 0;font-size:1rem;cursor:pointer}
+.alt.sel{border-color:var(--verde);background:#e7f6ee;font-weight:800}
+.escala{display:flex;gap:8px;margin:14px 0}
+.escala button{flex:1;border:2px solid var(--borda);background:#fff;color:var(--azul);border-radius:14px;padding:16px 4px;font-size:1.2rem;font-weight:900;cursor:pointer}
+.escala button.sel{border-color:var(--verde);background:#e7f6ee}
+.escala-rot{display:flex;justify-content:space-between;color:#2c4a6b;font-weight:700;font-size:.92rem}
+.nav{display:flex;gap:10px}.nav .btn{flex:1}
+.q{border-top:2px solid #e3ebf5;padding-top:14px;margin-top:18px}
+.q h3{margin:6px 0 10px;font-size:1.08rem}
+.forte{background:linear-gradient(135deg,var(--azul),var(--verde));color:#fff;border-radius:20px;padding:22px;margin:16px 0}
+.forte small{color:#ffd97a;font-weight:800;letter-spacing:.1em}
+.forte h2{color:#fff;margin:8px 0}
+.nivel{display:inline-block;border-radius:999px;padding:4px 14px;font-weight:900;background:#e7f6ee;border:2px solid var(--verde)}
+footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
+@media(max-width:480px){.hero h1{font-size:1.5rem}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="topo"><span class="marca">GV</span><strong>Plataforma de Cursos</strong> <a href="../#/trilhas" style="color:#5b3a8c;font-weight:800;text-decoration:none">← Programas</a>
+<div class="acess"><button type="button" id="btn-ouvir">🔊 Ouvir</button>
+<button type="button" id="btn-a-menos" aria-label="Diminuir a letra">A−</button>
+<button type="button" id="btn-a-mais" aria-label="Aumentar a letra">A+</button></div></header>
+<section class="hero"><small>PROGRAMA IA NA PRÁTICA · DIAGNÓSTICO GRATUITO · ANÔNIMO · CERCA DE 10 MINUTOS</small>
+<h1>Diagnóstico de IA e Novas Tecnologias</h1>
+<p>Não é uma prova: não há nota, ranking ou punição. É um diagnóstico do seu nível em conhecimento, habilidades, lógica e uso crítico da IA — para indicar o melhor próximo passo de estudo.</p></section>
+<main id="app" aria-live="polite"></main>
+<footer>GV Plataforma de Cursos · Programa IA na Prática</footer>
+<script>
+"use strict";
+const BANCO={"titulo": "Diagnóstico de IA e Novas Tecnologias", "versao": "2026-12-26", "status": "publicado_sem_registro_remoto", "publicado": true, "dimensoes": [{"id": "conhecimento", "nome": "Conhecimento de IA e novas tecnologias", "descricao": "O que a IA é, o que ela não é e os conceitos por trás das ferramentas."}, {"id": "habilidades", "nome": "Habilidades práticas de uso", "descricao": "Pedir bem, ajustar o pedido e usar a IA em tarefas reais do dia a dia."}, {"id": "logica", "nome": "Lógica e raciocínio aplicado", "descricao": "Sequência, condição, padrão e conferência de números — a base para automatizar sem errar."}, {"id": "uso_critico", "nome": "Uso real e crítico da IA", "descricao": "Verificar respostas, proteger dados (LGPD), ética e responsabilidade pelo resultado."}], "questoes": [{"id": 1, "dimensao": "conhecimento", "nivel": "inicial", "pergunta": "Uma ferramenta de IA generativa, como um chat de IA, funciona principalmente:", "alternativas": ["Consultando uma enciclopédia fixa e copiando a resposta exata", "Gerando texto a partir de padrões aprendidos em grandes volumes de dados", "Lendo a mente de quem pergunta", "Acessando qualquer sistema fechado automaticamente", "Não sei"], "correta": 1, "explicacao": "A IA generativa produz respostas novas a partir de padrões aprendidos; por isso pode acertar muito e também inventar — conferir continua necessário."}, {"id": 2, "dimensao": "conhecimento", "nivel": "inicial", "pergunta": "“Alucinação” em IA significa:", "alternativas": ["A IA ficar lenta quando muita gente usa", "A IA apresentar informação inventada com aparência de verdade", "A IA desligar sozinha", "A IA repetir a pergunta", "Não sei"], "correta": 1, "explicacao": "Alucinação é a resposta plausível, mas falsa. Documentação oficial de fornecedores de IA alerta para esse limite."}, {"id": 3, "dimensao": "conhecimento", "nivel": "inicial", "pergunta": "Qual destas tarefas é uso típico e adequado de IA generativa?", "alternativas": ["Assinar um documento oficial no lugar da pessoa", "Rascunhar e resumir textos para revisão humana", "Decidir sozinha um benefício de um cidadão", "Guardar senhas de sistemas", "Não sei"], "correta": 1, "explicacao": "Rascunho e resumo com revisão humana é uso adequado; decisão e assinatura continuam da pessoa responsável."}, {"id": 4, "dimensao": "conhecimento", "nivel": "intermediario", "pergunta": "A diferença entre IA generativa e automação tradicional (regra fixa) é:", "alternativas": ["Não há diferença", "Automação segue regra definida; IA generativa produz conteúdo variável a partir de padrões", "IA generativa nunca erra", "Automação aprende sozinha com o tempo", "Não sei"], "correta": 1, "explicacao": "Automação executa a regra que foi programada; IA generativa gera conteúdo novo e variável — daí a necessidade de conferência."}, {"id": 5, "dimensao": "conhecimento", "nivel": "intermediario", "pergunta": "Um “prompt” (pedido à IA) bem feito costuma conter:", "alternativas": ["Só uma palavra-chave", "Contexto, tarefa, formato desejado e limites", "A senha do sistema", "O máximo de dados pessoais possível", "Não sei"], "correta": 1, "explicacao": "Contexto + tarefa + formato + limites orientam a resposta e reduzem retrabalho."}, {"id": 6, "dimensao": "conhecimento", "nivel": "intermediario", "pergunta": "Computação em nuvem significa, em essência:", "alternativas": ["Guardar arquivos dentro do monitor", "Usar servidores e serviços pela internet, sem depender só do aparelho local", "Usar o computador sem energia", "Uma rede só para dias de chuva", "Não sei"], "correta": 1, "explicacao": "Nuvem é serviço acessado pela internet; o dado pode estar em servidor de terceiro, o que pede atenção à LGPD e ao acesso."}, {"id": 7, "dimensao": "conhecimento", "nivel": "avancado", "pergunta": "Por que a mesma pergunta pode gerar respostas diferentes da IA em momentos distintos?", "alternativas": ["Porque a IA está com defeito", "Porque a geração é probabilística e pode variar", "Porque a internet muda a pergunta", "Porque a IA memoriza quem perguntou", "Não sei"], "correta": 1, "explicacao": "A geração trabalha com probabilidades; variação é esperada e não garante que uma das versões esteja certa."}, {"id": 8, "dimensao": "conhecimento", "nivel": "avancado", "pergunta": "Sobre a regulação de IA no Brasil, a afirmação mais correta hoje é:", "alternativas": ["Já existe uma lei geral de IA em vigor que resolve tudo", "O tema está em formação, com debates e propostas; valem leis existentes como a LGPD", "IA é proibida no serviço público", "Nenhuma lei se aplica ao uso de IA", "Não sei"], "correta": 1, "explicacao": "Não afirmar lei inexistente: a regulação específica está em formação e a LGPD já se aplica ao tratamento de dados pessoais."}, {"id": 9, "dimensao": "habilidades", "nivel": "inicial", "pergunta": "Você quer que a IA resuma uma ata longa em tópicos. Melhor pedido:", "alternativas": ["“Resume aí”", "“Resuma esta ata em até 8 tópicos, só com decisões e responsáveis, sem inventar nomes”", "“Faça um texto bonito sobre reunião”", "“Copie a ata inteira de novo”", "Não sei"], "correta": 1, "explicacao": "Pedido com formato, limite e proibição de inventar produz resumo aproveitável e conferível."}, {"id": 10, "dimensao": "habilidades", "nivel": "inicial", "pergunta": "A primeira resposta da IA veio genérica demais. O passo mais produtivo é:", "alternativas": ["Desistir da ferramenta", "Ajustar o pedido com mais contexto e exemplo do que você quer", "Repetir a mesma pergunta várias vezes", "Aceitar assim mesmo", "Não sei"], "correta": 1, "explicacao": "Iterar o pedido com contexto e exemplo é a habilidade central de uso."}, {"id": 11, "dimensao": "habilidades", "nivel": "inicial", "pergunta": "Para transformar um texto formal em linguagem simples para o cidadão, você pede à IA e depois:", "alternativas": ["Publica direto, sem ler", "Confere se o sentido e os dados continuam corretos antes de usar", "Apaga o original", "Manda para todos os contatos", "Não sei"], "correta": 1, "explicacao": "A revisão humana garante sentido, dado e tom antes do uso."}, {"id": 12, "dimensao": "habilidades", "nivel": "intermediario", "pergunta": "Você precisa de uma planilha de controle simples. Uso prático da IA:", "alternativas": ["Pedir a estrutura (colunas e fórmulas) e montar/conferir na planilha", "Deixar a IA guardar os dados oficiais sem cópia", "Colar dados de cidadãos em qualquer site", "Imprimir sem conferir os totais", "Não sei"], "correta": 0, "explicacao": "IA ajuda a desenhar a estrutura; dado oficial e conferência ficam com a pessoa e no sistema adequado."}, {"id": 13, "dimensao": "habilidades", "nivel": "intermediario", "pergunta": "Ao pedir um texto de divulgação, qual informação ajuda mais a IA a acertar o tom?", "alternativas": ["Público, objetivo e onde o texto será publicado", "A cor do seu celular", "O nome de todos os colegas", "Nenhuma, tom não importa", "Não sei"], "correta": 0, "explicacao": "Público, objetivo e canal definem linguagem e tamanho adequados."}, {"id": 14, "dimensao": "habilidades", "nivel": "intermediario", "pergunta": "A IA entregou uma lista de passos para uma tarefa. Antes de executar, o cuidado certo é:", "alternativas": ["Executar na ordem sem ler", "Conferir se os passos fazem sentido na sua realidade e testar em pequena escala", "Pular os passos difíceis", "Compartilhar como regra oficial", "Não sei"], "correta": 1, "explicacao": "Testar pequeno e conferir na realidade evita erro em escala."}, {"id": 15, "dimensao": "habilidades", "nivel": "avancado", "pergunta": "Você usa IA toda semana para o mesmo tipo de ofício. A prática mais madura é:", "alternativas": ["Começar do zero toda vez", "Criar um modelo de pedido reutilizável, com campos e conferência final", "Deixar a IA assinar", "Guardar dados sigilosos no pedido", "Não sei"], "correta": 1, "explicacao": "Modelo reutilizável com conferência transforma uso solto em processo."}, {"id": 16, "dimensao": "habilidades", "nivel": "avancado", "pergunta": "Num fluxo com IA (ex.: triagem de mensagens), onde entra o “freio” humano?", "alternativas": ["Nunca, fluxo bom é totalmente automático", "Nos pontos de decisão e de envio, com revisão antes de afetar pessoas", "Só no fim do ano", "Apenas se der erro público", "Não sei"], "correta": 1, "explicacao": "Decisão e envio que afetam pessoas pedem revisão humana — é o desenho dos cursos de automação do programa."}, {"id": 17, "dimensao": "logica", "nivel": "inicial", "pergunta": "Sequência: 2, 4, 8, 16, … O próximo número é:", "alternativas": ["18", "24", "32", "20", "Não sei"], "correta": 2, "explicacao": "Cada número dobra o anterior: 16 × 2 = 32."}, {"id": 18, "dimensao": "logica", "nivel": "inicial", "pergunta": "Se todo documento assinado é registrado, e este documento foi assinado, então:", "alternativas": ["Ele pode ou não ser registrado", "Ele é registrado", "Ele não é registrado", "Nada se pode concluir", "Não sei"], "correta": 1, "explicacao": "Aplicando a regra ao caso: assinado → registrado."}, {"id": 19, "dimensao": "logica", "nivel": "inicial", "pergunta": "Uma lista tem 5 itens e você remove 2 e adiciona 3. Quantos itens ficam?", "alternativas": ["5", "6", "7", "10", "Não sei"], "correta": 1, "explicacao": "Conta direta: 5 − 2 + 3 = 6 itens no final."}, {"id": 20, "dimensao": "logica", "nivel": "intermediario", "pergunta": "Regra: “se o valor passar de R$ 100, pede autorização”. Um pedido de R$ 100 exatos:", "alternativas": ["Pede autorização, porque passou", "Não pede, porque não passou de 100", "Pede duas autorizações", "É recusado automaticamente", "Não sei"], "correta": 1, "explicacao": "“Passar de 100” é maior que 100; 100 exatos não disparam a condição — detalhe que muda automações."}, {"id": 21, "dimensao": "logica", "nivel": "intermediario", "pergunta": "Média de 10, 20 e 60 é 30. A mediana (valor do meio) é:", "alternativas": ["10", "20", "30", "60", "Não sei"], "correta": 1, "explicacao": "Ordenando 10, 20, 60, o valor do meio é 20; média e mediana contam histórias diferentes."}, {"id": 22, "dimensao": "logica", "nivel": "intermediario", "pergunta": "Um relatório diz “atendimentos subiram 50%”, de 2 para 3. A leitura correta é:", "alternativas": ["Crescimento enorme comprovado", "Subiu 1 atendimento; percentual em base pequena engana", "Subiu 50 atendimentos", "O dado está errado com certeza", "Não sei"], "correta": 1, "explicacao": "Percentual sem base absoluta distorce; conferir o número por trás é leitura crítica de dados."}, {"id": 23, "dimensao": "logica", "nivel": "avancado", "pergunta": "Fluxo: receber formulário → conferir campos → se faltar dado, pedir complemento; senão, registrar. Um formulário completo deve:", "alternativas": ["Pedir complemento mesmo assim", "Ser registrado, sem pedir complemento", "Voltar ao início", "Ser apagado", "Não sei"], "correta": 1, "explicacao": "Condição falsa (não falta dado) segue o caminho “senão”: registrar."}, {"id": 24, "dimensao": "logica", "nivel": "avancado", "pergunta": "Dois sistemas mostram totais diferentes do mesmo mês. A atitude lógica é:", "alternativas": ["Usar o maior, para garantir", "Investigar a diferença antes de decidir com qualquer um dos números", "Somar os dois", "Ignorar os dois para sempre", "Não sei"], "correta": 1, "explicacao": "Divergência é sinal de conferir origem, período e critério — qualidade da informação antes da decisão."}, {"id": 25, "dimensao": "uso_critico", "nivel": "inicial", "pergunta": "A IA citou uma lei com número e artigo. Antes de usar num documento, você:", "alternativas": ["Usa, porque a IA citou com confiança", "Confere a lei na fonte oficial", "Troca o número por outro qualquer", "Cita a IA como fonte da lei", "Não sei"], "correta": 1, "explicacao": "Citação de IA pode ser inventada; fonte oficial decide."}, {"id": 26, "dimensao": "uso_critico", "nivel": "inicial", "pergunta": "Colar dados pessoais de cidadãos (nome, CPF, saúde) num chat de IA qualquer:", "alternativas": ["É seguro, porque é só um chat", "É risco à LGPD: dado pessoal, ainda mais sensível, exige cuidado e base legal", "É obrigatório para a IA funcionar", "Só é problema se alguém descobrir", "Não sei"], "correta": 1, "explicacao": "LGPD (Lei nº 13.709/2018): dado de saúde é sensível; minimizar, anonimizar e usar canal adequado."}, {"id": 27, "dimensao": "uso_critico", "nivel": "inicial", "pergunta": "Quem responde pelo texto final enviado ao cidadão com ajuda de IA?", "alternativas": ["A ferramenta de IA", "A pessoa/servidor que revisou e enviou", "Ninguém", "O fabricante do computador", "Não sei"], "correta": 1, "explicacao": "Responsabilidade é de quem assina/envia; IA é instrumento, não autora responsável."}, {"id": 28, "dimensao": "uso_critico", "nivel": "intermediario", "pergunta": "Uma imagem gerada por IA parece foto de um fato real. Uso responsável em divulgação:", "alternativas": ["Publicar como se fosse foto do fato", "Não apresentar como registro real; identificar como ilustração quando usar", "Editar para parecer ainda mais real", "Usar foto de pessoa real sem autorização", "Não sei"], "correta": 1, "explicacao": "Ilustração honesta: não simular registro de fato nem usar imagem de pessoa sem autorização."}, {"id": 29, "dimensao": "uso_critico", "nivel": "intermediario", "pergunta": "A IA sugere uma resposta a um cidadão com um prazo que você não reconhece. Você:", "alternativas": ["Envia, o prazo deve estar certo", "Confere o prazo na norma/processo antes de responder", "Apaga a pergunta do cidadão", "Responde sem prazo nenhum sempre", "Não sei"], "correta": 1, "explicacao": "Prazo é dado verificável; conferir na fonte antes de prometer ao cidadão."}, {"id": 30, "dimensao": "uso_critico", "nivel": "intermediario", "pergunta": "Sobre direitos autorais e IA, a afirmação correta é:", "alternativas": ["Tudo que a IA gera é livre de qualquer direito", "Crédito não substitui autorização; obra de terceiros continua protegida", "Texto da internet pode ser copiado sem limite", "Lei de direito autoral não existe no Brasil", "Não sei"], "correta": 1, "explicacao": "Lei nº 9.610/1998 protege obras; dar crédito não é o mesmo que ter autorização."}, {"id": 31, "dimensao": "uso_critico", "nivel": "avancado", "pergunta": "Um colega quer automatizar respostas a cidadãos sem revisão, “para ganhar tempo”. Sua posição mais adequada:", "alternativas": ["Apoiar, tempo é o que importa", "Propor automação com revisão humana nos pontos de decisão e registro do que foi enviado", "Proibir qualquer tecnologia", "Deixar a IA decidir benefícios", "Não sei"], "correta": 1, "explicacao": "Eficiência com freio humano e registro: ganha tempo sem perder responsabilidade."}, {"id": 32, "dimensao": "uso_critico", "nivel": "avancado", "pergunta": "Antes de adotar uma ferramenta nova de IA no setor, a verificação mais completa inclui:", "alternativas": ["Só o preço", "O que faz com os dados, onde ficam, quem acessa, custo, limites e alternativa gratuita", "Se o ícone é bonito", "Se promete substituir a equipe", "Não sei"], "correta": 1, "explicacao": "Dados, acesso, custo e limites — avaliação completa antes de adotar, como no programa de IA."}], "fontes": ["Documentação oficial OpenAI (limites/alucinação de modelos) — consultada na construção do programa de IA, 26/12/2026", "Lei nº 13.709/2018 (LGPD) e gov.br/ANPD — dado pessoal e dado sensível de saúde", "Lei nº 9.610/1998 (direito autoral) — Planalto", "IBGE Educa — média e mediana", "Cursos do programa IA na Prática (plataforma-cursos-conteudo, 26/12/2026) — alinhamento de dimensões e recomendação", "Nenhum preço, limite ou recurso de ferramenta afirmado sem fonte; itens tratam de conceito e cenário"]};
+const REGISTRO_ATIVO=false; // registro real só após aval + SQL executado
+const CHAVE="diagnostico-ia-v1";
+const PERFIL=[
+ {id:"atuacao",titulo:"Sua atuação principal",opcoes:["Serviço público","MEI / autônomo / pequeno negócio","Empresa privada","Estudante","Outro"]},
+ {id:"experiencia_ia",titulo:"Você já usou alguma ferramenta de IA?",opcoes:["Nunca usei","Usei poucas vezes","Uso toda semana","Uso quase todo dia"]},
+ {id:"interesse",titulo:"Onde a IA mais ajudaria você hoje?",opcoes:["Trabalho e serviço público","Meu negócio (MEI/autônomo)","Automatizar tarefas repetidas","Dados, planilhas e relatórios","Conteúdo: texto, imagem, áudio e vídeo","Ainda não sei"]},
+ {id:"escolaridade",titulo:"Sua escolaridade/formação",opcoes:["Ensino fundamental","Ensino médio","Curso técnico","Graduação","Pós-graduação"]}
+];
+const PRATICA=[
+ {id:"frequencia",titulo:"Com que frequência você usa IA ou ferramentas digitais novas no trabalho?",opcoes:["Nunca","Raramente","Toda semana","Quase todo dia"]},
+ {id:"dificuldades",titulo:"Suas maiores dificuldades com IA e novas tecnologias:",multi:true,opcoes:["Não sei por onde começar","Medo de errar ou de expor dados","Não sei pedir bem à IA","Não sei conferir se a resposta está certa","Falta de tempo para aprender","Nenhuma dificuldade"]},
+ {id:"interesse_curso",titulo:"Você tem interesse em participar de um curso on-line sobre IA?",opcoes:["Sim","Não","Talvez"]}
+];
+const CURSOS_30H={"Trabalho e serviço público":"IA no Trabalho e no Serviço Público (30h)",
+ "Meu negócio (MEI/autônomo)":"IA para MEI, Autônomo e Pequeno Negócio (30h)",
+ "Automatizar tarefas repetidas":"Automação de Tarefas e Fluxos Digitais (30h)",
+ "Dados, planilhas e relatórios":"IA, Dados e Decisão (30h)",
+ "Conteúdo: texto, imagem, áudio e vídeo":"Conteúdo com IA com Responsabilidade (30h)"};
+let estado=padrao();
+function padrao(){return{etapa:"inicio",bloco:0,respostas:{},perfil:{},auto:{},pratica:{},font:18}}
+try{const s=localStorage.getItem(CHAVE);if(s)estado=Object.assign(padrao(),JSON.parse(s))}catch(e){}
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(estado))}catch(e){}}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const BLOCOS=[{nome:"Termo de Consentimento"},{nome:"Perfil"},
+ ...BANCO.dimensoes.map(d=>({nome:d.nome,dim:d.id})),
+ {nome:"Autoavaliação"},{nome:"Sua prática e capacitação"}];
+function nivelDe(pct){return pct<50?"Inicial":pct<80?"Intermediário":"Avançado"}
+function calcular(respostas){
+ const porDim={};let acertos=0;
+ for(const d of BANCO.dimensoes)porDim[d.id]={acertos:0,total:0};
+ for(const q of BANCO.questoes){porDim[q.dimensao].total++;
+  if(respostas[q.id]===q.correta){porDim[q.dimensao].acertos++;acertos++}}
+ const dimensoes={};
+ for(const d of BANCO.dimensoes){const p=porDim[d.id];
+  const pct=p.total?Math.round(p.acertos/p.total*100):0;
+  dimensoes[d.id]={acertos:p.acertos,total:p.total,pct,nivel:nivelDe(pct)}}
+ const pctGeral=Math.round(acertos/BANCO.questoes.length*100);
+ return{acertos,total:BANCO.questoes.length,pctGeral,nivelGeral:nivelDe(pctGeral),dimensoes};
+}
+function recomendar(resultado,perfil){
+ const interesse=(perfil||{}).interesse||"";
+ const baseFraca=resultado.dimensoes.conhecimento.pct<50||resultado.dimensoes.habilidades.pct<50;
+ if(resultado.nivelGeral==="Inicial"||baseFraca)
+  return{curso:"Introdução à Inteligência Artificial no Dia a Dia (10h, gratuito)",
+   motivo:"Seu nível geral ou a base (conhecimento/habilidades) pede o começo certo: conceitos, pedido bem feito e conferência, antes dos cursos de 30h."};
+ const curso=CURSOS_30H[interesse];
+ if(curso)return{curso,   motivo:"Você já tem base para avançar direto ao curso de 30h da sua área de interesse, com projeto aplicado da sua rotina."};
+ return{curso:"Introdução à Inteligência Artificial no Dia a Dia (10h, gratuito) e depois um curso de 30h",
+   motivo:"Sem área definida, o introdutório organiza a base e ajuda a escolher o curso de 30h seguinte."};
+}
+function progresso(){const total=BLOCOS.length;const p=Math.round(estado.bloco/total*100);
+ return `<div class="card"><p class="meta">Etapa ${Math.min(estado.bloco+1,total)} de ${total} — ${esc(BLOCOS[Math.min(estado.bloco,total-1)].nome)}</p><div class="barra"><i style="width:${p}%"></i></div></div>`}
+function altHTML(grupo,id,opcoes,sel,multi){
+ return opcoes.map((o,i)=>{const s=multi?(sel||[]).includes(i):sel===i;
+  return `<button type="button" class="alt${s?" sel":""}" data-grupo="${grupo}" data-id="${id}" data-i="${i}" data-multi="${multi?1:0}">${esc(o)}</button>`}).join("")}
+function blocoCompleto(b){
+ if(b===0)return estado.respostas.tcle!==undefined;
+ if(b===1)return PERFIL.every(p=>estado.perfil[p.id]!==undefined);
+ if(b>=2&&b<2+BANCO.dimensoes.length){const dim=BANCO.dimensoes[b-2].id;
+  return BANCO.questoes.filter(q=>q.dimensao===dim).every(q=>estado.respostas[q.id]!==undefined)}
+ if(b===2+BANCO.dimensoes.length)return BANCO.dimensoes.every(d=>estado.auto[d.id]!==undefined);
+ return PRATICA.every(p=>estado.pratica[p.id]!==undefined&&( !p.multi||estado.pratica[p.id].length>0));
+}
+function render(){
+ const app=document.getElementById("app");document.documentElement.style.setProperty("--fs",estado.font+"px");
+ if(estado.etapa==="inicio"){app.innerHTML=`<div class="card">
+  <h2>Como funciona</h2>
+  <p>• <strong>32 questões</strong> em 4 dimensões: conhecimento, habilidades práticas, lógica e uso crítico da IA.</p>
+  <p>• <strong>Anônimo</strong>: sem nome nem e-mail. Sem nota, ranking ou punição — “Não sei” é resposta válida e ajuda o diagnóstico.</p>
+  <p>• No final: seu <strong>nível por dimensão</strong> e a <strong>recomendação de curso</strong> do programa IA na Prática.</p>
+  <p class="aviso">Suas respostas ficam neste aparelho nesta etapa. Ao final, você pode baixar o CSV; o registro anônimo na plataforma será ativado em etapa própria.</p>
+  <button class="btn verde" id="comecar">Começar o diagnóstico</button></div>`;
+  document.getElementById("comecar").onclick=()=>{estado.etapa="bloco";estado.bloco=0;salvar();render();scrollTo(0,0)};return}
+ if(estado.etapa==="nao-concordou"){app.innerHTML=`<div class="card"><h2>Sem problema</h2>
+  <p>Você não concordou com o termo, então o diagnóstico não continua. Obrigado pelo seu tempo.</p>
+  <button class="btn claro" id="voltar-inicio">Voltar ao início</button></div>`;
+  document.getElementById("voltar-inicio").onclick=()=>{estado=padrao();salvar();render()};return}
+ if(estado.etapa==="fim"){telaFim(app);return}
+ const b=estado.bloco;let corpo="";
+ if(b===0){corpo=`<div class="card"><h2>TERMO DE CONSENTIMENTO LIVRE E ESCLARECIDO (TCLE)</h2>
+  <p>• Objetivo: diagnosticar o nível em IA e novas tecnologias para orientar capacitação.</p>
+  <p>• Participação voluntária: pode parar a qualquer momento, sem prejuízo.</p>
+  <p>• Anônimo: sem nome nem e-mail; respostas analisadas em conjunto (LGPD, Lei nº 13.709/2018).</p>
+  <p>• Sem nota, punição, ranking ou avaliação individual.</p>
+  ${altHTML("tcle","tcle",["Concordo com o Termo de Consentimento.","Não concordo."],estado.respostas.tcle,false)}</div>`}
+ else if(b===1){corpo=`<div class="card"><h2>Perfil</h2><p>Para recomendar o curso certo para você.</p>`+
+  PERFIL.map(p=>`<div class="q"><h3>${esc(p.titulo)}</h3>${altHTML("perfil",p.id,p.opcoes,estado.perfil[p.id],false)}</div>`).join("")+`</div>`}
+ else if(b>=2&&b<2+BANCO.dimensoes.length){const d=BANCO.dimensoes[b-2];
+  corpo=`<div class="card"><h2>${esc(d.nome)}</h2><p>${esc(d.descricao)}</p>`+
+  BANCO.questoes.filter(q=>q.dimensao===d.id).map(q=>`<div class="q"><h3>${q.id}. ${esc(q.pergunta)}</h3>${altHTML("questao",q.id,q.alternativas,estado.respostas[q.id],false)}</div>`).join("")+`</div>`}
+ else if(b===2+BANCO.dimensoes.length){corpo=`<div class="card"><h2>Autoavaliação</h2>
+  <p>Como você avalia o seu nível hoje em cada dimensão? (1 = começando, 5 = seguro)</p>`+
+  BANCO.dimensoes.map(d=>`<div class="q"><h3>${esc(d.nome)}</h3>
+   <div class="escala">${[1,2,3,4,5].map(n=>`<button type="button" data-auto="${d.id}" data-n="${n}" class="${estado.auto[d.id]===n?"sel":""}">${n}</button>`).join("")}</div>
+   <div class="escala-rot"><span>Começando</span><span>Seguro</span></div></div>`).join("")+`</div>`}
+ else{corpo=`<div class="card"><h2>Sua prática e capacitação</h2>`+
+  PRATICA.map(p=>`<div class="q"><h3>${esc(p.titulo)}</h3>${altHTML("pratica",p.id,p.opcoes,estado.pratica[p.id],!!p.multi)}</div>`).join("")+`</div>`}
+ const ultimo=b===BLOCOS.length-1;
+ app.innerHTML=progresso()+corpo+`<div class="nav">
+  <button class="btn claro" id="anterior" ${b===0?"disabled":""}>← Anterior</button>
+  <button class="btn verde" id="proximo" ${blocoCompleto(b)?"":"disabled"}>${ultimo?"Ver meu resultado":"Próximo →"}</button></div>`;
+ app.querySelectorAll(".alt").forEach(btn=>btn.onclick=()=>{
+  const g=btn.dataset.grupo,id=btn.dataset.id,i=+btn.dataset.i;
+  if(g==="tcle")estado.respostas.tcle=i;
+  else if(g==="perfil")estado.perfil[id]=i;
+  else if(g==="questao")estado.respostas[id]=i;
+  else if(g==="pratica"){if(btn.dataset.multi==="1"){const a=estado.pratica[id]||[];
+    estado.pratica[id]=a.includes(i)?a.filter(x=>x!==i):[...a,i]}else estado.pratica[id]=i}
+  salvar();render()});
+ app.querySelectorAll("[data-auto]").forEach(btn=>btn.onclick=()=>{
+  estado.auto[btn.dataset.auto]=+btn.dataset.n;salvar();render()});
+ const ant=document.getElementById("anterior"),prox=document.getElementById("proximo");
+ if(ant)ant.onclick=()=>{if(estado.bloco>0)estado.bloco--;salvar();render();scrollTo(0,0)};
+ if(prox)prox.onclick=()=>{
+  if(estado.bloco===0&&estado.respostas.tcle===1){estado.etapa="nao-concordou";salvar();render();scrollTo(0,0);return}
+  if(ultimo){estado.etapa="fim";salvar();render();scrollTo(0,0);return}
+  estado.bloco++;salvar();render();scrollTo(0,0)};
+}
+function linkCursoRecomendado(curso){
+ const mapa={"Introdução à Inteligência Artificial no Dia a Dia (10h, gratuito)":"introducao-ia-dia-a-dia",
+ "IA no Trabalho e no Serviço Público (30h)":"ia-trabalho-servico-publico",
+ "IA para MEI, Autônomo e Pequeno Negócio (30h)":"ia-para-mei-autonomo-pequeno-negocio",
+ "Automação de Tarefas e Fluxos Digitais (30h)":"automacao-de-tarefas-e-fluxos-digitais",
+ "IA, Dados e Decisão (30h)":"ia-dados-decisao-planilhas-relatorios-que-conferem",
+ "Conteúdo com IA com Responsabilidade (30h)":"conteudo-com-ia-texto-imagem-audio-video-responsabilidade"};
+ const slug=Object.keys(mapa).find(k=>curso.startsWith(k.split(" (")[0]))||"introducao-ia-dia-a-dia";
+ return "../#/curso-em-breve/"+(mapa[slug]||"introducao-ia-dia-a-dia");
+}
+function perfilTexto(){const o={};for(const p of PERFIL)o[p.id]=p.opcoes[estado.perfil[p.id]]||"";return o}
+function telaFim(app){
+ const r=calcular(estado.respostas);const rec=recomendar(r,perfilTexto());
+ const linhas=BANCO.dimensoes.map(d=>{const x=r.dimensoes[d.id];
+  return `<div class="q"><h3>${esc(d.nome)}</h3>
+  <p><span class="nivel">${x.nivel}</span> <strong>${x.acertos} de ${x.total}</strong> (${x.pct}%) · sua autoavaliação: ${estado.auto[d.id]||"—"}/5</p>
+  <div class="barra"><i style="width:${x.pct}%"></i></div></div>`}).join("");
+ app.innerHTML=`<div class="forte"><small>SEU NÍVEL GERAL</small>
+  <h2>${r.nivelGeral} — ${r.acertos} de ${r.total} (${r.pctGeral}%)</h2>
+  <p>Diagnóstico, não prova: o nível indica o melhor próximo passo, não um julgamento.</p></div>
+  <div class="card"><h2>Nível por dimensão</h2>${linhas}</div>
+  <div class="card"><h2>Recomendação de percurso</h2>
+  <p><strong>${esc(rec.curso)}</strong></p><p>${esc(rec.motivo)}</p>
+  <p class="aviso">Nesta etapa, suas respostas ficam neste aparelho. Baixe o CSV se quiser guardar o resultado.</p>
+  <p><a class="btn verde" style="text-decoration:none" href="${linkCursoRecomendado(rec.curso)}">Ver o curso recomendado</a></p>
+  <button class="btn" id="baixar-csv">Baixar minhas respostas (CSV)</button>
+  <button class="btn claro" id="refazer">Refazer o diagnóstico</button></div>`;
+ document.getElementById("baixar-csv").onclick=baixarCSV;
+ document.getElementById("refazer").onclick=()=>{estado=padrao();salvar();render();scrollTo(0,0)};
+ if(REGISTRO_ATIVO)registrarDiagnosticoIA(r,rec);
+}
+function linhaCSV(){
+ const r=calcular(estado.respostas);const rec=recomendar(r,perfilTexto());const pf=perfilTexto();
+ const cols={registrado_em:new Date().toISOString(),nivel_geral:r.nivelGeral,pct_geral:r.pctGeral,
+  curso_recomendado:rec.curso};
+ for(const p of PERFIL)cols["perfil_"+p.id]=pf[p.id];
+ for(const d of BANCO.dimensoes){cols["pct_"+d.id]=r.dimensoes[d.id].pct;
+  cols["nivel_"+d.id]=r.dimensoes[d.id].nivel;cols["auto_"+d.id]=estado.auto[d.id]||""}
+ for(const q of BANCO.questoes)cols["q"+q.id]=q.alternativas[estado.respostas[q.id]]||"";
+ for(const p of PRATICA){const v=estado.pratica[p.id];
+  cols["pratica_"+p.id]=Array.isArray(v)?v.map(i=>p.opcoes[i]).join("; "):(p.opcoes[v]||"")}
+ return cols;
+}
+function baixarCSV(){
+ const cols=linhaCSV();const escCsv=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+ const csv=Object.keys(cols).map(escCsv).join(";")+"\n"+Object.values(cols).map(escCsv).join(";");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+ a.download="diagnostico-ia-respostas.csv";a.click();URL.revokeObjectURL(a.href);
+}
+async function registrarDiagnosticoIA(r,rec){
+ // Desenhado como o diagnóstico atual; só liga após aval + SQL executado.
+ try{await fetch("https://obwkbvdvizjuijaxsjlo.supabase.co/rest/v1/diagnostico_ia_respostas",
+  {method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
+   body:JSON.stringify({perfil:perfilTexto(),respostas:estado.respostas,
+    autoavaliacoes:estado.auto,pratica:estado.pratica,
+    resultado:r,curso_recomendado:rec.curso})})}catch(e){}
+}
+document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(24,estado.font+1);salvar();render()};
+document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(15,estado.font-1);salvar();render()};
+document.getElementById("btn-ouvir").onclick=()=>{
+ try{const t=document.getElementById("app").innerText;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";speechSynthesis.speak(u)}catch(e){}};
+render();
+</script>
+</body>
+</html>
