@@ -1651,7 +1651,9 @@ async function viewCertificate(code) {
 // ---------- Painéis por perfil (ava60): cards, perfil editável, suporte ----------
 function painelCard(img, alt, titulo, numero, desc, href, rotulo, rolarPara = "", extraBtn = "") {
   const rolar = rolarPara ? ` data-rolar-para="${rolarPara}"` : "";
-  return `<article class="card produto painel-card">${imagemLink(href, `<img class="produto-capa" src="${img}" alt="${esc(alt)}" loading="lazy" />`, rotulo, "Abrir →", rolar)}<div class="produto-corpo"><h3>${esc(titulo)}</h3>${numero !== "" ? `<p class="painel-numero">${esc(numero)}</p>` : ""}<p class="card-desc">${esc(desc)}</p><div class="spacer"></div><a class="btn" href="${href}"${rolar}${extraBtn}>${esc(rotulo)}</a></div></article>`;
+  // ava64: card inteiro clicável (imagem, título, texto e botão) — no celular
+  // o toque natural é no meio do card, não só na imagem/botão.
+  return `<article class="card produto painel-card" data-card-clicavel>${imagemLink(href, `<img class="produto-capa" src="${img}" alt="${esc(alt)}" loading="lazy" />`, rotulo, "Abrir →", rolar)}<div class="produto-corpo"><h3><a class="painel-titulo-link" href="${href}"${rolar}${extraBtn}>${esc(titulo)}</a></h3>${numero !== "" ? `<p class="painel-numero">${esc(numero)}</p>` : ""}<p class="card-desc">${esc(desc)}</p><div class="spacer"></div><a class="btn" href="${href}"${rolar}${extraBtn}>${esc(rotulo)}</a></div></article>`;
 }
 function perfilFormHtml(prefixo) {
   return `<form id="${prefixo}-perfil-form" class="panel painel-form">
@@ -2731,6 +2733,10 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   const box = document.getElementById("a");
   box.innerHTML = `
     ${filaHtml}
+    <nav class="admin-nav" aria-label="Seções da administração">
+      ${[["admin-pessoas","Pessoas"],["admin-instituicoes","Instituições"],["admin-alunos-progresso","Progresso"],["admin-diagnostico","Diagnóstico"],["admin-intro","Introdutório"],["admin-pedidos-vagas","Pedidos"],["admin-matriculas-pendentes","Matrículas"],["admin-programas-lista","Programas"]].map(([id,rot]) => `<a href="#/admin" data-rolar-para="${id}">${rot} ↓</a>`).join("")}
+      <a href="#/suporte">Suporte →</a><a href="#/teste">Rascunhos →</a><a href="#/cursos">Catálogo →</a>
+    </nav>
     <div class="grid">
       ${painelCard("assets/paginas/pagina-professores.svg", "Professor gravando aula", "Professores", nProf, "Cadastrados como professor.", "#/admin", "Gerenciar pessoas", "admin-pessoas", ' data-filtro-papel-card="professor"')}
       ${painelCard("assets/paginas/plano-b2b.svg", "Equipe de instituição em capacitação", "Instituições", counts.organizations, "PJ de professores e instituições.", "#/admin", "Ver instituições", "admin-instituicoes")}
@@ -2740,23 +2746,23 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
       ${painelCard("assets/hero/hero-ritmo-certificado.svg", "Aluna com certificado verificável", "Certificados", certCount?.count ?? 0, "Certificados emitidos.", "#/verificar", "Verificar certificado")}
       ${painelCard("assets/hero/hero-vantagens-ead.svg", "Aluna pedindo ajuda em casa", "Suporte", supNaoLidas > 0 ? supNaoLidas : "", supNaoLidas > 0 ? `${supNaoLidas} mensagem(ns) não lida(s).` : "Chat com professores, instituições e alunos.", "#/suporte", "Ver suporte")}
     </div>
-    <h2 id="admin-pessoas">Pessoas cadastradas</h2>
+    <h2 id="admin-pessoas">Pessoas cadastradas <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
       <input id="busca-pessoa" type="search" placeholder="Buscar por nome ou local de atuação…" style="flex:1;min-width:220px" />
       <select id="filtro-papel"><option value="">Todos os papéis</option><option value="professor">Professores</option><option value="aluno">Alunos</option><option value="admin">Administração</option></select>
     </div>
     <div id="lista-pessoas">${(pessoas || []).map((p) => `<div class="lesson-row" data-pessoa="${esc(((p.full_name || "") + " " + (p.school || "")).toLowerCase())}" data-papel="${esc(p.role)}"><span><strong>${esc(p.full_name || "(sem nome)")}</strong>${p.school ? ` — ${esc(p.school)}` : ""}</span><span><span class="badge">${esc(p.role)}</span> <button class="btn secondary" type="button" data-ficha="${esc(p.id)}">Abrir ficha</button></span></div>`).join("") || (pessoasErr ? `<p class="error">Não foi possível ler as pessoas (${esc(pessoasErr.message)}).</p>` : '<p class="muted">Nenhuma pessoa cadastrada.</p>')}</div>
     <div id="ficha-pessoa"></div>
-    <h2 id="admin-instituicoes">Instituições e empresas</h2>
+    <h2 id="admin-instituicoes">Instituições e empresas <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     <div id="lista-orgs">${(orgs || []).map((o) => `<div class="lesson-row"><span><strong>${esc(o.trade_name || o.name)}</strong> — ${esc(o.kind === "instituicao" ? "Instituição" : "Empresa de professor")}</span><span><button class="btn secondary" type="button" data-org="${o.id}">Abrir ficha</button></span></div>`).join("") || (orgsErr ? `<p class="error">Não foi possível ler as instituições (${esc(orgsErr.message)}).</p>` : '<p class="muted">Nenhuma organização cadastrada.</p>')}</div>
     <div id="ficha-org"></div>
-    <h2 id="admin-alunos-progresso">Alunos matriculados e progresso</h2>
+    <h2 id="admin-alunos-progresso">Alunos matriculados e progresso <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${alunosHtml}
-    <h2 id="admin-diagnostico">Diagnóstico — respostas</h2>
+    <h2 id="admin-diagnostico">Diagnóstico — respostas <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${diagnosticoHtml}
-    <h2 id="admin-intro">Curso introdutório — conclusões</h2>
+    <h2 id="admin-intro">Curso introdutório — conclusões <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${introHtml}
-    <h2 id="admin-pedidos-vagas">Pedidos de vagas de instituições</h2>
+    <h2 id="admin-pedidos-vagas">Pedidos de vagas de instituições <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${seatOrders?.length
       ? `<table><tr><th>Instituição</th><th>Curso/Trilha</th><th>Vagas</th><th>Data</th><th></th></tr>${seatOrders
           .map(
@@ -2765,7 +2771,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
           )
           .join("")}</table>`
       : seatErr ? `<p class="error">Não foi possível ler os pedidos de vagas (${esc(seatErr.message)}).</p>` : '<p class="muted">Nenhum pedido de vagas pendente.</p>'}
-    <h2 id="admin-compras-trilhas">Compras individuais de trilhas</h2>
+    <h2 id="admin-compras-trilhas">Compras individuais de trilhas <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${trackOrders?.length
       ? `<table><tr><th>Aluno</th><th>Trilha</th><th>Valor</th><th>Data</th><th></th></tr>${trackOrders
           .map(
@@ -2774,7 +2780,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
           )
           .join("")}</table>`
       : trackOrderErr ? `<p class="error">Não foi possível ler as compras de trilhas (${esc(trackOrderErr.message)}).</p>` : '<p class="muted">Nenhuma compra de trilha pendente.</p>'}
-    <h2 id="admin-matriculas-pendentes">Matrículas aguardando confirmação</h2>
+    <h2 id="admin-matriculas-pendentes">Matrículas aguardando confirmação <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${pending?.length
       ? `<table><tr><th>Aluno</th><th>Curso</th><th>Data</th><th></th></tr>${pending
           .map(
@@ -2783,7 +2789,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
           )
           .join("")}</table>`
       : pendingErr ? `<p class="error">Não foi possível ler as matrículas pendentes (${esc(pendingErr.message)}).</p>` : '<p class="muted">Nenhuma matrícula pendente.</p>'}
-    <h2>Programas</h2>
+    <h2 id="admin-programas-lista">Programas <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${tracksErr ? `<p class="error">Não foi possível ler os programas (${esc(tracksErr.message)}).</p>` : allTracks?.length ? allTracks.map((t) => `<div class="lesson-row"><span><strong>${esc(t.title)}</strong> (${esc(t.slug)}) — ${t.track_courses?.[0]?.count ?? 0} curso(s) · ${money(t.price_cents || 0)}</span><span class="badge ${t.status === "publicado" ? "ok" : "warn"}">${esc(t.status)}</span></div>`).join("") : '<p class="muted">Nenhuma trilha ainda.</p>'}
     <form id="track-form" class="panel" style="margin:12px 0">
       <h3>Nova trilha</h3>
@@ -3438,12 +3444,25 @@ async function init() {
 }
 
 document.addEventListener("click", (e) => {
+  // ava64: toque no corpo do card (fora de link/botão) aciona o botão do card.
+  const card = e.target.closest?.("[data-card-clicavel]");
+  if (card && !e.target.closest("a, button, input, select, textarea, label")) {
+    card.querySelector("a.btn")?.click();
+    return;
+  }
   const a = e.target.closest?.("[data-rolar-para]");
   if (!a) return;
   const alvo = document.getElementById(a.dataset.rolarPara);
   if (!alvo) return;
+  // Link para a própria rota (#/admin dentro do Admin) não dispara hashchange:
+  // sem este preventDefault + rolagem manual, o toque não faz nada.
   e.preventDefault();
-  alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+  const y = alvo.getBoundingClientRect().top + window.scrollY - 84;
+  window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  // Se a rolagem suave for interrompida no aparelho, garante a chegada.
+  setTimeout(() => {
+    if (Math.abs(window.scrollY - Math.max(0, y)) > 240) window.scrollTo(0, Math.max(0, y));
+  }, 650);
 });
 window.addEventListener("hashchange", route);
 init();

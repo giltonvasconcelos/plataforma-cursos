@@ -785,3 +785,12 @@ h2[id]{scroll-margin-top:90px}
 .fila-erro{border:2px solid #c0392b;background:#fdf0ee;margin:12px 0}
 .fila-erro ul{margin:8px 0 12px;padding-left:20px}
 .fila-limpa{border:2px solid #2e9e63;background:#eef8f2;max-width:760px}
+
+/* ava64: links do Admin — card inteiro clicável, título-link, navegação por seção */
+.painel-card[data-card-clicavel]{cursor:pointer}
+.painel-titulo-link{color:inherit;text-decoration:none}
+.painel-titulo-link:hover,.painel-titulo-link:focus-visible{text-decoration:underline}
+.admin-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.admin-nav a{display:inline-block;padding:9px 14px;border:1.5px solid #b9cfe2;border-radius:999px;background:#fff;color:#16324f;font-weight:800;text-decoration:none}
+.admin-nav a:active{background:#e3eef8}
+.admin-voltar{font-size:.85rem;font-weight:800;margin-left:10px;white-space:nowrap}
