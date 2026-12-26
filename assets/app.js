@@ -1,7 +1,8 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava45";
-import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava45";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava46";
+import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava46";
+import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava46";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -306,34 +307,121 @@ function emBreveCards(soIntrodutorios) {
   </article>`).join("");
 }
 
+// ---------- Padrao em duas camadas (20h/30h; 6h 60+ e introdutorio 10h adaptados) — ava46 ----------
+// Camada 1: pagina publica de apresentacao/divulgacao profissional.
+// Camada 2: apos a inscricao, area do aluno (conteudo detalhado, sala de aulas, itens para iniciar).
+function diagnosticoBloco(c) {
+  return c.programa.startsWith("IA")
+    ? `<p>O <strong>diagnóstico de IA e novas tecnologias</strong> mede conhecimento, habilidades, lógica e uso da IA e indica seu ponto de partida. Ele chega junto com o programa; enquanto isso, faça o diagnóstico gratuito de competências digitais.</p>
+       <p><span class="badge warn">Diagnóstico de IA — em breve</span> <a class="btn secondary" href="diagnostico/">Fazer o diagnóstico de competências digitais</a></p>`
+    : `<p>Faça o <strong>diagnóstico gratuito de competências digitais</strong>: perguntas rápidas sobre o seu uso do celular e do computador, com a indicação do ponto de partida ideal.</p>
+       <p><a class="btn secondary" href="diagnostico/">Fazer o diagnóstico de competências digitais</a></p>`;
+}
+
 function viewCursoEmBreve(slug) {
   const c = CURSOS_EM_BREVE.find((x) => x.slug === slug);
   if (!c) { app.innerHTML = `<p class="error">Curso não encontrado.</p><p><a href="#/cursos">Ver cursos</a></p>`; return; }
+  const det = MODELO_DETALHE[c.slug];
+  const modulos = det ? det.modulos : c.modulos.map((t) => ({ titulo: t, aulas: [] }));
+  const totalAulas = modulos.reduce((n, m) => n + m.aulas.length, 0);
   app.innerHTML = `
     <p><a href="#/cursos">← Todos os cursos</a></p>
-    <article class="card produto curso-detalhe">
-      <img class="produto-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />
-      <div class="produto-corpo">
+    <section class="curso-hero">
+      <div class="curso-hero-texto">
         <p><span class="badge warn">Em breve</span> <span class="badge">${esc(c.programa)}</span>${c.introdutorio ? ' <span class="badge ok">Curso introdutório</span>' : ""}</p>
         <h1>${esc(c.titulo)}</h1>
-        <p class="lead">${esc(c.promessa)}</p>
-        <p class="produto-meta">◷ ${c.horas}h · ${c.modulos.length} módulos · certificado verificável${c.gratuito ? " · gratuito" : ""}</p>
-        <h2>Para quem é</h2><p>${esc(c.publico)}</p>
-        <h2>O que você vai aprender</h2>
-        <ol>${c.modulos.map((m) => `<li>${esc(m)}</li>`).join("")}</ol>
-        <h2>Como funciona</h2><p>${esc(c.formato)}. Aulas pelo celular ou computador, no seu ritmo, com progresso salvo.</p>
-        <h2>Pré-requisitos</h2><p>${esc(c.preRequisito)}</p>
-        <h2>O que este curso não promete</h2><p>${esc(c.naoPromete)}</p>
-        <div class="notice"><strong>Este curso ainda não abriu.</strong> Ele está em preparação final. Crie sua conta gratuita para entrar na lista de interesse e ser avisado na abertura.</div>
-        <p><a class="btn big" href="#/cadastro">Quero ser avisado</a></p>
-        <h2>Não sabe se este curso é para você?</h2>
-        ${c.programa.startsWith("IA")
-          ? `<p>O <strong>diagnóstico de IA e novas tecnologias</strong> está em preparação e chega junto com o programa: ele mede conhecimento, habilidades, lógica e uso da IA e indica seu ponto de partida. Enquanto isso, você já pode fazer o diagnóstico gratuito de competências digitais.</p>
-        <p><span class="badge warn">Diagnóstico de IA — em breve</span> <a class="btn secondary" href="diagnostico/">Fazer o diagnóstico de competências digitais</a></p>`
-          : `<p>Faça o <strong>diagnóstico gratuito de competências digitais</strong>: são perguntas rápidas sobre o seu uso do celular e do computador, e no final você recebe a indicação do ponto de partida ideal.</p>
-        <p><a class="btn secondary" href="diagnostico/">Fazer o diagnóstico de competências digitais</a></p>`}
+        <p class="curso-promessa">${esc(c.promessa)}</p>
+        <div class="hero-selos">
+          <span class="hero-selo"><b>◷</b> ${c.horas}h de carga horária</span>
+          <span class="hero-selo"><b>▦</b> ${modulos.length} módulos${totalAulas ? ` · ${totalAulas} aulas` : ""}</span>
+          <span class="hero-selo"><b>✓</b> certificado verificável</span>
+          ${c.gratuito ? '<span class="hero-selo"><b>R$</b> gratuito</span>' : ""}
+        </div>
+        <p class="curso-hero-cta"><a class="btn light big" href="#/cadastro">Quero ser avisado da abertura</a>
+        ${det ? `<a class="btn ghost big" href="#/modelo-aluno/${esc(c.slug)}">Ver como será a área do aluno</a>` : ""}</p>
       </div>
-    </article>`;
+      <img class="curso-hero-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />
+    </section>
+    <div class="curso-layout">
+      <div class="curso-main">
+        <section class="curso-secao"><h2>Para quem é</h2><p>${esc(c.publico)}</p></section>
+        <section class="curso-secao"><h2>O que você vai aprender</h2>
+          ${modulos.map((m, i) => `<div class="curso-modulo">
+            <h3><span class="curso-modulo-num">${i + 1}</span> ${esc(m.titulo)}</h3>
+            ${m.aulas.length ? `<ul>${m.aulas.map((a) => `<li>${esc(a.titulo)}</li>`).join("")}</ul>` : ""}
+          </div>`).join("")}
+        </section>
+        <section class="curso-secao"><h2>Como funciona</h2>
+          <p>${esc(c.formato)}.</p>
+          ${det ? `<p>${esc(det.cargaDetalhe)}.</p>` : ""}
+          <p>Aulas ilustradas pelo celular ou computador, no seu ritmo, com leitura assistida (botão Ouvir, A−/A+), exercício dentro da matéria, fixação comentada ao fim de cada aula e progresso salvo. Depois da inscrição, você entra na <strong>área do aluno</strong>: conteúdo detalhado, sala de aulas e os itens para iniciar o curso.</p>
+        </section>
+        <section class="curso-secao"><h2>Pré-requisitos</h2><p>${esc(c.preRequisito)}</p></section>
+        <section class="curso-secao curso-nao-promete"><h2>O que este curso não promete</h2><p>${esc(c.naoPromete)}</p></section>
+        <section class="curso-secao"><h2>Não sabe se este curso é para você?</h2>${diagnosticoBloco(c)}</section>
+      </div>
+      <aside class="curso-card-inscricao">
+        <img src="${c.capa}" alt="" />
+        <p class="curso-card-status"><span class="badge warn">Em breve</span></p>
+        <ul class="curso-card-lista">
+          <li><strong>${c.horas}h</strong> de carga horária</li>
+          <li><strong>${modulos.length} módulos</strong>${totalAulas ? ` · ${totalAulas} aulas` : ""}</li>
+          <li>${esc(det?.avaliacao?.card || "Avaliação por módulo · nota mínima 6,0")}</li>
+          <li>Certificado verificável</li>
+          <li>Celular ou computador, no seu ritmo</li>
+        </ul>
+        <div class="notice"><strong>Este curso ainda não abriu.</strong> Crie sua conta gratuita para entrar na lista de interesse e ser avisado na abertura.</div>
+        <p><a class="btn big curso-card-btn" href="#/cadastro">Quero ser avisado</a></p>
+        ${det ? `<p><a class="btn secondary curso-card-btn" href="#/modelo-aluno/${esc(c.slug)}">Pré-visualizar a área do aluno</a></p>` : ""}
+      </aside>
+    </div>`;
+}
+
+// Camada 2 (simulacao do modelo): area do aluno apos a inscricao.
+function viewModeloAluno(slug) {
+  const c = CURSOS_EM_BREVE.find((x) => x.slug === slug);
+  const det = MODELO_DETALHE[slug];
+  if (!c || !det) { app.innerHTML = `<p class="error">Modelo não encontrado.</p><p><a href="#/cursos">Ver cursos</a></p>`; return; }
+  const primeira = det.modulos[0].aulas[0];
+  app.innerHTML = `
+    <p><a href="#/curso-em-breve/${esc(c.slug)}">← Página do curso</a> · <a href="#/minha-area">Minha área</a></p>
+    <div class="notice"><strong>Simulação do modelo.</strong> É assim que a área do aluno aparece depois da inscrição. O curso ainda está em breve; nada aqui matricula você.</div>
+    <section class="aluno-topo">
+      <img src="${c.capa}" alt="" />
+      <div>
+        <p><span class="badge ok">Você está matriculado</span> <span class="badge">${esc(c.programa)}</span></p>
+        <h1>${esc(c.titulo)}</h1>
+        <p class="produto-meta">◷ ${c.horas}h · ${det.modulos.length} módulos · certificado verificável</p>
+        <div class="ava-progress"><div class="ava-progress-bar" style="width:0%"></div></div>
+        <p class="meta">Seu progresso: 0% — comece pela primeira aula.</p>
+      </div>
+    </section>
+    <section class="curso-secao"><h2>Comece aqui</h2>
+      <div class="aluno-itens">
+        <div class="aluno-item"><strong>1 · Boas-vindas e como estudar</strong><p>Como usar a sala, a leitura assistida e a fixação de cada aula.</p></div>
+        <div class="aluno-item"><strong>2 · Material do curso</strong><p>Apostila e modelos citados nas aulas, para baixar e guardar.</p></div>
+        <div class="aluno-item"><strong>3 · Avaliação e certificado</strong><p>${esc(det.avaliacao?.item || "Questionário ao fim de cada módulo, nota mínima 6,0, refazer liberado. Certificado verificável ao concluir.")}</p></div>
+        <div class="aluno-item"><strong>4 · Ajuda</strong><p>Ajuda guiada da plataforma e canal de dúvidas do curso.</p></div>
+      </div>
+      <p><a class="btn big" href="#/modelo-aluno/${esc(c.slug)}">Começar a primeira aula →</a></p>
+    </section>
+    <section class="curso-secao"><h2>Sala de aulas</h2>
+      ${det.modulos.map((m, i) => `<div class="curso-modulo">
+        <h3><span class="curso-modulo-num">${i + 1}</span> ${esc(m.titulo)}</h3>
+        ${m.aulas.map((a, j) => `<div class="lesson-row"><span>${i + 1}.${j + 1} ${esc(a.titulo)}${a.min ? ` <span class="meta">· ${a.min} min</span>` : ""}</span><span class="badge">${i === 0 && j === 0 ? "Começar" : "Aula"}</span></div>`).join("")}
+        ${det.avaliacao?.tipo === "final" ? "" : `<div class="lesson-row aluno-avaliacao"><span><strong>${det.avaliacao?.tipo === "sem-nota" ? `Prática do módulo ${i + 1}` : `Avaliação do módulo ${i + 1}`}</strong> · ${esc(det.avaliacao?.linha || "15 questões · nota mínima 6,0")}</span><span class="badge warn">Após as aulas</span></div>`}
+      </div>`).join("")}
+      ${det.avaliacao?.tipo === "final" ? `<div class="lesson-row aluno-avaliacao"><span><strong>${esc(det.avaliacao.linha)}</strong></span><span class="badge warn">Ao fim do curso</span></div>` : ""}
+    </section>
+    <section class="curso-secao"><h2>Como é uma aula</h2>
+      <div class="aluno-aula">
+        <p class="meta">Módulo 1 · Aula 1</p>
+        <h3>${esc(primeira.titulo)}</h3>
+        <div class="read-tools"><span class="btn secondary btn-sm">🔊 Ouvir a aula</span><span class="btn secondary btn-sm">A−</span><span class="btn secondary btn-sm">A+</span></div>
+        <p><strong>Objetivo:</strong> ${esc(primeira.objetivo)}</p>
+        <p>Aula ilustrada, explicação completa, exercício dentro da matéria e, ao fim, a <strong>fixação comentada</strong> para conferir o que ficou — antes da avaliação do módulo.</p>
+      </div>
+    </section>`;
 }
 
 function trackCard(t) {
@@ -2066,6 +2154,7 @@ function route() {
   switch (page) {
     case "curso": return viewCourse(param);
     case "curso-em-breve": return viewCursoEmBreve(param);
+    case "modelo-aluno": return viewModeloAluno(param);
     case "sala": return configured ? viewClassroom(param, sub === "aula" ? subParam : null) : viewCatalog();
     case "certificado": return configured ? viewCertificate(param) : viewCatalog();
     case "cursos": return configured ? viewCourses() : viewCatalog();

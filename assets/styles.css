@@ -455,3 +455,34 @@ body{font-size:18px;color:#16324f}
 .curso-detalhe{max-width:860px;margin:0 auto}
 .curso-detalhe h1{margin:.2em 0}
 .curso-detalhe ol li{margin:.35em 0}
+
+/* ava46-modelo: padrao em duas camadas (pagina publica + area do aluno) — delta local, nao publicado */
+.curso-hero{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center;background:linear-gradient(120deg,#16324f,#24507e 65%,#2e9e63 140%);color:#fff;border-radius:24px;padding:40px;margin-top:10px}
+.curso-hero h1{font-size:2.4rem;line-height:1.12;margin:.25em 0}
+.curso-promessa{font-size:1.15rem;color:#e6eef8;max-width:620px}
+.curso-hero-capa{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.curso-hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.curso-layout{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start;margin-top:34px}
+.curso-secao{background:#fff;border:1px solid #c9d8ea;border-radius:18px;padding:24px;margin-bottom:20px}
+.curso-secao h2{color:#16324f;margin-top:0}
+.curso-secao h2::before{content:"";display:block;width:46px;height:5px;border-radius:999px;background:#2e9e63;margin-bottom:12px}
+.curso-modulo{border:1px solid #dbe6f2;border-radius:14px;padding:16px 18px;margin:12px 0;background:#f7fafd}
+.curso-modulo h3{margin:0 0 8px;color:#16324f;display:flex;gap:10px;align-items:center}
+.curso-modulo-num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#16324f;color:#ffc857;font-weight:800;flex:0 0 auto}
+.curso-modulo ul{margin:6px 0 0;padding-left:20px}
+.curso-nao-promete{border-left:6px solid #ffc857}
+.curso-card-inscricao{position:sticky;top:86px;background:#fff;border:2px solid #16324f;border-radius:20px;padding:20px;box-shadow:0 14px 32px rgba(22,50,79,.16)}
+.curso-card-inscricao img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
+.curso-card-lista{list-style:none;padding:0;margin:14px 0}
+.curso-card-lista li{padding:8px 0;border-bottom:1px solid #e3ebf5}
+.curso-card-btn{display:block;text-align:center}
+.aluno-topo{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:center;background:#fff;border:1px solid #c9d8ea;border-radius:20px;padding:24px;margin-bottom:20px}
+.aluno-topo img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
+.aluno-topo h1{margin:.2em 0;color:#16324f}
+.aluno-itens{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px}
+.aluno-item{border:1px solid #dbe6f2;border-radius:14px;padding:16px;background:#f7fafd}
+.aluno-item strong{color:#16324f}
+.aluno-avaliacao{background:#fdf6e0;border-color:#e6cf8f}
+.aluno-aula{border:1px solid #dbe6f2;border-radius:14px;padding:20px;background:#f7fafd}
+@media(max-width:900px){.curso-layout{grid-template-columns:1fr}.curso-card-inscricao{position:static;order:-1}}
+@media(max-width:760px){.curso-hero{grid-template-columns:1fr;padding:28px 22px}.curso-hero h1{font-size:1.85rem}.aluno-topo{grid-template-columns:1fr}}
