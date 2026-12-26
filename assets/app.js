@@ -1,8 +1,8 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava48";
-import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava48";
-import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava48";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava49";
+import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava49";
+import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava49";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -175,11 +175,11 @@ async function viewCatalog() {
       <h2>Programas</h2>
       <p class="lead">Resumo — todos os programas na página Programas.</p>
       <div class="grid grid-programas">
-        <article class="card programa-resumo prog-servidor"><h3>Servidor Digital</h3><p class="meta">5 cursos · 110h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card programa-resumo prog-ia"><h3>IA na Prática</h3><p class="meta">6 cursos · 160h · em breve</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card programa-resumo prog-socio"><h3>Competências Socioemocionais</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card programa-resumo prog-60"><h3>Autonomia Digital 60+</h3><p class="meta">6 cursos · 36h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
-        <article class="card programa-resumo prog-saude"><h3>Saúde e Cuidado</h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/trilhas">Ver programa</a></article>
+        <article class="card programa-resumo prog-servidor"><h3><a class="titulo-link" href="#/programa/servidor-digital">Servidor Digital</a></h3><p class="meta">Introdutório gratuito + 5 cursos · 110h</p><a class="btn secondary" href="#/programa/servidor-digital">Conhecer o programa</a></article>
+        <article class="card programa-resumo prog-ia"><h3><a class="titulo-link" href="#/programa/ia-na-pratica">IA na Prática</a></h3><p class="meta">6 cursos · 160h · em breve</p><a class="btn secondary" href="#/programa/ia-na-pratica">Conhecer o programa</a></article>
+        <article class="card programa-resumo prog-socio"><h3><a class="titulo-link" href="#/programa/competencias-socioemocionais">Competências Socioemocionais</a></h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/programa/competencias-socioemocionais">Conhecer o programa</a></article>
+        <article class="card programa-resumo prog-60"><h3><a class="titulo-link" href="#/programa/autonomia-digital-60">Autonomia Digital 60+</a></h3><p class="meta">6 cursos · 36h</p><a class="btn secondary" href="#/programa/autonomia-digital-60">Conhecer o programa</a></article>
+        <article class="card programa-resumo prog-saude"><h3><a class="titulo-link" href="#/programa/saude-e-cuidado">Saúde e Cuidado</a></h3><p class="meta">4 cursos · 80h</p><a class="btn secondary" href="#/programa/saude-e-cuidado">Conhecer o programa</a></article>
       </div>
     </section>
 `;
@@ -313,8 +313,17 @@ const INTRO_CARD = `<article class="card produto prog-servidor">
   <p>Para quem quer entender a transformação digital sem juridiquês: leitura simples pelo celular, atividade prática em cada módulo e certificado ao final. Sem precisar de conta.</p>
   <p class="preco">Gratuito</p>
   <a class="btn" href="intro/">Começar agora</a></div></article>`;
-function emBreveCards(soIntrodutorios) {
-  return CURSOS_EM_BREVE.filter((c) => !soIntrodutorios || c.introdutorio).map((c) => `<article class="card produto ${classePrograma(c.programa)}">
+const FEATURED_CARD = `<article class="card produto prog-servidor">
+  <a class="capa-link" href="#/curso/${FEATURED_SLUG}" aria-label="Abrir o curso Competências Digitais para o Serviço Público">
+    <img class="produto-capa" src="assets/capas/competencias-digitais.svg" alt="Capa do curso Competências Digitais para o Serviço Público" loading="lazy" />
+    <span class="capa-selo">Publicado</span><span class="capa-abrir" aria-hidden="true">Ver curso →</span></a>
+  <div class="produto-corpo"><span class="badge programa-badge">Servidor Digital</span>
+  <h3><a class="titulo-link" href="#/curso/${FEATURED_SLUG}">Competências Digitais para o Serviço Público</a></h3>
+  <p class="produto-meta">◷ 30h · 57 aulas · certificado</p>
+  <p class="meta">O curso completo do programa: segurança, LGPD, LAI, governo digital e qualidade da informação, com questionários e gabarito comentado.</p>
+  <div class="spacer"></div><a class="btn" href="#/curso/${FEATURED_SLUG}">Ver detalhes</a></div></article>`;
+function emBreveCards(soIntrodutorios, programa) {
+  return CURSOS_EM_BREVE.filter((c) => (!soIntrodutorios || c.introdutorio) && (!programa || c.programa === programa)).map((c) => `<article class="card produto ${classePrograma(c.programa)}">
     ${capaLink(`#/curso-em-breve/${esc(c.slug)}`, c.capa, c.titulo, "Em breve")}
     <div class="produto-corpo">
       <span class="badge programa-badge">${esc(c.programa.replace(": Inteligência Artificial e Novas Tecnologias", ""))}</span>
@@ -356,7 +365,7 @@ function viewCursoEmBreve(slug) {
   const modulos = det ? det.modulos : c.modulos.map((t) => ({ titulo: t, aulas: [] }));
   const totalAulas = modulos.reduce((n, m) => n + m.aulas.length, 0);
   app.innerHTML = `
-    <p><a href="#/cursos">← Todos os cursos</a></p>
+    <p><a href="#/trilhas">← Programas</a> · <a href="#/programa/${slugPrograma(c.programa)}">${esc(c.programa.replace(": Inteligência Artificial e Novas Tecnologias", ""))}</a> · <a href="#/cursos">Todos os cursos</a></p>
     <section class="curso-hero ${classePrograma(c.programa)}">
       <div class="curso-hero-texto">
         <p><span class="badge warn">Em breve</span> <span class="badge">${esc(c.programa)}</span>${c.introdutorio ? ' <span class="badge ok">Curso introdutório</span>' : ""}</p>
@@ -503,31 +512,163 @@ async function viewCourses() {
   else box.innerHTML = `<div class="grid">${INTRO_CARD}${courses.map(courseCard).join("")}${emBreveCards()}</div>`;
 }
 
+// ---------- Pagina de apresentacao do programa (delta local, aguardando aval) ----------
+// Clicar no programa abre ESTA apresentacao (copy, imagem, cores, percurso);
+// os cursos ficam dentro dela, nao substituem a apresentacao.
+const PROGRAMAS = [
+  {
+    slug: "servidor-digital", nome: "Servidor Digital", capa: "assets/capas/competencias-digitais.svg",
+    meta: "Introdutório gratuito + 5 cursos · 110h", selo: "Diagnóstico gratuito",
+    promessa: "Trabalhe no serviço público com segurança digital, transparência e informação que confere — sem juridiquês e sem medo de errar no sistema.",
+    quem: "Servidores municipais, estaduais e federais que usam sistemas, e-mail e WhatsApp no trabalho e querem dominar segurança, LGPD, LAI e governo digital na prática do seu setor.",
+    conquistas: ["Proteger suas contas e reconhecer golpe antes de clicar", "Tratar dado do cidadão pela LGPD sem travar o atendimento", "Responder pedido da LAI no prazo, com transparência", "Registrar informação de qualidade, que vira relatório confiável"],
+    percurso: [
+      ["1 · Diagnóstico gratuito", "Descubra seu nível em segurança, LGPD, LAI, governo digital e qualidade da informação — anônimo, sem nota."],
+      ["2 · Introdutório gratuito (10h)", "Introdução à Transformação Digital no Serviço Público, já aberto, com certificado."],
+      ["3 · Cursos do programa (20h–30h)", "Aprofunde por tema, no seu ritmo, com certificado a cada curso e certificado do programa ao final."],
+    ],
+    diag: { texto: "Faça o diagnóstico de competências digitais do servidor e receba a indicação do seu ponto de partida. Gratuito e anônimo.", href: "diagnostico/", botao: "Fazer o diagnóstico do servidor" },
+    chamada: "Comece pelo diagnóstico ou pelo curso introdutório gratuito. Os demais cursos abrem em breve — crie sua conta para ser avisado.",
+  },
+  {
+    slug: "ia-na-pratica", nome: "IA na Prática: Inteligência Artificial e Novas Tecnologias", nomeCurto: "IA na Prática", capa: "assets/capas/introducao-ia-dia-a-dia.svg",
+    meta: "6 cursos · 160h no total · em breve", selo: "Em breve",
+    promessa: "Use a inteligência artificial no trabalho e no negócio com pé no chão: pedir bem, conferir a resposta e ganhar tempo — sem programar e sem promessa milagrosa.",
+    quem: "Servidores, profissionais, MEI, autônomos e pequenos negócios que ouvem falar de IA todo dia e querem usar as ferramentas gratuitas com segurança, ética e resultado prático.",
+    conquistas: ["Pedir bem à IA e revisar a resposta antes de usar", "Automatizar tarefa repetitiva sem perder o controle", "Usar IA com dado do cidadão e do cliente dentro da LGPD", "Criar texto, imagem e relatório com responsabilidade"],
+    percurso: [
+      ["1 · Diagnóstico de IA gratuito", "32 questões de conhecimento, habilidades, lógica e uso crítico, com nível por dimensão e recomendação de curso."],
+      ["2 · Introdutório gratuito (10h)", "Introdução à Inteligência Artificial no Dia a Dia — só ferramentas gratuitas, em breve."],
+      ["3 · Cursos de 30h por área", "Serviço público, MEI e pequeno negócio, automação, dados ou conteúdo — com projeto aplicado no módulo final."],
+    ],
+    diag: { texto: "Faça o diagnóstico de IA e novas tecnologias e receba seu nível por dimensão e o curso indicado para você. Gratuito e anônimo.", href: "diagnostico-ia/", botao: "Fazer o diagnóstico de IA" },
+    chamada: "Os cursos estão em breve. Faça o diagnóstico agora e crie sua conta gratuita para ser avisado na abertura.",
+  },
+  {
+    slug: "competencias-socioemocionais", nome: "Competências Socioemocionais", capa: "assets/capas/inteligencia-emocional.svg",
+    meta: "4 cursos · 80h no total", selo: "Em breve",
+    promessa: "Cuide da sua relação com o trabalho: emoção, comunicação, estresse e equipe — com linguagem acolhedora e prática possível na rotina real.",
+    quem: "Profissionais de qualquer área, especialmente quem atende público, trabalha em equipe ou lidera pessoas e sente o peso emocional da rotina.",
+    conquistas: ["Reconhecer e nomear o que você sente no trabalho", "Conversar e dar retorno sem romper a relação", "Prevenir o esgotamento antes que ele chegue", "Liderar e colaborar com mais clareza e menos desgaste"],
+    percurso: [
+      ["1 · Comece pelo introdutório", "Inteligência Emocional no Dia a Dia (20h, gratuito na abertura) é a porta de entrada do programa."],
+      ["2 · Siga pelo seu momento", "Comunicação, estresse ou liderança — na ordem que fizer sentido para você."],
+      ["3 · Certificado por curso", "E certificado do programa ao concluir o percurso."],
+    ],
+    diag: null,
+    chamada: "Os cursos estão em breve. Crie sua conta gratuita para ser avisado na abertura.",
+  },
+  {
+    slug: "autonomia-digital-60", nome: "Autonomia Digital 60+", capa: "assets/capas/primeiros-passos.svg",
+    meta: "6 cursos · 36h no total", selo: "Em breve",
+    promessa: "Use o celular com confiança e sem medo: WhatsApp, Pix, serviços públicos e fotos da família — em linguagem simples, letra grande e no seu ritmo.",
+    quem: "Pessoas com 60 anos ou mais que querem depender menos dos outros para usar o celular — e familiares que querem ajudar sem fazer tudo pela pessoa.",
+    conquistas: ["Mexer no celular sem medo de estragar", "Usar o WhatsApp e reconhecer golpe antes de cair", "Pagar e receber Pix com segurança", "Resolver serviço público pelo celular e guardar suas fotos"],
+    percurso: [
+      ["1 · Primeiros passos (6h)", "O curso de entrada, gratuito na abertura, para perder o medo do aparelho."],
+      ["2 · Um tema por vez", "WhatsApp, golpes, serviços, banco e Pix, foto e memória — cursos curtos de 6h."],
+      ["3 · Sem nota e sem pressa", "Prática guiada, leitura assistida (botão Ouvir, A−/A+) e progresso salvo."],
+    ],
+    diag: { texto: "O diagnóstico Autonomia Digital 60+ está sendo preparado em linguagem simples, com letra grande e sem nota, para identificar necessidades e indicar o primeiro curso. Ele entra após avaliação e teste com pessoas 60+.", href: null, botao: null },
+    chamada: "Os cursos estão em breve e serão testados com pessoas 60+ antes da abertura. Crie a conta gratuita para ser avisado.",
+  },
+  {
+    slug: "saude-e-cuidado", nome: "Saúde e Cuidado", capa: "assets/capas/saude-mental-trabalho.svg",
+    meta: "4 cursos · 80h no total", selo: "Em breve",
+    promessa: "Cuidar de quem cuida: saúde mental no trabalho, atendimento humanizado e atenção psicossocial — formação prática para quem está na linha de frente.",
+    quem: "Profissionais e trabalhadores da saúde, da assistência e do atendimento ao público, e gestores que querem equipes mais saudáveis e acolhedoras.",
+    conquistas: ["Reconhecer sinais de sofrimento mental no trabalho", "Atender com humanização sem se anular", "Entender a rede de atenção psicossocial e encaminhar bem", "Cuidar de si para continuar cuidando dos outros"],
+    percurso: [
+      ["1 · Comece pelo introdutório", "Saúde Mental no Trabalho (20h, gratuito na abertura) abre o programa."],
+      ["2 · Aprofunde no cuidado", "Humanização, atenção psicossocial e cuidar de quem cuida."],
+      ["3 · Certificado por curso", "E certificado do programa ao concluir o percurso."],
+    ],
+    diag: null,
+    chamada: "Os cursos estão em breve. Crie sua conta gratuita para ser avisado na abertura.",
+  },
+];
+function slugPrograma(nome) {
+  const pr = PROGRAMAS.find((p) => p.nome === nome);
+  return pr ? pr.slug : "servidor-digital";
+}
+function viewPrograma(slug) {
+  const pr = PROGRAMAS.find((p) => p.slug === slug);
+  if (!pr) { app.innerHTML = `<p class="error">Programa não encontrado.</p><p><a href="#/trilhas">Ver programas</a></p>`; return; }
+  const nomeCurto = pr.nomeCurto || pr.nome;
+  const cursos = CURSOS_EM_BREVE.filter((c) => c.programa === pr.nome);
+  app.innerHTML = `
+    <p><a href="#/trilhas">← Todos os programas</a></p>
+    <section class="curso-hero programa-hero ${classePrograma(pr.nome)}">
+      <div class="curso-hero-texto">
+        <p><span class="badge warn">${esc(pr.selo)}</span> <span class="badge">Programa</span></p>
+        <h1>${esc(nomeCurto)}</h1>
+        <p class="curso-promessa">${esc(pr.promessa)}</p>
+        <div class="hero-selos">
+          <span class="hero-selo"><b>▦</b> ${esc(pr.meta)}</span>
+          <span class="hero-selo"><b>✓</b> certificado a cada curso</span>
+          <span class="hero-selo"><b>◷</b> celular ou computador, no seu ritmo</span>
+        </div>
+        <p class="curso-hero-cta">${pr.diag?.href ? `<a class="btn light big" href="${pr.diag.href}">${esc(pr.diag.botao)}</a>` : ""}
+        <a class="btn ${pr.diag?.href ? "ghost" : "light"} big" href="#/cadastro">Quero ser avisado da abertura</a></p>
+      </div>
+      <img class="curso-hero-capa" src="${pr.capa}" alt="Capa do programa ${esc(nomeCurto)}" />
+    </section>
+    <div class="curso-layout programa-layout ${classePrograma(pr.nome)}">
+      <div class="curso-main">
+        <section class="curso-secao secao-quem"><h2><span class="secao-icone" aria-hidden="true">◎</span> Para quem é este programa</h2><p>${esc(pr.quem)}</p></section>
+        <section class="curso-secao secao-aprender"><h2><span class="secao-icone" aria-hidden="true">✓</span> O que você conquista</h2>
+          <ul class="programa-conquistas">${pr.conquistas.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></section>
+        <section class="curso-secao secao-funciona"><h2><span class="secao-icone" aria-hidden="true">→</span> Percurso sugerido</h2>
+          <div class="programa-percurso">${pr.percurso.map(([t, d]) => `<div class="programa-passo"><strong>${esc(t)}</strong><p>${esc(d)}</p></div>`).join("")}</div>
+          <p>Depois da inscrição em cada curso, você entra na <strong>área do aluno</strong>: conteúdo detalhado, sala de aulas e os itens para iniciar.</p></section>
+        ${pr.diag ? `<section class="curso-secao secao-diag"><h2><span class="secao-icone" aria-hidden="true">?</span> Diagnóstico do programa</h2>
+          <p>${esc(pr.diag.texto)}</p>
+          ${pr.diag.href ? `<p><a class="btn secondary" href="${pr.diag.href}">${esc(pr.diag.botao)}</a></p>` : `<p><span class="badge warn">Diagnóstico 60+ — em preparação</span></p>`}
+        </section>` : `<section class="curso-secao secao-diag"><h2><span class="secao-icone" aria-hidden="true">?</span> Por onde começar?</h2>
+          <p>Este programa não tem diagnóstico clínico — e não deve ter. Comece pelo curso introdutório e siga pela descrição de cada curso. Se a dúvida for sobre seu nível digital, faça o diagnóstico gratuito de competências digitais.</p>
+          <p><a class="btn secondary" href="diagnostico/">Fazer o diagnóstico de competências digitais</a></p></section>`}
+      </div>
+      <aside class="curso-card-inscricao">
+        <img class="curso-card-capa" src="${pr.capa}" alt="Capa do programa ${esc(nomeCurto)}" />
+        <p class="curso-card-status"><span class="badge warn">${esc(pr.selo)}</span></p>
+        <ul class="curso-card-lista">
+          <li><strong>${esc(pr.meta)}</strong></li>
+          <li>Certificado a cada curso e do programa ao final</li>
+          <li>Aulas ilustradas, leitura assistida e fixação comentada</li>
+          <li>Celular ou computador, no seu ritmo</li>
+        </ul>
+        <div class="notice">${esc(pr.chamada)}</div>
+        <p><a class="btn big curso-card-btn" href="#/cadastro">Quero ser avisado</a></p>
+      </aside>
+    </div>
+    <section class="section programa-cursos ${classePrograma(pr.nome)}">
+      <h2>Cursos do programa ${esc(nomeCurto)}</h2>
+      <p class="lead">Toque na capa ou no título para conhecer cada curso. Status honesto em cada cartão: o que está aberto e o que está em breve.</p>
+      <div class="grid">${pr.slug === "servidor-digital" ? INTRO_CARD + FEATURED_CARD : ""}${emBreveCards(false, pr.nome)}</div>
+      ${cursos.length === 0 ? `<p class="muted">Cursos em preparação.</p>` : ""}
+    </section>`;
+}
+
 async function viewTracks() {
-  const programas = [
-    { nome: "Servidor Digital", capa: "assets/capas/competencias-digitais.svg", meta: "5 cursos · 110h no total", cursos: ["Competências Digitais (30h)","Segurança Digital (20h)","LGPD na Prática (20h)","LAI e Transparência (20h)","Governo Digital (20h)"] },
-    { nome: "Competências Socioemocionais", capa: "assets/capas/inteligencia-emocional.svg", meta: "4 cursos · 80h no total", cursos: ["Inteligência Emocional (20h)","Comunicação e Relacionamento (20h)","Gestão do Estresse (20h)","Liderança e Equipe (20h)"] },
-    { nome: "Autonomia Digital 60+", capa: "assets/capas/primeiros-passos.svg", meta: "6 cursos · 36h no total", cursos: ["Primeiros passos (6h)","WhatsApp sem medo (6h)","Golpes e segurança (6h)","Serviços públicos (6h)","Banco e Pix (6h)","Foto e memória (6h)"] },
-    { nome: "Saúde e Cuidado", capa: "assets/capas/saude-mental-trabalho.svg", meta: "4 cursos · 80h no total", cursos: ["Saúde Mental no Trabalho (20h)","Humanização do Atendimento (20h)","Atenção Psicossocial (20h)","Cuidar de Quem Cuida (20h)"] },
-    { nome: "IA na Prática: Inteligência Artificial e Novas Tecnologias", capa: "assets/capas/introducao-ia-dia-a-dia.svg", meta: "6 cursos · 160h no total · em breve", cursos: ["Introdução à IA no Dia a Dia (10h, gratuito)","IA no Trabalho e no Serviço Público (30h)","IA para MEI e Pequeno Negócio (30h)","Automação de Tarefas e Fluxos (30h)","IA, Dados e Decisão (30h)","Conteúdo com IA (30h)"] },
-  ];
   app.innerHTML = `
     <section class="landing-hero">
       <p class="eyebrow">Programas</p>
       <h1>Programas completos, do introdutório ao aprofundamento</h1>
-      <p>Certificado a cada curso e certificado do programa ao final.</p>
+      <p>Toque em um programa para conhecer a proposta, o percurso e os cursos. Certificado a cada curso e certificado do programa ao final.</p>
     </section>
     <section class="section"><div class="grid grid-programas">
-      ${programas.map((pr) => `<article class="card produto ${classePrograma(pr.nome)}">
-        <a class="capa-link" href="#/cursos" aria-label="Ver os cursos do programa ${pr.nome}">
-          <img class="produto-capa" src="${pr.capa}" alt="Capa do programa ${pr.nome}" loading="lazy" />
-          <span class="capa-abrir" aria-hidden="true">Ver cursos →</span>
+      ${PROGRAMAS.map((pr) => `<article class="card produto ${classePrograma(pr.nome)}">
+        <a class="capa-link" href="#/programa/${pr.slug}" aria-label="Conhecer o programa ${esc(pr.nomeCurto || pr.nome)}">
+          <img class="produto-capa" src="${pr.capa}" alt="Capa do programa ${esc(pr.nomeCurto || pr.nome)}" loading="lazy" />
+          <span class="capa-selo">${esc(pr.selo)}</span>
+          <span class="capa-abrir" aria-hidden="true">Conhecer o programa →</span>
         </a>
         <div class="produto-corpo">
-        <h3><a class="titulo-link" href="#/cursos">${pr.nome}</a></h3><p class="meta">${pr.meta}</p>
-        <ul>${pr.cursos.map((c) => `<li>${c}</li>`).join("")}</ul>
-        ${diagnosticoPrograma(pr)}
-        <a class="btn secondary" href="#/cursos">Ver cursos</a></div></article>`).join("")}
+        <h3><a class="titulo-link" href="#/programa/${pr.slug}">${esc(pr.nomeCurto || pr.nome)}</a></h3>
+        <p class="produto-meta">${esc(pr.meta)}</p>
+        <p class="meta">${esc(pr.promessa)}</p>
+        <div class="spacer"></div>
+        <a class="btn" href="#/programa/${pr.slug}">Conhecer o programa</a></div></article>`).join("")}
     </div></section>`;
 }
 
@@ -2190,6 +2331,7 @@ function route() {
     case "certificado": return configured ? viewCertificate(param) : viewCatalog();
     case "cursos": return configured ? viewCourses() : viewCatalog();
     case "trilhas": return configured ? viewTracks() : viewCatalog();
+    case "programa": return viewPrograma(param);
     case "trilha": return viewTrack(param);
     case "entrar": return configured ? viewLogin() : viewCatalog();
     case "nova-senha": return configured ? viewNewPassword() : viewCatalog();
