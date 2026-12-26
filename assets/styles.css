@@ -447,3 +447,11 @@ body{font-size:18px;color:#16324f}
 .brand-mark{background:#16324f;color:#fff;border-radius:12px;padding:8px 10px;font-weight:900}
 @media(min-width:761px){.topnav{flex-wrap:nowrap;gap:6px}.topnav a{white-space:nowrap;font-size:.95rem}}
 @media(min-width:900px){.section>.grid,#catalog .grid{grid-template-columns:repeat(4,1fr)}}
+
+/* ava45: 5 programas (grade 3+2 no computador, 2 no tablet, 1 no celular) e pagina do curso em breve */
+.grid-programas{grid-template-columns:1fr}
+@media(min-width:640px){.grid-programas{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.section>.grid-programas{grid-template-columns:repeat(3,1fr)}}
+.curso-detalhe{max-width:860px;margin:0 auto}
+.curso-detalhe h1{margin:.2em 0}
+.curso-detalhe ol li{margin:.35em 0}

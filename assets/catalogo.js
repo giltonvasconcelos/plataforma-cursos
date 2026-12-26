@@ -1,0 +1,507 @@
+// Cursos pendentes (em breve) com copy completa — delta local ava45, aguardando analise final.
+export const CURSOS_EM_BREVE = [
+ {
+  "slug": "seguranca-digital-servico-publico",
+  "titulo": "Segurança Digital no Serviço Público",
+  "programa": "Servidor Digital",
+  "horas": 20,
+  "capa": "assets/capas/seguranca-digital.svg",
+  "desc": "Senhas, 2FA, golpes e phishing, uso seguro de e-mail e WhatsApp e assinatura gov.br.",
+  "promessa": "Você sai sabendo proteger suas contas, reconhecer golpe antes de clicar e usar a assinatura gov.br com segurança no trabalho.",
+  "publico": "servidores públicos",
+  "modulos": [
+   "Senhas e acesso seguro",
+   "Golpes, phishing e engenharia social",
+   "Uso seguro de e-mail, WhatsApp e arquivos",
+   "Incidentes e cultura de segurança"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Usar celular ou computador e e-mail. Não precisa conhecimento técnico.",
+  "naoPromete": "Não é curso de hacker nem de perícia digital: é proteção prática para o dia a dia do servidor.",
+  "introdutorio": true,
+  "gratuito": true
+ },
+ {
+  "slug": "governo-digital-qualidade-informacao",
+  "titulo": "Governo Digital e Qualidade da Informação",
+  "programa": "Servidor Digital",
+  "horas": 20,
+  "capa": "assets/capas/governo-digital.svg",
+  "desc": "Serviços digitais, IA com responsabilidade e registro de qualidade nos sistemas oficiais.",
+  "promessa": "Você passa a registrar informação que confere depois: o dado de hoje vira relatório confiável amanhã.",
+  "publico": "servidores públicos",
+  "modulos": [
+   "Governo digital na prática",
+   "Papel, qualidade e consolidação",
+   "IA com responsabilidade",
+   "Melhoria contínua do serviço"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Usar os sistemas do seu setor no dia a dia.",
+  "naoPromete": "Não ensina programar nem trocar o sistema do órgão: melhora o uso do que já existe.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "lai-transparencia-publica",
+  "titulo": "LAI e Transparência Pública",
+  "programa": "Servidor Digital",
+  "horas": 20,
+  "capa": "assets/capas/lai.svg",
+  "desc": "Pedidos pelo Fala.BR, transparência ativa e como publicar sem expor dado pessoal.",
+  "promessa": "Você aprende a responder pedido de informação no prazo e a publicar com transparência sem expor dado pessoal.",
+  "publico": "servidores públicos",
+  "modulos": [
+   "Direito de acesso à informação",
+   "Transparência ativa",
+   "Atendimento ao pedido (Fala.BR e SIC)",
+   "Cultura de transparência"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Nenhum.",
+  "naoPromete": "Não é curso jurídico aprofundado: é o caminho prático do atendimento à LAI.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "lgpd-na-pratica-servidores",
+  "titulo": "LGPD na Prática para Servidores",
+  "programa": "Servidor Digital",
+  "horas": 20,
+  "capa": "assets/capas/lgpd.svg",
+  "desc": "Dado pessoal e sensível, direitos do titular, prazos e o que fazer em caso de incidente.",
+  "promessa": "Você entende o que a LGPD pede do seu setor e sabe o que fazer — e o que nunca fazer — com dado do cidadão.",
+  "publico": "servidores públicos",
+  "modulos": [
+   "Fundamentos da LGPD",
+   "Direitos do titular e atendimento",
+   "Segurança e incidentes",
+   "LGPD na rotina do seu setor"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Nenhum. Linguagem simples, com exemplos do serviço público.",
+  "naoPromete": "Não forma encarregado de dados (DPO) nem substitui orientação jurídica do órgão.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "introducao-ia-dia-a-dia",
+  "titulo": "Introdução à Inteligência Artificial no Dia a Dia",
+  "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
+  "horas": 10,
+  "capa": "assets/capas/introducao-ia-dia-a-dia.svg",
+  "desc": "O que a IA faz e o que não faz, como pedir bem e como conferir antes de usar.",
+  "promessa": "Você perde o medo e o deslumbramento: usa a IA como ferramenta, conferindo cada resposta antes de confiar.",
+  "publico": "Servidores públicos, MEI, autônomos, pequenos comerciantes, estudantes e pessoas 60+ com autonomia digital básica. Pré-requisito: usar celular ou computador, e-mail e navegador. Não exige programar nem pagar ferramenta.",
+  "modulos": [
+   "O que é (e o que não é) inteligência artificial",
+   "Conversar bem com a IA: o pedido certo",
+   "Conferir antes de usar: erro, fonte e bom senso",
+   "Segurança, LGPD e limites",
+   "Novas tecnologias além da IA e próximos passos"
+  ],
+  "formato": "5 módulos · 15 aulas · exercícios na matéria, fixação comentada e avaliação final de 20 questões (nota mínima 6,0)",
+  "preRequisito": "Usar celular ou computador, e-mail e navegador.",
+  "naoPromete": "Não promete renda nem emprego novo, e não exige pagar ferramenta nenhuma.",
+  "introdutorio": true,
+  "gratuito": true
+ },
+ {
+  "slug": "automacao-de-tarefas-e-fluxos-digitais",
+  "titulo": "Automação de Tarefas e Fluxos Digitais",
+  "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
+  "horas": 30,
+  "capa": "assets/capas/automacao-de-tarefas-e-fluxos-digitais.svg",
+  "desc": "Automatizar tarefa repetida com formulário, planilha e IA — com freio humano.",
+  "promessa": "Você automatiza um fluxo real e pequeno do seu trabalho, sem programar e sem perder o controle.",
+  "publico": "Quem já usa IA no básico e repete tarefa manual toda semana: servidor, MEI, autônomo e profissional liberal que quer automatizar fluxo pequeno sem programar.",
+  "modulos": [
+   "Pensar em fluxo",
+   "Formulários, planilhas e respostas automáticas",
+   "Ferramentas de automação sem programar",
+   "IA dentro do fluxo, com freio",
+   "Projeto aplicado: automatizar um fluxo real e pequeno"
+  ],
+  "formato": "5 módulos · 20 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Já usar IA no básico e repetir tarefa manual toda semana.",
+  "naoPromete": "Automatizar tudo de uma vez é receita de bagunça: aqui é um fluxo por vez, com freio.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "conteudo-com-ia-texto-imagem-audio-video-responsabilidade",
+  "titulo": "Conteúdo com IA: Texto, Imagem, Áudio e Vídeo com Responsabilidade",
+  "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
+  "horas": 30,
+  "capa": "assets/capas/conteudo-com-ia-texto-imagem-audio-video-responsabilidade.svg",
+  "desc": "Texto, imagem, áudio e vídeo com IA, com direito autoral e verdade no centro.",
+  "promessa": "Você produz conteúdo claro e honesto com IA, sabendo o que pode, o que não pode e o que precisa declarar.",
+  "publico": "Quem divulga trabalho, projeto, serviço ou causa: servidor de comunicação, MEI, autônomo, profissional liberal e criador iniciante. Pré-requisito: introdutório de IA ou conhecimento equivalente. Não exige programar nem ferramenta paga; não é curso de monetização e não promete audiência nem renda.",
+  "modulos": [
+   "Texto e roteiro: ideia clara, legenda que chama, corpo que acolhe",
+   "Imagem e design: card claro, ilustração honesta",
+   "Áudio e vídeo: narração clara, legenda sempre",
+   "Direito autoral, imagem e verdade",
+   "Projeto aplicado e fechamento: ética, futuro do trabalho e continuar aprendendo"
+  ],
+  "formato": "5 módulos · 20 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Introdutório de IA ou conhecimento equivalente.",
+  "naoPromete": "Não é curso de monetização e não promete audiência nem renda.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "ia-trabalho-servico-publico",
+  "titulo": "IA no Trabalho e no Serviço Público",
+  "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
+  "horas": 30,
+  "capa": "assets/capas/ia-trabalho-servico-publico.svg",
+  "desc": "Documentos, reuniões e atendimento com IA — sempre com revisão humana e LGPD.",
+  "promessa": "Você ganha tempo em documento, reunião e atendimento, sem entregar dado do cidadão nem assinar o que não conferiu.",
+  "publico": "Servidores públicos municipais e estaduais e profissionais administrativos que escrevem documentos, participam de reuniões e atendem cidadãos. Pré-requisito: curso introdutório de 10h ou conhecimento equivalente. Não exige programar nem pagar ferramenta.",
+  "modulos": [
+   "Documentos com IA e revisão humana",
+   "Reuniões, registros e organização",
+   "Atendimento ao cidadão e comunicação",
+   "LGPD, sigilo e responsabilidade",
+   "Projeto aplicado"
+  ],
+  "formato": "5 módulos · 20 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Curso introdutório de IA ou conhecimento equivalente.",
+  "naoPromete": "A IA não assina por você: responsabilidade continua sendo de quem revisa e assina.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "ia-para-mei-autonomo-pequeno-negocio",
+  "titulo": "IA para MEI, Autônomo e Pequeno Negócio",
+  "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
+  "horas": 30,
+  "capa": "assets/capas/ia-para-mei-autonomo-pequeno-negocio.svg",
+  "desc": "Atendimento, divulgação e organização do negócio com ajuda da IA, sem programar.",
+  "promessa": "Você organiza atendimento, divulgação e rotina com ferramentas gratuitas e um kit pronto para o seu negócio.",
+  "publico": "MEI, autônomos, lojas pequenas e prestadores de serviço que atendem pelo celular e querem organizar atendimento, divulgação e rotina com ajuda da IA, sem programar e sem ferramenta paga obrigatória.",
+  "modulos": [
+   "Atendimento que não perde cliente",
+   "Divulgação com o que você tem",
+   "Organização do negócio",
+   "Dinheiro e obrigação sem susto",
+   "Projeto aplicado: o kit do seu negócio"
+  ],
+  "formato": "5 módulos · 20 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Atender pelo celular; introdutório de IA recomendado.",
+  "naoPromete": "Não promete cliente nem venda: organiza o seu trabalho para você atender melhor.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "ia-dados-decisao-planilhas-relatorios-que-conferem",
+  "titulo": "IA, Dados e Decisão: Planilhas e Relatórios que Conferem",
+  "programa": "IA na Prática: Inteligência Artificial e Novas Tecnologias",
+  "horas": 30,
+  "capa": "assets/capas/ia-dados-decisao-planilhas-relatorios-que-conferem.svg",
+  "desc": "Planilha, gráfico e relatório que conferem, com ajuda da IA e conferência sua.",
+  "promessa": "Você lê número e gráfico sem ser enganado e entrega relatório que bate com a fonte.",
+  "publico": "Servidores que alimentam sistemas e planilhas, quem cuida de números no setor, MEI, autônomos e pequenos negócios. Pré-requisito: introdutório de IA ou conhecimento equivalente e noção básica de planilha (o curso revisa o essencial). Não exige programar nem ferramenta paga.",
+  "modulos": [
+   "Qualidade da informação: o registro de hoje é o relatório de amanhã",
+   "Planilha sem medo, com ajuda da IA",
+   "Ler número e gráfico sem ser enganado",
+   "Relatório e painel simples que conferem",
+   "Projeto aplicado: relatório conferido de uma planilha anonimizada"
+  ],
+  "formato": "5 módulos · 20 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Introdutório de IA e noção básica de planilha (o curso revisa o essencial).",
+  "naoPromete": "A IA não confere por você: o curso ensina você a conferir.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "inteligencia-emocional-dia-a-dia",
+  "titulo": "Inteligência Emocional no Dia a Dia",
+  "programa": "Competências Socioemocionais",
+  "horas": 20,
+  "capa": "assets/capas/inteligencia-emocional.svg",
+  "desc": "Reconhecer emoções, reagir sem explodir e escutar antes de responder.",
+  "promessa": "Você ganha repertório para lidar com pressão, conflito e cansaço sem perder a si mesmo no caminho.",
+  "publico": "profissionais e servidores",
+  "modulos": [
+   "Reconhecer emoções",
+   "Regular sem explodir",
+   "Escuta e empatia",
+   "Aplicar no trabalho e na vida"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Nenhum.",
+  "naoPromete": "Não é terapia nem diagnóstico: é desenvolvimento pessoal aplicado ao trabalho e à vida.",
+  "introdutorio": true,
+  "gratuito": true
+ },
+ {
+  "slug": "comunicacao-relacionamento-servico-publico",
+  "titulo": "Comunicação e Relacionamento no Serviço Público",
+  "programa": "Competências Socioemocionais",
+  "horas": 20,
+  "capa": "assets/capas/comunicacao.svg",
+  "desc": "Atendimento difícil, conflito com colega e chefia e dizer não sem romper.",
+  "promessa": "Você aprende a se comunicar com clareza mesmo quando o outro lado está difícil — inclusive com a chefia.",
+  "publico": "servidores públicos",
+  "modulos": [
+   "Comunicação clara",
+   "Atendimento difícil",
+   "Conflito e negociação",
+   "Equipe e relacionamento"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Nenhum.",
+  "naoPromete": "Não promete que o outro mude: trabalha o que está nas suas mãos.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "gestao-estresse-prevencao-esgotamento",
+  "titulo": "Gestão do Estresse e Prevenção do Esgotamento",
+  "programa": "Competências Socioemocionais",
+  "horas": 20,
+  "capa": "assets/capas/estresse.svg",
+  "desc": "Sinais do esgotamento, limites saudáveis e recuperação no ritmo do trabalho.",
+  "promessa": "Você reconhece os sinais antes de adoecer e monta um plano simples de recuperação e limites.",
+  "publico": "profissionais e servidores",
+  "modulos": [
+   "Entender estresse e esgotamento",
+   "Recuperação no dia a dia",
+   "Organizar demandas",
+   "Prevenção e ajuda"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Nenhum.",
+  "naoPromete": "Não substitui acompanhamento de saúde. Se o sofrimento é intenso, procure ajuda profissional.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "lideranca-trabalho-equipe",
+  "titulo": "Liderança e Trabalho em Equipe",
+  "programa": "Competências Socioemocionais",
+  "horas": 20,
+  "capa": "assets/capas/lideranca.svg",
+  "desc": "Feedback, delegação e reuniões que funcionam com perfis diferentes.",
+  "promessa": "Você sai com ferramentas práticas para liderar pessoas diferentes sem virar o gargalo da equipe.",
+  "publico": "gestores e equipes",
+  "modulos": [
+   "Papel da liderança",
+   "Delegar e acompanhar",
+   "Equipe que funciona",
+   "Resultados e pessoas"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Trabalhar em equipe; cargo de chefia não é exigido.",
+  "naoPromete": "Não é MBA nem teoria de gestão distante: é prática de quem coordena gente de verdade.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "primeiros-passos-celular",
+  "titulo": "Primeiros passos no celular",
+  "programa": "Autonomia Digital 60+",
+  "horas": 6,
+  "capa": "assets/capas/primeiros-passos.svg",
+  "desc": "Ligar, tocar, aumentar a letra e salvar contatos, sem pressa e sem medo.",
+  "promessa": "Você perde o medo do aparelho e passa a usar o celular no seu ritmo, com a letra do seu tamanho.",
+  "publico": "pessoas 60+",
+  "modulos": [
+   "Conhecer o aparelho",
+   "Deixar do meu jeito",
+   "Regra de ouro e confiança"
+  ],
+  "formato": "3 módulos · 12 aulas curtas · linguagem simples, letra grande e leitura assistida · sem nota punitiva",
+  "preRequisito": "Ter um celular. Se ainda não tem, pode fazer para conhecer.",
+  "naoPromete": "Sem pressa e sem prova punitiva: o curso acompanha o seu tempo.",
+  "introdutorio": true,
+  "gratuito": true
+ },
+ {
+  "slug": "banco-pix-seguranca",
+  "titulo": "Banco e Pix com segurança",
+  "programa": "Autonomia Digital 60+",
+  "horas": 6,
+  "capa": "assets/capas/pix-60.svg",
+  "desc": "Consultar saldo, pagar conta e conferir tudo antes de confirmar.",
+  "promessa": "Você usa banco e Pix conferindo cada passo antes de confirmar, sem medo de apertar o botão errado.",
+  "publico": "pessoas 60+",
+  "modulos": [
+   "Banco no celular",
+   "Pix sem medo",
+   "Proteção e direitos"
+  ],
+  "formato": "3 módulos · 12 aulas curtas · linguagem simples, letra grande e leitura assistida · sem nota punitiva",
+  "preRequisito": "Ter conta em banco; o curso usa exemplos, nunca a sua conta real.",
+  "naoPromete": "O curso não movimenta seu dinheiro nem pede sua senha em nenhum momento.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "foto-video-memoria",
+  "titulo": "Foto, vídeo e memória",
+  "programa": "Autonomia Digital 60+",
+  "horas": 6,
+  "capa": "assets/capas/foto-60.svg",
+  "desc": "Registrar, organizar e compartilhar momentos com quem importa.",
+  "promessa": "Você registra, organiza e compartilha suas fotos e vídeos sem perder as memórias da família.",
+  "publico": "pessoas 60+",
+  "modulos": [
+   "Registrar momentos",
+   "Organizar e guardar",
+   "Compartilhar com quem importa"
+  ],
+  "formato": "3 módulos · 12 aulas curtas · linguagem simples, letra grande e leitura assistida · sem nota punitiva",
+  "preRequisito": "Usar a câmera do celular.",
+  "naoPromete": "Não é curso de fotografia profissional: é memória guardada e compartilhada com carinho.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "golpes-seguranca-idosos",
+  "titulo": "Golpes e segurança para idosos",
+  "programa": "Autonomia Digital 60+",
+  "horas": 6,
+  "capa": "assets/capas/golpes-60.svg",
+  "desc": "Reconhecer fraude, proteger senhas e saber o que nunca compartilhar.",
+  "promessa": "Você aprende a reconhecer o golpe antes de cair e sabe o que fazer se algo der errado.",
+  "publico": "pessoas 60+",
+  "modulos": [
+   "Reconhecer golpes",
+   "Proteger senhas e dados",
+   "Se algo der errado"
+  ],
+  "formato": "3 módulos · 12 aulas curtas · linguagem simples, letra grande e leitura assistida · sem nota punitiva",
+  "preRequisito": "Usar celular no dia a dia.",
+  "naoPromete": "Nenhum curso elimina todo risco — mas reconhecer os truques mais comuns protege muito.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "servicos-publicos-celular",
+  "titulo": "Serviços públicos pelo celular",
+  "programa": "Autonomia Digital 60+",
+  "horas": 6,
+  "capa": "assets/capas/servicos-60.svg",
+  "desc": "gov.br, Meu SUS Digital, agendamentos e documentos na palma da mão.",
+  "promessa": "Você resolve serviço público pelo celular, sem fila e sem depender de favor.",
+  "publico": "pessoas 60+",
+  "modulos": [
+   "Identidade digital",
+   "Saúde pelo celular",
+   "Benefícios e vida prática"
+  ],
+  "formato": "3 módulos · 12 aulas curtas · linguagem simples, letra grande e leitura assistida · sem nota punitiva",
+  "preRequisito": "Ter conta gov.br ou criar durante o curso, com ajuda passo a passo.",
+  "naoPromete": "Alguns serviços dependem da sua cidade estar integrada aos sistemas — o curso mostra como conferir.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "whatsapp-sem-medo",
+  "titulo": "WhatsApp sem medo",
+  "programa": "Autonomia Digital 60+",
+  "horas": 6,
+  "capa": "assets/capas/whatsapp.svg",
+  "desc": "Mensagens, áudios, fotos e videochamada com a família.",
+  "promessa": "Você conversa com a família por mensagem, áudio e vídeo, sem depender de ninguém para apertar os botões.",
+  "publico": "pessoas 60+",
+  "modulos": [
+   "Conversar com a família",
+   "Grupos e cuidados",
+   "Segurança no WhatsApp"
+  ],
+  "formato": "3 módulos · 12 aulas curtas · linguagem simples, letra grande e leitura assistida · sem nota punitiva",
+  "preRequisito": "Saber o básico do celular ou ter feito Primeiros passos.",
+  "naoPromete": "Não é curso de rede social: é WhatsApp para a vida real, passo a passo.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "saude-mental-trabalho",
+  "titulo": "Saúde Mental no Trabalho",
+  "programa": "Saúde e Cuidado",
+  "horas": 20,
+  "capa": "assets/capas/saude-mental-trabalho.svg",
+  "desc": "Sinais de sofrimento, escuta acolhedora e quando encaminhar.",
+  "promessa": "Você aprende a perceber sinais em si e nos colegas, escutar com acolhimento e encaminhar na hora certa.",
+  "publico": "profissionais e servidores",
+  "modulos": [
+   "Saúde mental: conceitos",
+   "Escuta acolhedora",
+   "Rede de cuidado",
+   "Ambiente saudável"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Nenhum.",
+  "naoPromete": "Não forma terapeuta: forma olhar cuidadoso e encaminhamento responsável.",
+  "introdutorio": true,
+  "gratuito": true
+ },
+ {
+  "slug": "atencao-psicossocial",
+  "titulo": "Atenção Psicossocial",
+  "programa": "Saúde e Cuidado",
+  "horas": 20,
+  "capa": "assets/capas/atencao-psicossocial.svg",
+  "desc": "Rede de cuidado, território e trabalho em equipe multiprofissional.",
+  "promessa": "Você entende a rede de atenção psicossocial e o seu lugar nela, com direitos e inclusão no centro.",
+  "publico": "profissionais da rede de saúde e assistência",
+  "modulos": [
+   "Reforma psiquiátrica e RAPS",
+   "Cuidado psicossocial na prática",
+   "Trabalho em equipe e rede",
+   "Direitos e inclusão"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Atuar ou querer atuar na rede de saúde e assistência.",
+  "naoPromete": "Não substitui formação clínica nem supervisão da equipe.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "cuidar-quem-cuida",
+  "titulo": "Cuidar de Quem Cuida",
+  "programa": "Saúde e Cuidado",
+  "horas": 20,
+  "capa": "assets/capas/cuidar-quem-cuida.svg",
+  "desc": "Autocuidado de quem atende pessoas todos os dias.",
+  "promessa": "Quem cuida também precisa de cuidado: você monta práticas reais de recuperação dentro da rotina.",
+  "publico": "profissionais e cuidadores",
+  "modulos": [
+   "Quem cuida também precisa de cuidado",
+   "Limites saudáveis",
+   "Práticas de recuperação",
+   "Apoio institucional"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Cuidar de pessoas no trabalho ou na família.",
+  "naoPromete": "Não é só 'pense positivo': são limites, práticas e apoio institucional concretos.",
+  "introdutorio": false,
+  "gratuito": false
+ },
+ {
+  "slug": "humanizacao-atendimento",
+  "titulo": "Humanização do Atendimento",
+  "programa": "Saúde e Cuidado",
+  "horas": 20,
+  "capa": "assets/capas/humanizacao.svg",
+  "desc": "Acolhimento, comunicação clara e respeito a quem busca o serviço.",
+  "promessa": "Você atende com acolhimento e clareza, mesmo em dia de fila grande e gente cansada dos dois lados.",
+  "publico": "profissionais de atendimento e saúde",
+  "modulos": [
+   "Humanização: princípios",
+   "Comunicação clara e respeitosa",
+   "Acolhimento na prática",
+   "Equipe humanizada"
+  ],
+  "formato": "4 módulos · 16 aulas · exercícios na matéria, fixação comentada e avaliação por módulo (nota mínima 6,0)",
+  "preRequisito": "Trabalhar com atendimento ao público, em qualquer área.",
+  "naoPromete": "Humanizar não é aguentar desrespeito: o curso também trata de limites.",
+  "introdutorio": false,
+  "gratuito": false
+ }
+];
