@@ -777,3 +777,11 @@ h2[id]{scroll-margin-top:90px}
 .chat-balao p{margin:4px 0;overflow-wrap:anywhere}
 .chat-balao small{opacity:.85}
 #sup-lista .painel-numero{color:#c0392b;font-size:1.15rem}
+
+/* ava63-local: fila de trabalho do Admin */
+.fila-admin{margin:8px 0 26px}
+.fila-admin h2{display:flex;align-items:center;gap:10px}
+.fila-admin .grid{margin-top:12px}
+.fila-erro{border:2px solid #c0392b;background:#fdf0ee;margin:12px 0}
+.fila-erro ul{margin:8px 0 12px;padding-left:20px}
+.fila-limpa{border:2px solid #2e9e63;background:#eef8f2;max-width:760px}

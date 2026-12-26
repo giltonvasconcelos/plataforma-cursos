@@ -211,7 +211,7 @@ async function viewCatalog() {
     </section>
 
     <section class="section">
-      <h2>Programas</h2>
+      <h2 id="admin-programas">Programas</h2>
       <p class="lead">Quatro programas para começar. Use as setas no computador, arraste no celular ou abra a página Programas.</p>
       ${vitrineProgramas()}
     </section>
@@ -1649,8 +1649,9 @@ async function viewCertificate(code) {
 // ---------- Autenticação ----------
 
 // ---------- Painéis por perfil (ava60): cards, perfil editável, suporte ----------
-function painelCard(img, alt, titulo, numero, desc, href, rotulo) {
-  return `<article class="card produto painel-card">${imagemLink(href, `<img class="produto-capa" src="${img}" alt="${esc(alt)}" loading="lazy" />`, rotulo, "Abrir →")}<div class="produto-corpo"><h3>${esc(titulo)}</h3>${numero !== "" ? `<p class="painel-numero">${esc(numero)}</p>` : ""}<p class="card-desc">${esc(desc)}</p><div class="spacer"></div><a class="btn" href="${href}">${esc(rotulo)}</a></div></article>`;
+function painelCard(img, alt, titulo, numero, desc, href, rotulo, rolarPara = "", extraBtn = "") {
+  const rolar = rolarPara ? ` data-rolar-para="${rolarPara}"` : "";
+  return `<article class="card produto painel-card">${imagemLink(href, `<img class="produto-capa" src="${img}" alt="${esc(alt)}" loading="lazy" />`, rotulo, "Abrir →", rolar)}<div class="produto-corpo"><h3>${esc(titulo)}</h3>${numero !== "" ? `<p class="painel-numero">${esc(numero)}</p>` : ""}<p class="card-desc">${esc(desc)}</p><div class="spacer"></div><a class="btn" href="${href}"${rolar}${extraBtn}>${esc(rotulo)}</a></div></article>`;
 }
 function perfilFormHtml(prefixo) {
   return `<form id="${prefixo}-perfil-form" class="panel painel-form">
@@ -2472,31 +2473,50 @@ async function viewAdmin() {
     return;
   }
   app.innerHTML = `<h1>Administração</h1><div id="a"><p class="muted">Carregando…</p></div>`;
+  // Fila de trabalho (ava63): erro de leitura nunca vira zero/lista vazia
+  // silenciosa; cada fonte que falha entra no aviso com tentar de novo.
+  const errosLeitura = [];
+  const registrarErro = (rotulo, error) => { if (error) errosLeitura.push({ rotulo, msg: error.message || "erro de rede" }); };
   const counts = {};
   for (const table of ["profiles", "courses", "enrollments", "leads", "payments", "organizations"]) {
-    const { count } = await supabase.from(table).select("*", { count: "exact", head: true });
+    const { count, error } = await supabase.from(table).select("*", { count: "exact", head: true });
+    registrarErro(`contagem de ${table}`, error);
     counts[table] = count ?? 0;
   }
-  const { data: seatOrders } = await supabase
+  const [supNaoLidasRes, supAbertasRes] = await Promise.all([
+    supabase.from("support_messages").select("*", { count: "exact", head: true })
+      .is("read_at", null).neq("sender_id", session.user.id),
+    supabase.from("support_conversations").select("*", { count: "exact", head: true })
+      .neq("status", "fechada"),
+  ]);
+  registrarErro("mensagens de suporte não lidas", supNaoLidasRes.error);
+  registrarErro("conversas de suporte abertas", supAbertasRes.error);
+  const supNaoLidas = supNaoLidasRes.error ? null : (supNaoLidasRes.count ?? 0);
+  const supAbertas = supAbertasRes.error ? null : (supAbertasRes.count ?? 0);
+  const { data: seatOrders, error: seatErr } = await supabase
     .from("seat_orders")
     .select("id, quantity, created_at, course:courses(title), track:tracks(title), org:organizations(name, trade_name)")
     .eq("status", "pendente")
     .order("created_at");
-  const { data: trackOrders } = await supabase
+  registrarErro("pedidos de vagas", seatErr);
+  const { data: trackOrders, error: trackOrderErr } = await supabase
     .from("track_orders")
     .select("id, amount_cents, created_at, track:tracks(title), buyer:profiles!track_orders_user_id_fkey(full_name)")
     .eq("status", "pendente")
     .order("created_at");
-  const [{ data: allTracks }, { data: allCourses }] = await Promise.all([
+  registrarErro("compras de trilhas", trackOrderErr);
+  const [{ data: allTracks, error: tracksErr }, { data: allCourses, error: coursesErr }] = await Promise.all([
     supabase.from("tracks").select("*, track_courses(count)").order("created_at", { ascending: false }),
     supabase.from("courses").select("id, title, status").order("title"),
   ]);
-  const { data: pending } = await supabase
+  registrarErro("programas/trilhas", tracksErr);
+  registrarErro("cursos", coursesErr);
+  const { data: pending, error: pendingErr } = await supabase
     .from("enrollments")
     .select("id, created_at, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)")
     .eq("status", "pendente")
     .order("created_at");
-
+  registrarErro("matrículas pendentes", pendingErr);
 
 // Regra de Gilton (24/12/2026): certificado so apos prazo minimo desde o inicio
 // (max. ~10h de estudo/dia): curso de 10h -> minimo 12h; 20h -> 48h.
@@ -2508,6 +2528,8 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     .select("id, conceito, perfil, respostas, autoavaliacoes, pratica, capacitacao, criado_em").order("criado_em", { ascending: false }).limit(1000);
   const introRes = await supabase.from("intro_conclusoes")
     .select("id, nome, email, telefone, cpf, nota, codigo, curso, carga_horas, inicio_em, criado_em").order("criado_em", { ascending: false }).limit(200);
+  registrarErro("respostas do diagnóstico", diagRes.error);
+  registrarErro("conclusões do introdutório", introRes.error);
   const perfilCampo = (perfil, chaves) => {
     if (!perfil || typeof perfil !== "object") return "";
     for (const k of Object.keys(perfil)) {
@@ -2603,11 +2625,14 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   }
 
   // Alunos matriculados e progresso (admin)
-  const { data: enrollsAll } = await supabase
+  const { data: enrollsAll, error: enrollsErr } = await supabase
     .from("enrollments")
     .select("id, user_id, course_id, status, created_at, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)")
     .order("created_at", { ascending: false });
-  let alunosHtml = '<p class="muted">Nenhuma matrícula ainda.</p>';
+  registrarErro("matrículas e progresso", enrollsErr);
+  let alunosHtml = enrollsErr
+    ? `<p class="error">Não foi possível ler as matrículas (${esc(enrollsErr.message)}). A lista abaixo pode estar incompleta.</p>`
+    : '<p class="muted">Nenhuma matrícula ainda.</p>';
   if (enrollsAll?.length) {
     const userIds = [...new Set(enrollsAll.map((e) => e.user_id))];
     const [{ data: progress }, { data: certs }, { data: attempts }, { data: allLessons }, { data: modules }] = await Promise.all([
@@ -2651,41 +2676,87 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     window.__alunosLinhas = linhas;
   }
   // Pessoas e organizações (admin): sem documento/CPF na tela.
-  const [{ data: pessoas }, { data: orgs }, { data: certCount }] = await Promise.all([
+  const [{ data: pessoas, error: pessoasErr }, { data: orgs, error: orgsErr }, { data: certCount, error: certErr }] = await Promise.all([
     supabase.from("profiles").select("id, full_name, role, school, bio, account_type, created_at").order("created_at", { ascending: false }),
     supabase.from("organizations").select("id, kind, name, trade_name, owner_id, created_at").order("created_at", { ascending: false }),
     supabase.from("certificates").select("*", { count: "exact", head: true }),
   ]);
+  registrarErro("pessoas cadastradas", pessoasErr);
+  registrarErro("instituições", orgsErr);
+  registrarErro("certificados emitidos", certErr);
   const nProf = (pessoas || []).filter((p) => p.role === "professor").length;
   const nAlunos = (pessoas || []).filter((p) => p.role === "aluno").length;
+  // Fila de trabalho: só pendência real vira card; zero some da fila.
+  const introLiberados = introRes.error ? null : (introRes.data || []).filter((r) =>
+    (Date.now() - new Date(r.inicio_em || r.criado_em).getTime()) / 3600000 >= PRAZO_CERTIFICADO_HORAS(r.carga_horas || 10)).length;
+  const introAguardando = introRes.error ? null : (introRes.data || []).length - introLiberados;
+  const nPedidos = (seatErr || trackOrderErr) ? null : (seatOrders?.length || 0) + (trackOrders?.length || 0);
+  const nRascunhos = coursesErr ? null : (allCourses || []).filter((c) => c.status === "rascunho").length;
+  const filaItens = [
+    supNaoLidas > 0 && { img: "assets/hero/hero-vantagens-ead.svg", alt: "Aluna pedindo ajuda em casa",
+      titulo: "Suporte não lido", numero: supNaoLidas,
+      desc: `${supNaoLidas} mensagem(ns) sem leitura${supAbertas !== null ? ` · ${supAbertas} conversa(s) aberta(s)` : ""}.`,
+      href: "#/suporte", rotulo: "Responder no suporte" },
+    nPedidos > 0 && { img: "assets/paginas/plano-b2b.svg", alt: "Equipe de instituição em capacitação",
+      titulo: "Pedidos aguardando", numero: nPedidos,
+      desc: `${seatOrders?.length || 0} pedido(s) de vagas · ${trackOrders?.length || 0} compra(s) de trilha.`,
+      href: "#/admin", rolarPara: seatOrders?.length ? "admin-pedidos-vagas" : "admin-compras-trilhas", rotulo: "Confirmar pedidos" },
+    !pendingErr && pending?.length > 0 && { img: "assets/hero/hero-programas.svg", alt: "Trilha de aprendizagem até o certificado",
+      titulo: "Matrículas pendentes", numero: pending.length,
+      desc: "Aguardando confirmação de pagamento para liberar o acesso.",
+      href: "#/admin", rolarPara: "admin-matriculas-pendentes", rotulo: "Confirmar matrículas" },
+    introLiberados > 0 && { img: "assets/hero/hero-ritmo-certificado.svg", alt: "Aluna com certificado verificável",
+      titulo: "Certificados prontos", numero: introLiberados,
+      desc: `Introdutório com prazo cumprido, prontos para emitir${introAguardando ? ` · ${introAguardando} aguardando prazo` : ""}.`,
+      href: "#/admin", rolarPara: "admin-intro", rotulo: "Emitir certificados" },
+    nRascunhos > 0 && { img: "assets/paginas/pagina-cursos.svg", alt: "Aluna escolhendo cursos no catálogo",
+      titulo: "Cursos em rascunho", numero: nRascunhos,
+      desc: "Fora do catálogo público; conferir na página de teste.",
+      href: "#/teste", rotulo: "Conferir rascunhos" },
+  ].filter(Boolean);
+  const totalFila = filaItens.reduce((soma, i) => soma + i.numero, 0);
+  const filaHtml = `
+    <section class="fila-admin" aria-labelledby="admin-fila">
+      <h2 id="admin-fila">Fila de trabalho${totalFila ? ` <span class="nao-lida">${totalFila}</span>` : ""}</h2>
+      ${errosLeitura.length ? `<div class="panel fila-erro" role="alert">
+        <p><strong>Parte dos dados não pôde ser lida agora</strong> — os contadores abaixo podem estar incompletos:</p>
+        <ul>${errosLeitura.map((e) => `<li>${esc(e.rotulo)}: ${esc(e.msg)}</li>`).join("")}</ul>
+        <button class="btn" type="button" onclick="location.reload()">Tentar de novo</button></div>` : ""}
+      ${filaItens.length ? `<div class="grid">${filaItens.map((i) =>
+        painelCard(i.img, i.alt, i.titulo, i.numero, i.desc, i.href, i.rotulo, i.rolarPara || "")).join("")}</div>`
+      : errosLeitura.length ? '<p class="muted">Sem pendências nas fontes que responderam; confira o aviso acima antes de considerar a fila vazia.</p>'
+      : `<div class="panel fila-limpa">${imagemLink("#/suporte", `<img class="panel-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Aluna com certificado, tudo concluído" loading="lazy" />`, "Abrir o suporte", "Ver suporte →")}
+        <h3>Tudo em dia</h3><p>Nenhuma pendência agora: suporte lido, sem pedidos, matrículas confirmadas e nenhum certificado esperando emissão.</p></div>`}
+    </section>`;
   const box = document.getElementById("a");
   box.innerHTML = `
+    ${filaHtml}
     <div class="grid">
-      ${painelCard("assets/paginas/pagina-professores.svg", "Professor gravando aula", "Professores", nProf, "Cadastrados como professor.", "#/admin", "Gerenciar pessoas")}
-      ${painelCard("assets/paginas/plano-b2b.svg", "Equipe de instituição em capacitação", "Instituições", counts.organizations, "PJ de professores e instituições.", "#/admin", "Ver instituições")}
-      ${painelCard("assets/hero/hero-todos-cursos.svg", "Alunos estudando cursos variados", "Alunos", nAlunos, "Cadastrados como aluno.", "#/admin", "Gerenciar pessoas")}
+      ${painelCard("assets/paginas/pagina-professores.svg", "Professor gravando aula", "Professores", nProf, "Cadastrados como professor.", "#/admin", "Gerenciar pessoas", "admin-pessoas", ' data-filtro-papel-card="professor"')}
+      ${painelCard("assets/paginas/plano-b2b.svg", "Equipe de instituição em capacitação", "Instituições", counts.organizations, "PJ de professores e instituições.", "#/admin", "Ver instituições", "admin-instituicoes")}
+      ${painelCard("assets/hero/hero-todos-cursos.svg", "Alunos estudando cursos variados", "Alunos", nAlunos, "Cadastrados como aluno.", "#/admin", "Gerenciar pessoas", "admin-pessoas", ' data-filtro-papel-card="aluno"')}
       ${painelCard("assets/paginas/pagina-cursos.svg", "Aluna escolhendo cursos no catálogo", "Cursos", counts.courses, "Cursos cadastrados na plataforma.", "#/cursos", "Ver catálogo")}
-      ${painelCard("assets/hero/hero-programas.svg", "Trilha de aprendizagem até o certificado", "Matrículas", counts.enrollments, "Matrículas em cursos.", "#/admin", "Ver progresso")}
+      ${painelCard("assets/hero/hero-programas.svg", "Trilha de aprendizagem até o certificado", "Matrículas", counts.enrollments, "Matrículas em cursos.", "#/admin", "Ver progresso", "admin-alunos-progresso")}
       ${painelCard("assets/hero/hero-ritmo-certificado.svg", "Aluna com certificado verificável", "Certificados", certCount?.count ?? 0, "Certificados emitidos.", "#/verificar", "Verificar certificado")}
-      ${painelCard("assets/hero/hero-vantagens-ead.svg", "Aluna pedindo ajuda em casa", "Suporte", "", "Chat com professores, instituições e alunos.", "#/suporte", "Ver suporte")}
+      ${painelCard("assets/hero/hero-vantagens-ead.svg", "Aluna pedindo ajuda em casa", "Suporte", supNaoLidas > 0 ? supNaoLidas : "", supNaoLidas > 0 ? `${supNaoLidas} mensagem(ns) não lida(s).` : "Chat com professores, instituições e alunos.", "#/suporte", "Ver suporte")}
     </div>
     <h2 id="admin-pessoas">Pessoas cadastradas</h2>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
       <input id="busca-pessoa" type="search" placeholder="Buscar por nome ou local de atuação…" style="flex:1;min-width:220px" />
       <select id="filtro-papel"><option value="">Todos os papéis</option><option value="professor">Professores</option><option value="aluno">Alunos</option><option value="admin">Administração</option></select>
     </div>
-    <div id="lista-pessoas">${(pessoas || []).map((p) => `<div class="lesson-row" data-pessoa="${esc(((p.full_name || "") + " " + (p.school || "")).toLowerCase())}" data-papel="${esc(p.role)}"><span><strong>${esc(p.full_name || "(sem nome)")}</strong>${p.school ? ` — ${esc(p.school)}` : ""}</span><span><span class="badge">${esc(p.role)}</span> <button class="btn secondary" type="button" data-ficha="${esc(p.id)}">Abrir ficha</button></span></div>`).join("") || '<p class="muted">Nenhuma pessoa cadastrada.</p>'}</div>
+    <div id="lista-pessoas">${(pessoas || []).map((p) => `<div class="lesson-row" data-pessoa="${esc(((p.full_name || "") + " " + (p.school || "")).toLowerCase())}" data-papel="${esc(p.role)}"><span><strong>${esc(p.full_name || "(sem nome)")}</strong>${p.school ? ` — ${esc(p.school)}` : ""}</span><span><span class="badge">${esc(p.role)}</span> <button class="btn secondary" type="button" data-ficha="${esc(p.id)}">Abrir ficha</button></span></div>`).join("") || (pessoasErr ? `<p class="error">Não foi possível ler as pessoas (${esc(pessoasErr.message)}).</p>` : '<p class="muted">Nenhuma pessoa cadastrada.</p>')}</div>
     <div id="ficha-pessoa"></div>
     <h2 id="admin-instituicoes">Instituições e empresas</h2>
-    <div id="lista-orgs">${(orgs || []).map((o) => `<div class="lesson-row"><span><strong>${esc(o.trade_name || o.name)}</strong> — ${esc(o.kind === "instituicao" ? "Instituição" : "Empresa de professor")}</span><span><button class="btn secondary" type="button" data-org="${o.id}">Abrir ficha</button></span></div>`).join("") || '<p class="muted">Nenhuma organização cadastrada.</p>'}</div>
+    <div id="lista-orgs">${(orgs || []).map((o) => `<div class="lesson-row"><span><strong>${esc(o.trade_name || o.name)}</strong> — ${esc(o.kind === "instituicao" ? "Instituição" : "Empresa de professor")}</span><span><button class="btn secondary" type="button" data-org="${o.id}">Abrir ficha</button></span></div>`).join("") || (orgsErr ? `<p class="error">Não foi possível ler as instituições (${esc(orgsErr.message)}).</p>` : '<p class="muted">Nenhuma organização cadastrada.</p>')}</div>
     <div id="ficha-org"></div>
-    <h2>Alunos matriculados e progresso</h2>
+    <h2 id="admin-alunos-progresso">Alunos matriculados e progresso</h2>
     ${alunosHtml}
-    <h2>Diagnóstico — respostas</h2>
+    <h2 id="admin-diagnostico">Diagnóstico — respostas</h2>
     ${diagnosticoHtml}
-    <h2>Curso introdutório — conclusões</h2>
+    <h2 id="admin-intro">Curso introdutório — conclusões</h2>
     ${introHtml}
-    <h2>Pedidos de vagas de instituições</h2>
+    <h2 id="admin-pedidos-vagas">Pedidos de vagas de instituições</h2>
     ${seatOrders?.length
       ? `<table><tr><th>Instituição</th><th>Curso/Trilha</th><th>Vagas</th><th>Data</th><th></th></tr>${seatOrders
           .map(
@@ -2693,8 +2764,8 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
             <td><button class="btn" data-seat="${o.id}">Confirmar e liberar vagas</button></td></tr>`
           )
           .join("")}</table>`
-      : '<p class="muted">Nenhum pedido de vagas pendente.</p>'}
-    <h2>Compras individuais de trilhas</h2>
+      : seatErr ? `<p class="error">Não foi possível ler os pedidos de vagas (${esc(seatErr.message)}).</p>` : '<p class="muted">Nenhum pedido de vagas pendente.</p>'}
+    <h2 id="admin-compras-trilhas">Compras individuais de trilhas</h2>
     ${trackOrders?.length
       ? `<table><tr><th>Aluno</th><th>Trilha</th><th>Valor</th><th>Data</th><th></th></tr>${trackOrders
           .map(
@@ -2702,8 +2773,8 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
             <td><button class="btn" data-trackorder="${o.id}">Confirmar pagamento</button></td></tr>`
           )
           .join("")}</table>`
-      : '<p class="muted">Nenhuma compra de trilha pendente.</p>'}
-    <h2>Matrículas aguardando confirmação</h2>
+      : trackOrderErr ? `<p class="error">Não foi possível ler as compras de trilhas (${esc(trackOrderErr.message)}).</p>` : '<p class="muted">Nenhuma compra de trilha pendente.</p>'}
+    <h2 id="admin-matriculas-pendentes">Matrículas aguardando confirmação</h2>
     ${pending?.length
       ? `<table><tr><th>Aluno</th><th>Curso</th><th>Data</th><th></th></tr>${pending
           .map(
@@ -2711,9 +2782,9 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
             <td><button class="btn" data-confirm="${p.id}">Confirmar pagamento</button></td></tr>`
           )
           .join("")}</table>`
-      : '<p class="muted">Nenhuma matrícula pendente.</p>'}
+      : pendingErr ? `<p class="error">Não foi possível ler as matrículas pendentes (${esc(pendingErr.message)}).</p>` : '<p class="muted">Nenhuma matrícula pendente.</p>'}
     <h2>Programas</h2>
-    ${allTracks?.length ? allTracks.map((t) => `<div class="lesson-row"><span><strong>${esc(t.title)}</strong> (${esc(t.slug)}) — ${t.track_courses?.[0]?.count ?? 0} curso(s) · ${money(t.price_cents || 0)}</span><span class="badge ${t.status === "publicado" ? "ok" : "warn"}">${esc(t.status)}</span></div>`).join("") : '<p class="muted">Nenhuma trilha ainda.</p>'}
+    ${tracksErr ? `<p class="error">Não foi possível ler os programas (${esc(tracksErr.message)}).</p>` : allTracks?.length ? allTracks.map((t) => `<div class="lesson-row"><span><strong>${esc(t.title)}</strong> (${esc(t.slug)}) — ${t.track_courses?.[0]?.count ?? 0} curso(s) · ${money(t.price_cents || 0)}</span><span class="badge ${t.status === "publicado" ? "ok" : "warn"}">${esc(t.status)}</span></div>`).join("") : '<p class="muted">Nenhuma trilha ainda.</p>'}
     <form id="track-form" class="panel" style="margin:12px 0">
       <h3>Nova trilha</h3>
       <label for="tr-title">Título</label><input id="tr-title" required />
@@ -2739,6 +2810,10 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
       el.style.display = okQ && (!papel || el.dataset.papel === papel) ? "" : "none";
     });
   };
+  box.querySelectorAll("[data-filtro-papel-card]").forEach((el) => el.addEventListener("click", () => {
+    const sel = document.getElementById("filtro-papel");
+    if (sel) { sel.value = el.dataset.filtroPapelCard; filtrarPessoas(); }
+  }));
   document.getElementById("busca-pessoa")?.addEventListener("input", filtrarPessoas);
   document.getElementById("filtro-papel")?.addEventListener("change", filtrarPessoas);
   box.querySelectorAll("[data-ficha]").forEach((btn) => btn.addEventListener("click", () => {
