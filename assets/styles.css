@@ -595,3 +595,13 @@ body{font-size:18px;color:#16324f}
   .footer-cols a{font-size:.8rem}
   .footer-outros nav{gap:10px 18px}
 }
+
+/* ava51: cards novos aprovados por Gilton 26/12/2026: padrao unico de card
+   programa = curso (capa-link, selo, badge, titulo, meta, descricao breve, botao) */
+.grid{align-items:stretch}
+.card.produto{height:100%}
+.card.produto .produto-corpo{flex:1}
+.card-desc{margin:0}
+.card.produto .price{margin:0}
+.programa-card .produto-meta{font-weight:700}
+@media(max-width:760px){.grid-programas{gap:18px}}
