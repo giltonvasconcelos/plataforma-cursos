@@ -45,6 +45,7 @@ main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
 a{color:#1c5d8f;font-weight:700}
 footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
 @media(max-width:480px){.hero h1{font-size:1.5rem}.card{padding:18px}}
+.imagem-link{position:relative;display:block;overflow:hidden;cursor:pointer;border-radius:18px}.imagem-link img{transition:transform .25s ease}.imagem-link:hover img,.imagem-link:focus-visible img{transform:scale(1.03)}.imagem-link:focus-visible{outline:4px solid #ffc857;outline-offset:3px}.imagem-abrir{position:absolute;right:12px;bottom:12px;background:rgba(13,43,62,.88);color:#fff;font-weight:800;font-size:.88rem;padding:7px 14px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}.imagem-link:hover .imagem-abrir,.imagem-link:focus-visible .imagem-abrir{opacity:1;transform:none}@media(hover:none){.imagem-abrir{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -63,7 +64,7 @@ footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
   <small>PROGRAMA SERVIDOR DIGITAL · DIAGNÓSTICO GRATUITO · ANÔNIMO · CERCA DE 10 MINUTOS</small>
   <h1>Transformação Digital no Serviço Público: Diagnóstico de Conhecimento</h1>
   <p>Não é uma prova: não há nota, ranking ou punição. É um diagnóstico para entendermos, juntos, onde fortalecer nossa atuação.</p>
-<img class="hero-capa" src="../assets/capas-novas/diagnostico-servidor-digital.svg" alt="Servidor respondendo ao diagnóstico no computador, com colega e mapa de habilidades" loading="lazy" />
+<a class="imagem-link" href="#app" aria-label="Começar o diagnóstico de competências digitais do servidor" style="max-width:860px;margin-top:20px"><img class="hero-capa" src="../assets/capas-novas/diagnostico-servidor-digital.svg" alt="Servidor respondendo ao diagnóstico no computador, com colega e mapa de habilidades" loading="lazy" style="margin-top:0" /><span class="imagem-abrir" aria-hidden="true">Começar o diagnóstico ↓</span></a>
 </section>
 <main id="app" aria-live="polite"></main>
 <footer>GV Plataforma de Cursos · Projeto de Extensão Curricular “Informática para Todos”</footer>

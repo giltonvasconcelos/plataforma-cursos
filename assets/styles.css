@@ -718,3 +718,27 @@ body{font-size:18px;color:#16324f}
   .pagina-hero-img{border-width:3px;border-radius:16px}
   .trilha-img{aspect-ratio:16/10}
 }
+
+/* ava59-local: imagens com links — toda imagem ilustrativa/capa clicavel,
+   com affordance (zoom leve + selo do destino) e foco visivel */
+.imagem-link{position:relative;display:block;overflow:hidden;cursor:pointer;border-radius:18px;min-width:0}
+.imagem-link img{transition:transform .25s ease}
+.imagem-link:hover img,.imagem-link:focus-visible img{transform:scale(1.03)}
+.imagem-link:focus-visible{outline:4px solid #ffc857;outline-offset:3px}
+.imagem-abrir{position:absolute;right:12px;bottom:12px;background:rgba(13,43,62,.88);color:#fff;font-weight:800;font-size:.88rem;padding:7px 14px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none;max-width:calc(100% - 24px)}
+.imagem-link:hover .imagem-abrir,.imagem-link:focus-visible .imagem-abrir{opacity:1;transform:none}
+@media(hover:none){.imagem-abrir{opacity:1;transform:none}}
+.slide .imagem-link,.pagina-hero .imagem-link{border-radius:20px}
+.curso-hero .imagem-link{border-radius:18px;position:relative;z-index:1}
+.curso-card-inscricao .imagem-link{border-radius:14px}
+.aluno-topo .imagem-link{border-radius:14px}
+.step .imagem-link{margin:-18px -18px 14px;border-radius:0}
+.step .imagem-link .step-img{width:100%;margin:0}
+.cta-band .imagem-link{width:min(520px,100%);margin:0 auto 22px;border-radius:18px}
+.cta-band .imagem-link .cta-img{width:100%;margin:0}
+.panel .imagem-link{margin-bottom:18px;border-radius:14px}
+.panel .imagem-link .panel-img{margin-bottom:0}
+.imagem-link .trilha-img{margin:0}
+a.imagem-link:has(> .trilha-img){margin:6px 0 18px;border-radius:20px}
+.ava-art .imagem-link{border-radius:12px}
+.plan-card .imagem-link,.benefit .imagem-link{border-radius:0;flex:0 0 auto}

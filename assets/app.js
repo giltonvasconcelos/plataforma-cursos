@@ -130,7 +130,7 @@ function planCard(p) {
   const capa = PLANO_CAPA[p.slug] || PLANO_CAPA.gratuito;
   const recursos = PLANO_RECURSOS[p.slug] || (p.features || []);
   return `
-    <article class="card produto plan-card"><img class="produto-capa" src="${capa[0]}" alt="${capa[1]}" loading="lazy" /><div class="produto-corpo">
+    <article class="card produto plan-card">${imagemLink("#/cadastro", `<img class="produto-capa" src="${capa[0]}" alt="${capa[1]}" loading="lazy" />`, `${PLANO_BOTAO[p.slug] || "Começar grátis"} — plano ${p.name}`, "Começar →")}<div class="produto-corpo">
       ${p.highlight ? '<span class="badge ok">Mais escolhido</span>' : ""}
       <h3>${esc(p.name)}</h3>
       <p class="price">${p.price_cents === 0 && p.audience === "b2b" ? "Sob consulta" : money(p.price_cents) + esc(p.period_label)}</p>
@@ -152,7 +152,7 @@ async function viewCatalog() {
             <p>Cursos e programas para servidores, profissionais e pessoas 60+, pelo celular ou computador.</p>
             <a class="btn light big" href="#/cursos">Ver cursos</a>
           </div>
-          <img class="slide-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Servidora, profissional e pessoa 60+ estudando no seu ritmo, uma delas com certificado" fetchpriority="high" />
+          ${imagemLink("#/cursos", `<img class="slide-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Servidora, profissional e pessoa 60+ estudando no seu ritmo, uma delas com certificado" fetchpriority="high" />`, "Ver cursos", "Ver cursos →")}
         </article>
         <article class="slide" style="background:linear-gradient(120deg,#16324f,#2e9e63)">
           <div class="slide-texto">
@@ -161,7 +161,7 @@ async function viewCatalog() {
             <p>Do introdutório gratuito aos cursos de aprofundamento, escolha pelo seu momento e pelo seu objetivo.</p>
             <a class="btn light big" href="#/cursos">Ver todos os cursos</a>
           </div>
-          <img class="slide-img" src="assets/hero/hero-todos-cursos.svg" alt="Pessoas de diferentes perfis fazendo cursos variados de tecnologia, IA, bem-estar, autonomia 60+ e saúde" loading="lazy" decoding="async" />
+          ${imagemLink("#/cursos", `<img class="slide-img" src="assets/hero/hero-todos-cursos.svg" alt="Pessoas de diferentes perfis fazendo cursos variados de tecnologia, IA, bem-estar, autonomia 60+ e saúde" loading="lazy" decoding="async" />`, "Ver todos os cursos", "Ver todos os cursos →")}
         </article>
         <article class="slide" style="background:linear-gradient(120deg,#24507e,#7a4a8c)">
           <div class="slide-texto">
@@ -170,7 +170,7 @@ async function viewCatalog() {
             <p>Servidor Digital, IA na Prática, Competências Socioemocionais, Autonomia Digital 60+ e Saúde e Cuidado.</p>
             <a class="btn light big" href="#/trilhas">Ver todos os programas</a>
           </div>
-          <img class="slide-img" src="assets/hero/hero-programas.svg" alt="Trilha de aprendizagem com cinco paradas: serviço público, IA, bem-estar, autonomia 60+ e saúde" loading="lazy" decoding="async" />
+          ${imagemLink("#/trilhas", `<img class="slide-img" src="assets/hero/hero-programas.svg" alt="Trilha de aprendizagem com cinco paradas: serviço público, IA, bem-estar, autonomia 60+ e saúde" loading="lazy" decoding="async" />`, "Ver todos os programas", "Ver todos os programas →")}
         </article>
         <article class="slide" style="background:linear-gradient(120deg,#2e9e63,#16324f)">
           <div class="slide-texto">
@@ -179,7 +179,7 @@ async function viewCatalog() {
             <p>Progresso salvo, avaliação com gabarito comentado e certificado com código de verificação.</p>
             <a class="btn light big" href="#/cadastro">Criar conta gratuita</a>
           </div>
-          <img class="slide-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna estudando em casa à noite, com progresso marcado e certificado ao lado" loading="lazy" decoding="async" />
+          ${imagemLink("#/cadastro", `<img class="slide-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna estudando em casa à noite, com progresso marcado e certificado ao lado" loading="lazy" decoding="async" />`, "Criar conta gratuita", "Criar conta gratuita →")}
         </article>
         <article class="slide" style="background:linear-gradient(120deg,#7a4a8c,#16324f)">
           <div class="slide-texto">
@@ -188,7 +188,7 @@ async function viewCatalog() {
             <p>Sala de aula pronta, turmas, questionários e certificados — comece grátis.</p>
             <a class="btn light big" href="#/planos">Ver planos</a>
           </div>
-          <img class="slide-img" src="assets/hero/hero-professores.svg" alt="Professora gravando aula e acompanhando alunos e progresso em painel" loading="lazy" decoding="async" />
+          ${imagemLink("#/planos", `<img class="slide-img" src="assets/hero/hero-professores.svg" alt="Professora gravando aula e acompanhando alunos e progresso em painel" loading="lazy" decoding="async" />`, "Ver planos para professores", "Ver planos →")}
         </article>
       </div>
       <button class="carrossel-seta anterior" aria-label="Anterior">‹</button>
@@ -303,6 +303,10 @@ const CORES_PROGRAMA = [
 function classePrograma(nome) {
   const achou = CORES_PROGRAMA.find(([re]) => re.test(nome || ""));
   return achou ? achou[1] : "prog-servidor";
+}
+// ava59-local: toda imagem ilustrativa/capa e link para o destino correspondente
+function imagemLink(href, img, rotulo, abrir = "Abrir →", extra = "") {
+  return `<a class="imagem-link" href="${href}" aria-label="${esc(rotulo)}"${extra}>${img}<span class="imagem-abrir" aria-hidden="true">${esc(abrir)}</span></a>`;
 }
 function capaLink(href, capa, titulo, selo) {
   return `<a class="capa-link" href="${href}" aria-label="Abrir a página do curso ${esc(titulo)}">
@@ -494,7 +498,7 @@ function viewCursoEmBreve(slug) {
         <p class="curso-hero-cta"><a class="btn light big" href="#/cadastro">Quero ser avisado da abertura</a>
         ${det ? `<a class="btn ghost big" href="#/modelo-aluno/${esc(c.slug)}">Ver como será a área do aluno</a>` : ""}</p>
       </div>
-      <img class="curso-hero-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />
+      ${imagemLink("#/cadastro", `<img class="curso-hero-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />`, `Quero ser avisado da abertura do curso ${c.titulo}`, "Quero ser avisado →")}
     </section>
     <div class="curso-layout ${classePrograma(c.programa)}">
       <div class="curso-main">
@@ -515,7 +519,7 @@ function viewCursoEmBreve(slug) {
         <section class="curso-secao secao-diag"><h2><span class="secao-icone" aria-hidden="true">?</span> Não sabe se este curso é para você?</h2>${diagnosticoBloco(c)}</section>
       </div>
       <aside class="curso-card-inscricao">
-        <img class="curso-card-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />
+        ${imagemLink("#/cadastro", `<img class="curso-card-capa" src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />`, `Quero ser avisado da abertura do curso ${c.titulo}`, "Quero ser avisado →")}
         <p class="curso-card-status"><span class="badge warn">Em breve</span></p>
         <ul class="curso-card-lista">
           <li><strong>${c.horas}h</strong> de carga horária</li>
@@ -541,7 +545,7 @@ function viewModeloAluno(slug) {
     <p><a href="#/curso-em-breve/${esc(c.slug)}">← Página do curso</a> · <a href="#/minha-area">Minha área</a></p>
     <div class="notice"><strong>Simulação do modelo.</strong> É assim que a área do aluno aparece depois da inscrição. O curso ainda está em breve; nada aqui matricula você.</div>
     <section class="aluno-topo">
-      <img src="${c.capa}" alt="" />
+      ${imagemLink(`#/curso-em-breve/${esc(c.slug)}`, `<img src="${c.capa}" alt="Capa do curso ${esc(c.titulo)}" />`, `Voltar à página do curso ${c.titulo}`, "Página do curso →")}
       <div>
         <p><span class="badge ok">Você está matriculado</span> <span class="badge">${esc(c.programa)}</span></p>
         <h1>${esc(c.titulo)}</h1>
@@ -614,7 +618,7 @@ async function viewCourses() {
       <h1>Todos os cursos</h1>
       <p>Organizados por programa, para você achar o curso certo sem se perder numa lista misturada.</p>
       <div class="hero-selos"><span class="hero-selo"><b>+</b> certificado verificável</span><span class="hero-selo"><b>+</b> progresso salvo</span><span class="hero-selo"><b>+</b> conta gratuita</span></div>
-      </div><img class="pagina-hero-img" src="assets/paginas/pagina-cursos.svg" alt="Aluna escolhendo cursos de vários programas no catálogo, com cenas de segurança digital, IA, bem-estar, autonomia 60+ e saúde" fetchpriority="high" />
+      </div>${imagemLink("#/cursos", `<img class="pagina-hero-img" src="assets/paginas/pagina-cursos.svg" alt="Aluna escolhendo cursos de vários programas no catálogo, com cenas de segurança digital, IA, bem-estar, autonomia 60+ e saúde" fetchpriority="high" />`, "Ver os cursos por programa", "Ver cursos ↓", ' data-rolar-para="catalogo-grupos"')}
     </section>
     <section class="section catalogo-completo"><h2>Cursos por programa</h2>
       <p class="lead">Busque pelo título ou filtre pela área. O status de cada curso está no cartão: aberto ou em breve.</p>
@@ -636,12 +640,12 @@ async function viewCourses() {
     </section>
     <section class="section"><h2>Como funciona</h2>
       <div class="steps">
-        <div class="step"><img class="step-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna criando a conta e estudando em casa, sem horário fixo" loading="lazy" /><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail, sem cartão.</p></div>
-        <div class="step"><img class="step-img" src="assets/hero/hero-todos-cursos.svg" alt="Alunos estudando cursos variados no celular, tablet e computador" loading="lazy" /><div class="num">2</div><h3>Matricule-se e estude</h3><p>Aulas, apostilas e questionários por módulo, com nota mínima 6,0 e refazer liberado.</p></div>
-        <div class="step"><img class="step-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Aluna com o certificado de conclusão ao lado do computador" loading="lazy" /><div class="num">3</div><h3>Receba o certificado</h3><p>Certificado com código que qualquer pessoa pode verificar na plataforma.</p></div>
+        <div class="step">${imagemLink("#/cadastro", `<img class="step-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna criando a conta e estudando em casa, sem horário fixo" loading="lazy" />`, "Criar sua conta gratuita", "Criar conta →")}<div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail, sem cartão.</p></div>
+        <div class="step">${imagemLink("#/cursos", `<img class="step-img" src="assets/hero/hero-todos-cursos.svg" alt="Alunos estudando cursos variados no celular, tablet e computador" loading="lazy" />`, "Ver todos os cursos para se matricular", "Ver cursos →")}<div class="num">2</div><h3>Matricule-se e estude</h3><p>Aulas, apostilas e questionários por módulo, com nota mínima 6,0 e refazer liberado.</p></div>
+        <div class="step">${imagemLink("#/verificar", `<img class="step-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Aluna com o certificado de conclusão ao lado do computador" loading="lazy" />`, "Verificar um certificado", "Verificar →")}<div class="num">3</div><h3>Receba o certificado</h3><p>Certificado com código que qualquer pessoa pode verificar na plataforma.</p></div>
       </div>
     </section>
-    <section class="cta-band"><img class="cta-img" src="assets/capas-novas/diagnostico-servidor-digital.svg" alt="Servidor respondendo ao diagnóstico de competências digitais" loading="lazy" /><h2>Não sabe por onde começar?</h2>
+    <section class="cta-band">${imagemLink("diagnostico/", `<img class="cta-img" src="assets/capas-novas/diagnostico-servidor-digital.svg" alt="Servidor respondendo ao diagnóstico de competências digitais" loading="lazy" />`, "Fazer o diagnóstico de competências digitais", "Fazer diagnóstico →")}<h2>Não sabe por onde começar?</h2>
       <p>Faça o diagnóstico gratuito de competências digitais e receba a indicação do ponto de partida.</p>
       <a class="btn light big" href="diagnostico/">Fazer o diagnóstico de competências digitais</a>
     </section>`;
@@ -802,7 +806,7 @@ function viewPrograma(slug) {
         <p class="curso-hero-cta">${pr.diag?.href ? `<a class="btn light big" href="${pr.diag.href}">${esc(pr.diag.botao)}</a>` : ""}
         <a class="btn ${pr.diag?.href ? "ghost" : "light"} big" href="#/cadastro">Quero ser avisado da abertura</a></p>
       </div>
-      <img class="curso-hero-capa" src="${pr.capa}" alt="Capa do programa ${esc(nomeCurto)}" />
+      ${imagemLink(pr.diag?.href || "#/cadastro", `<img class="curso-hero-capa" src="${pr.capa}" alt="Capa do programa ${esc(nomeCurto)}" />`, pr.diag?.href ? `${pr.diag.botao} — programa ${nomeCurto}` : `Quero ser avisado da abertura do programa ${nomeCurto}`, pr.diag?.href ? "Fazer diagnóstico →" : "Quero ser avisado →")}
     </section>
     <div class="curso-layout programa-layout ${classePrograma(pr.nome)}">
       <div class="curso-main">
@@ -820,7 +824,7 @@ function viewPrograma(slug) {
           <p><a class="btn secondary" href="diagnostico/">Fazer o diagnóstico de competências digitais</a></p></section>`}
       </div>
       <aside class="curso-card-inscricao">
-        <img class="curso-card-capa" src="${pr.capa}" alt="Capa do programa ${esc(nomeCurto)}" />
+        ${imagemLink("#/cadastro", `<img class="curso-card-capa" src="${pr.capa}" alt="Capa do programa ${esc(nomeCurto)}" />`, `Quero ser avisado da abertura do programa ${nomeCurto}`, "Quero ser avisado →")}
         <p class="curso-card-status"><span class="badge warn">${esc(pr.selo)}</span></p>
         <ul class="curso-card-lista">
           <li><strong>${esc(pr.meta)}</strong></li>
@@ -887,9 +891,9 @@ async function viewTracks() {
       <p class="eyebrow">Programas</p>
       <h1>Programas completos, do introdutório ao aprofundamento</h1>
       <p>Toque em um programa para conhecer a proposta, o percurso e os cursos. Certificado a cada curso e certificado do programa ao final.</p>
-      </div><img class="pagina-hero-img" src="assets/paginas/pagina-programas.svg" alt="Aluna subindo a trilha dos cinco programas, do introdutório ao certificado" fetchpriority="high" />
+      </div>${imagemLink("#/trilhas", `<img class="pagina-hero-img" src="assets/paginas/pagina-programas.svg" alt="Aluna subindo a trilha dos cinco programas, do introdutório ao certificado" fetchpriority="high" />`, "Ver os programas", "Ver programas ↓", ' data-rolar-para="grade-programas"')}
     </section>
-    <section class="section"><div class="grid grid-programas">${programaCards()}</div></section>`;
+    <section class="section" id="grade-programas"><div class="grid grid-programas">${programaCards()}</div></section>`;
 }
 
 async function viewTrack(slug) {
@@ -930,7 +934,7 @@ async function viewTrack(slug) {
 
   app.innerHTML = `
     <p><a href="#/trilhas">← Trilhas</a></p>
-    <img class="trilha-img" src="assets/hero/hero-programas.svg" alt="Trilha de aprendizagem com paradas até a conclusão" loading="lazy" />
+    ${imagemLink("#/trilhas", `<img class="trilha-img" src="assets/hero/hero-programas.svg" alt="Trilha de aprendizagem com paradas até a conclusão" loading="lazy" />`, "Ver todos os programas e trilhas", "Ver programas →")}
     <span class="badge ok">Trilha de aprendizagem</span>
     <h1>${esc(track.title)}</h1>
     <p class="muted">${esc(track.subtitle || "")}</p>
@@ -1096,7 +1100,7 @@ async function viewCourse(slug) {
         </div>
         <p class="curso-hero-cta">${cta}</p>
       </div>
-      <img class="curso-hero-capa" src="${ap.capa}" alt="${esc(ap.capaAlt)}" />
+      ${imagemLink(matriculado && session ? `#/sala/${esc(course.slug)}` : "#/cadastro", `<img class="curso-hero-capa" src="${ap.capa}" alt="${esc(ap.capaAlt)}" />`, matriculado && session ? `Entrar na sala de aula do curso ${course.title}` : `Criar conta gratuita e se matricular no curso ${course.title}`, matriculado && session ? "Entrar na sala →" : "Matricular-se →")}
     </section>
     <div class="curso-layout ${classePrograma(ap.programa)}">
       <div class="curso-main">
@@ -1119,7 +1123,7 @@ async function viewCourse(slug) {
         <section class="curso-secao secao-diag"><h2><span class="secao-icone" aria-hidden="true">?</span> Não sabe se este curso é para você?</h2>${diagnosticoBloco({ programa: ap.programa })}</section>
       </div>
       <aside class="curso-card-inscricao">
-        <img class="curso-card-capa" src="${ap.capa}" alt="${esc(ap.capaAlt)}" />
+        ${imagemLink(matriculado && session ? `#/sala/${esc(course.slug)}` : "#/cadastro", `<img class="curso-card-capa" src="${ap.capa}" alt="${esc(ap.capaAlt)}" />`, matriculado && session ? `Entrar na sala de aula do curso ${course.title}` : `Criar conta e se matricular no curso ${course.title}`, matriculado && session ? "Entrar na sala →" : "Matricular-se →")}
         <p class="curso-card-status"><span class="badge ok">Publicado · inscrições abertas</span></p>
         <ul class="curso-card-lista">
           ${ap.horas ? `<li><strong>${ap.horas}h</strong> de carga horária</li>` : ""}
@@ -1453,7 +1457,7 @@ async function viewClassroom(slug, lessonId) {
     main = `
       <p class="muted small">${esc(mod?.title || "")} · ${KIND_LABEL[current.kind] || current.kind} ${doneBadge}</p>
       <h2>${esc(current.title)}</h2>
-      ${art ? `<figure class="ava-art"><img src="${art.src}" alt="${esc(art.alt)}" loading="lazy" /></figure>` : ""}
+      ${art ? `<figure class="ava-art">${imagemLink(`#/curso/${esc(slug)}`, `<img src="${art.src}" alt="${esc(art.alt)}" loading="lazy" />`, "Ver a página de apresentação do curso", "Página do curso →")}</figure>` : ""}
       ${current.kind === "texto" || current.kind === "video" ? readingToolbar() : ""}
       ${body}
       ${current.kind === "texto" ? fixacaoHtml(mod?.position ?? 0, current.position) : ""}
@@ -1645,7 +1649,7 @@ async function viewCertificate(code) {
 function viewLogin() {
   app.innerHTML = `
     <form class="panel" id="login-form">
-      <img class="panel-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna voltando aos estudos em casa, no seu ritmo" loading="lazy" />
+      ${imagemLink("#/cursos", `<img class="panel-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna voltando aos estudos em casa, no seu ritmo" loading="lazy" />`, "Ver todos os cursos", "Ver cursos →")}
       <h2>Entrar</h2>
       <label for="email">E-mail</label><input id="email" type="email" required autocomplete="email" />
       <label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password" />
@@ -1700,7 +1704,7 @@ function viewNewPassword() {
 function viewSignup() {
   app.innerHTML = `
     <form class="panel" id="signup-form">
-      <img class="panel-img" src="assets/hero/hero-todos-cursos.svg" alt="Novos alunos começando cursos variados" loading="lazy" />
+      ${imagemLink("#/cursos", `<img class="panel-img" src="assets/hero/hero-todos-cursos.svg" alt="Novos alunos começando cursos variados" loading="lazy" />`, "Ver todos os cursos", "Ver cursos →")}
       <h2>Criar conta</h2>
       <label for="name">Nome completo</label><input id="name" required autocomplete="name" />
       <label for="email">E-mail</label><input id="email" type="email" required autocomplete="email" />
@@ -1770,7 +1774,7 @@ async function viewPlans() {
       <p>Crie sua escola on-line, publique cursos, matricule turmas, aplique questionários e emita certificados verificáveis — sem montar site nem contratar hospedagem.</p>
       <div class="hero-selos"><span class="hero-selo"><b>+</b> comece grátis</span><span class="hero-selo"><b>+</b> certificado verificável</span><span class="hero-selo"><b>+</b> painel de alunos</span></div>
       <div class="actions"><a class="btn light big" href="#/cadastro">Criar conta de professor</a></div>
-      </div><img class="pagina-hero-img" src="assets/paginas/pagina-professores.svg" alt="Professor gravando aula e acompanhando alunos e progresso na sala virtual" fetchpriority="high" />
+      </div>${imagemLink("#/cadastro", `<img class="pagina-hero-img" src="assets/paginas/pagina-professores.svg" alt="Professor gravando aula e acompanhando alunos e progresso na sala virtual" fetchpriority="high" />`, "Criar conta de professor", "Criar conta →")}
     </section>
     <section class="section"><h2>Escolha seu plano</h2>
       <p class="lead">Ser aluno é sempre gratuito. Os planos são para quem oferece cursos — comece pelo Gratuito e suba quando suas turmas crescerem.</p>
@@ -1778,9 +1782,9 @@ async function viewPlans() {
     </section>
     <section class="section"><h2>O que a plataforma faz por você</h2>
       <div class="grid">
-        <article class="card produto benefit"><img class="produto-capa" src="assets/paginas/plano-gratuito.svg" alt="Professora dando aula on-line para a turma na sala virtual" loading="lazy" /><div class="produto-corpo"><h3>Sala de aula pronta</h3><p>Aulas em vídeo e texto, apostilas, questionários com nota mínima e progresso por aluno.</p></div></article>
-        <article class="card produto benefit"><img class="produto-capa" src="assets/hero/hero-ritmo-certificado.svg" alt="Aluna com certificado verificável de conclusão" loading="lazy" /><div class="produto-corpo"><h3>Certificados verificáveis</h3><p>Cada certificado tem código público de verificação, com código público de verificação.</p></div></article>
-        <article class="card produto benefit"><img class="produto-capa" src="assets/paginas/plano-b2b.svg" alt="Equipe de instituição em capacitação acompanhada pela gestão" loading="lazy" /><div class="produto-corpo"><h3>Turmas e instituições</h3><p>Vagas para equipes inteiras, códigos de acesso em lote e acompanhamento de progresso.</p></div></article>
+        <article class="card produto benefit">${imagemLink("#/cadastro", `<img class="produto-capa" src="assets/paginas/plano-gratuito.svg" alt="Professora dando aula on-line para a turma na sala virtual" loading="lazy" />`, "Criar conta e conhecer a sala de aula", "Começar →")}<div class="produto-corpo"><h3>Sala de aula pronta</h3><p>Aulas em vídeo e texto, apostilas, questionários com nota mínima e progresso por aluno.</p></div></article>
+        <article class="card produto benefit">${imagemLink("#/verificar", `<img class="produto-capa" src="assets/hero/hero-ritmo-certificado.svg" alt="Aluna com certificado verificável de conclusão" loading="lazy" />`, "Verificar um certificado", "Verificar →")}<div class="produto-corpo"><h3>Certificados verificáveis</h3><p>Cada certificado tem código público de verificação, com código público de verificação.</p></div></article>
+        <article class="card produto benefit">${imagemLink("#/instituicao", `<img class="produto-capa" src="assets/paginas/plano-b2b.svg" alt="Equipe de instituição em capacitação acompanhada pela gestão" loading="lazy" />`, "Área de instituições: turmas e vagas para equipes", "Instituições →")}<div class="produto-corpo"><h3>Turmas e instituições</h3><p>Vagas para equipes inteiras, códigos de acesso em lote e acompanhamento de progresso.</p></div></article>
       </div>
     </section>`;
   const { data: plans, error } = await supabase.from("plans").select("*").eq("active", true).order("sort");
@@ -2551,7 +2555,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
 function viewVerify() {
   app.innerHTML = `
     <form class="panel" id="verify-form">
-      <img class="panel-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Certificado de conclusão com selo de verificação" loading="lazy" />
+      ${imagemLink("#/cursos", `<img class="panel-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Certificado de conclusão com selo de verificação" loading="lazy" />`, "Ver cursos com certificado verificável", "Ver cursos →")}
       <h2>Verificar certificado</h2>
       <p class="muted">Informe o código impresso no certificado para confirmar a autenticidade.</p>
       <label for="code">Código</label><input id="code" required />
@@ -2625,6 +2629,14 @@ async function init() {
   route();
 }
 
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("[data-rolar-para]");
+  if (!a) return;
+  const alvo = document.getElementById(a.dataset.rolarPara);
+  if (!alvo) return;
+  e.preventDefault();
+  alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 window.addEventListener("hashchange", route);
 init();
 
