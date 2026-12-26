@@ -50,6 +50,7 @@ function renderNav() {
     ${role === "professor" || role === "admin" ? '<a href="#/professor">Professor</a>' : ""}
     ${isInstAdmin || role === "admin" ? '<a href="#/instituicao">Instituição</a>' : ""}
     ${role !== "admin" ? '<a href="#/minha-area">Minha área</a>' : ""}
+    <a href="#/suporte">Suporte</a>
     <a href="#" id="nav-logout">Sair</a>`;
   document.getElementById("nav-logout").addEventListener("click", async (e) => {
     e.preventDefault();
@@ -1646,6 +1647,61 @@ async function viewCertificate(code) {
 }
 
 // ---------- Autenticação ----------
+
+// ---------- Painéis por perfil (ava60): cards, perfil editável, suporte ----------
+function painelCard(img, alt, titulo, numero, desc, href, rotulo) {
+  return `<article class="card produto painel-card">${imagemLink(href, `<img class="produto-capa" src="${img}" alt="${esc(alt)}" loading="lazy" />`, rotulo, "Abrir →")}<div class="produto-corpo"><h3>${esc(titulo)}</h3>${numero !== "" ? `<p class="painel-numero">${esc(numero)}</p>` : ""}<p class="card-desc">${esc(desc)}</p><div class="spacer"></div><a class="btn" href="${href}">${esc(rotulo)}</a></div></article>`;
+}
+function perfilFormHtml(prefixo) {
+  return `<form id="${prefixo}-perfil-form" class="panel painel-form">
+    <h3>Meus dados</h3>
+    <label for="${prefixo}-nome">Nome completo</label>
+    <input id="${prefixo}-nome" value="${esc(profile?.full_name || "")}" autocomplete="name" required />
+    <label for="${prefixo}-email">E-mail de acesso (não editável aqui)</label>
+    <input id="${prefixo}-email" value="${esc(session?.user?.email || "")}" disabled />
+    <label for="${prefixo}-escola">Escola / órgão / local de atuação</label>
+    <input id="${prefixo}-escola" value="${esc(profile?.school || "")}" />
+    <label for="${prefixo}-bio">Sobre você (aparece para alunos, se você for professor)</label>
+    <textarea id="${prefixo}-bio" rows="3">${esc(profile?.bio || "")}</textarea>
+    <button class="btn" type="submit">Salvar meus dados</button>
+    <p class="muted">Papel da conta: <strong>${esc(profile?.role || "aluno")}</strong>. Troca de papel e de e-mail de acesso só pela administração, a seu pedido.</p>
+    <p id="${prefixo}-perfil-msg"></p></form>`;
+}
+function bindPerfilForm(prefixo) {
+  document.getElementById(`${prefixo}-perfil-form`)?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById(`${prefixo}-perfil-msg`);
+    const dados = {
+      full_name: document.getElementById(`${prefixo}-nome`).value.trim(),
+      school: document.getElementById(`${prefixo}-escola`).value.trim(),
+      bio: document.getElementById(`${prefixo}-bio`).value.trim(),
+    };
+    if (!dados.full_name) return (msg.innerHTML = `<span class="error">Informe seu nome.</span>`);
+    const { data, error } = await supabase.from("profiles").update(dados).eq("id", session.user.id).select().single();
+    if (error) return (msg.innerHTML = `<span class="error">${esc(error.message)}</span>`);
+    profile = data; renderNav();
+    msg.innerHTML = `<span class="success">Dados salvos.</span>`;
+  });
+}
+function viewSuporte() {
+  if (!session) return (location.hash = "#/entrar");
+  const role = profile?.role || "aluno";
+  const canais = role === "admin"
+    ? [["Professores", "Mensagens de professores para a administração.", "assets/paginas/pagina-professores.svg"],
+       ["Instituições", "Mensagens de instituições para a administração.", "assets/paginas/plano-b2b.svg"],
+       ["Alunos", "Mensagens de alunos para a administração.", "assets/hero/hero-todos-cursos.svg"]]
+    : role === "professor"
+    ? [["Alunos dos meus cursos", "Mensagens dos alunos matriculados nos seus cursos.", "assets/paginas/plano-essencial.svg"],
+       ["Administração", "Fale com a administração da plataforma.", "assets/hero/hero-professores.svg"]]
+    : [["Professor do curso", "Dúvida sobre a matéria: fale com o professor do curso.", "assets/paginas/plano-gratuito.svg"],
+       ["Administração", "Acesso, matrícula ou certificado: fale com a administração.", "assets/hero/hero-vantagens-ead.svg"]];
+  app.innerHTML = `<h1>Suporte</h1>
+    <p class="lead">Chat de suporte em preparação: a conversa ficará registrada aqui, por pessoa e por curso, sem expor seu e-mail. Enquanto ele não abre, use a ajuda guiada no botão “Precisa de ajuda?”.</p>
+    <div class="grid">${canais.map(([t, d, img]) => painelCard(img, `Ilustração do canal ${t}`, t, "", d, "#/suporte", "Em breve")).join("")}</div>
+    <div class="panel painel-form"><h3>Antes de enviar</h3>
+    <p>Não envie senha, código de verificação nem documento. A administração nunca pede sua senha: redefinição de senha só pelo link enviado ao seu e-mail, quando você solicitar.</p></div>`;
+}
+
 function viewLogin() {
   app.innerHTML = `
     <form class="panel" id="login-form">
@@ -1829,12 +1885,18 @@ async function viewMyArea() {
   }
   const box = document.getElementById("my");
   box.innerHTML = `
+    <div class="grid">
+      ${painelCard("assets/hero/hero-todos-cursos.svg", "Alunos estudando cursos variados", "Meus cursos", enrollments?.length || 0, "Continue de onde parou, na sala de aula.", "#/minha-area", "Ver meus cursos")}
+      ${painelCard("assets/hero/hero-ritmo-certificado.svg", "Aluna com certificado de conclusão", "Meus certificados", certs?.length || 0, "Certificados emitidos, com código de verificação.", "#/minha-area", "Ver certificados")}
+      ${painelCard("assets/hero/hero-vantagens-ead.svg", "Aluna estudando em casa e pedindo ajuda", "Suporte", "", "Professor do curso ou administração.", "#/suporte", "Pedir ajuda")}
+      ${painelCard("assets/paginas/pagina-cursos.svg", "Aluna escolhendo cursos no catálogo", "Novos cursos", "", "Veja o catálogo completo por programa.", "#/cursos", "Ver catálogo")}
+    </div>
     ${tracksHtml}
-    <h2>Meus cursos</h2>
+    <h2 id="meus-cursos">Meus cursos</h2>
     ${enrollments?.length
       ? enrollments.map((e) => `<div class="lesson-row"><span>${esc(e.course?.title || "Curso")}</span><span>${e.status === "ativa" && e.course?.slug ? `<a class="btn" href="#/sala/${esc(e.course.slug)}">Entrar na sala de aula</a> ` : ""}<span class="badge ${e.status === "ativa" ? "ok" : "warn"}">${esc(e.status)}</span></span></div>`).join("")
       : '<p class="muted">Você ainda não está matriculado em nenhum curso. <a href="#/">Ver catálogo</a></p>'}
-    <h2>Meus certificados</h2>
+    <h2 id="meus-certificados">Meus certificados</h2>
     ${certs?.length
       ? certs.map((c) => `<div class="lesson-row"><span>${esc(c.course?.title || "")}</span><span><a class="btn secondary" href="#/certificado/${esc(c.code)}">Ver certificado</a> <span class="badge">Código ${esc(c.code)}</span></span></div>`).join("")
       : '<p class="muted">Nenhum certificado ainda. Conclua um curso para emitir o seu.</p>'}
@@ -1845,7 +1907,8 @@ async function viewMyArea() {
       <button class="btn" type="submit">Usar código e me matricular</button>
       <p id="code-msg"></p>
     </form>
-    <h2>Minha conta</h2>
+    <h2 id="minha-conta">Minha conta</h2>
+    ${perfilFormHtml("aluno")}
     <form id="pass-form" class="panel" style="margin:12px 0">
       <label for="change-pass">Alterar senha (mínimo 8 caracteres)</label>
       <input id="change-pass" type="password" minlength="8" autocomplete="new-password" />
@@ -1853,6 +1916,7 @@ async function viewMyArea() {
       <p id="pass-msg"></p>
     </form>
     `;
+  bindPerfilForm("aluno");
   document.getElementById("pass-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const p = document.getElementById("change-pass").value;
@@ -1893,6 +1957,10 @@ async function viewTeacher() {
     supabase.from("courses").select("*").eq("owner_id", session.user.id).order("created_at", { ascending: false }),
     supabase.from("subscriptions").select("*, plan:plans(name)").eq("user_id", session.user.id).order("created_at", { ascending: false }),
   ]);
+  const courseIds = (courses || []).map((c) => c.id);
+  const { data: myStudents } = courseIds.length
+    ? await supabase.from("enrollments").select("id, status, created_at, course:courses(title), student:profiles!enrollments_user_id_fkey(full_name)").in("course_id", courseIds).order("created_at", { ascending: false })
+    : { data: [] };
   const box = document.getElementById("t");
   const company = myOrgs.find((m) => m.org?.kind === "empresa_professor" && m.role === "admin");
   let companyHtml = "";
@@ -1934,12 +2002,25 @@ async function viewTeacher() {
   box.innerHTML = `
     <p><span class="badge">Plano: ${esc(subs?.[0]?.plan?.name || "Professor Gratuito")}</span>
        <span class="badge">${esc(subs?.[0]?.status || "gratuito")}</span></p>
-    <h2>Meus cursos</h2>
+    <div class="grid">
+      ${painelCard("assets/paginas/pagina-professores.svg", "Professor gravando aula", "Meus cursos", courses?.length || 0, "Cursos que você oferece na plataforma.", "#/professor", "Ver meus cursos")}
+      ${painelCard("assets/paginas/plano-essencial.svg", "Professor acompanhando turmas e progresso", "Meus alunos", myStudents?.length || 0, "Matrículas nos seus cursos.", "#/professor", "Ver alunos")}
+      ${painelCard("assets/hero/hero-professores.svg", "Professora acompanhando alunos no painel", "Suporte", "", "Alunos dos seus cursos e administração.", "#/suporte", "Abrir suporte")}
+      ${painelCard("assets/paginas/plano-pro.svg", "Professora gravando aula para muitos alunos", "Planos", "", "Limites e recursos do seu plano.", "#/planos", "Ver planos")}
+    </div>
+    <h2 id="prof-cursos">Meus cursos</h2>
     ${courses?.length
-      ? courses.map((c) => `<div class="lesson-row"><span>${esc(c.title)}</span><span class="badge ${c.status === "publicado" ? "ok" : "warn"}">${esc(c.status)}</span></div>`).join("")
+      ? `<div class="grid">${courses.map((c) => painelCard(c.cover_url || "assets/paginas/pagina-professores.svg", `Capa do curso ${c.title}`, c.title, "", `Status: ${c.status}`, `#/curso/${esc(c.slug)}`, "Ver página do curso")).join("")}</div>`
       : '<p class="muted">Nenhum curso ainda.</p>'}
+    <h2 id="prof-alunos">Meus alunos</h2>
+    ${myStudents?.length
+      ? myStudents.map((e) => `<div class="lesson-row"><span>${esc(e.student?.full_name || "Aluno")} — ${esc(e.course?.title || "")}</span><span class="badge ${e.status === "ativa" ? "ok" : "warn"}">${esc(e.status)}</span></div>`).join("")
+      : '<p class="muted">Nenhuma matrícula nos seus cursos ainda.</p>'}
+    <h2>Meu perfil de professor</h2>
+    ${perfilFormHtml("prof")}
     ${companyHtml}
     <p class="muted">O editor completo de cursos, módulos, aulas e questionários chega na etapa 2.1. Por enquanto, os cursos são criados pela administração.</p>`;
+  bindPerfilForm("prof");
   document.getElementById("team-invite")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("team-email").value.trim();
@@ -2033,7 +2114,8 @@ async function viewInstitution() {
     };
     progressHtml = enrolls.map((e) => {
       const total = lessonsOfCourse(e.course_id) || 0;
-      const done = (progress || []).filter((p) => p.user_id === e.user_id).length;
+      const idsCurso = new Set((allLessons || []).filter((l) => (modules || []).some((m) => m.id === l.module_id && m.course_id === e.course_id)).map((l) => l.id));
+      const done = (progress || []).filter((p) => p.user_id === e.user_id && idsCurso.has(p.lesson_id)).length;
       const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
       const cert = (certs || []).find((c) => c.user_id === e.user_id && c.course_id === e.course_id);
       return `<div class="lesson-row"><span>${esc(e.student?.full_name || "")} — ${esc(e.course?.title || "")}</span>
@@ -2043,7 +2125,12 @@ async function viewInstitution() {
 
   const box = document.getElementById("inst");
   box.innerHTML = `
-    <h2>Vagas (assentos) — cursos e trilhas</h2>
+    <div class="grid">
+      ${painelCard("assets/paginas/plano-b2b.svg", "Equipe em capacitação acompanhada pela gestão", "Vagas", (seats || []).reduce((a, s2) => a + s2.total, 0) + (trackSeats || []).reduce((a, s2) => a + s2.total, 0), "Assentos de cursos e trilhas.", "#/instituicao", "Ver vagas")}
+      ${painelCard("assets/hero/hero-todos-cursos.svg", "Profissionais estudando cursos variados", "Profissionais", enrolls?.length || 0, "Matrículas da sua equipe.", "#/instituicao", "Ver progresso")}
+      ${painelCard("assets/hero/hero-ritmo-certificado.svg", "Profissional com certificado", "Suporte", "", "Fale com a administração.", "#/suporte", "Abrir suporte")}
+    </div>
+    <h2 id="inst-vagas">Vagas (assentos) — cursos e trilhas</h2>
     ${seats?.length ? seats.map((s) => `<div class="lesson-row"><span>${esc(s.course?.title || "")}</span><span class="badge ${s.total - usedBy(s.course_id) > 0 ? "ok" : "warn"}">${usedBy(s.course_id)} de ${s.total} vagas usadas</span></div>`).join("") : ""}
     ${trackSeats?.length ? trackSeats.map((s) => `<div class="lesson-row"><span>Trilha: ${esc(s.track?.title || "")}</span><span class="badge ${s.total - trackUsedBy(s.track_id) > 0 ? "ok" : "warn"}">${trackUsedBy(s.track_id)} de ${s.total} vagas usadas</span></div>`).join("") : ""}
     ${!seats?.length && !trackSeats?.length ? '<p class="muted">Nenhuma vaga ainda. Solicite vagas abaixo para começar.</p>' : ""}
@@ -2307,16 +2394,35 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
       </table></div>`;
     window.__alunosLinhas = linhas;
   }
+  // Pessoas e organizações (admin): sem documento/CPF na tela.
+  const [{ data: pessoas }, { data: orgs }, { data: certCount }] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, role, school, bio, account_type, created_at").order("created_at", { ascending: false }),
+    supabase.from("organizations").select("id, kind, name, trade_name, owner_id, created_at").order("created_at", { ascending: false }),
+    supabase.from("certificates").select("*", { count: "exact", head: true }),
+  ]);
+  const nProf = (pessoas || []).filter((p) => p.role === "professor").length;
+  const nAlunos = (pessoas || []).filter((p) => p.role === "aluno").length;
   const box = document.getElementById("a");
   box.innerHTML = `
     <div class="grid">
-      <article class="card"><h3>${counts.profiles}</h3><p class="meta">usuários</p></article>
-      <article class="card"><h3>${counts.courses}</h3><p class="meta">cursos</p></article>
-      <article class="card"><h3>${counts.enrollments}</h3><p class="meta">matrículas</p></article>
-      <article class="card"><h3>${counts.leads}</h3><p class="meta">interessados (leads)</p></article>
-      <article class="card"><h3>${counts.payments}</h3><p class="meta">pagamentos</p></article>
-      <article class="card"><h3>${counts.organizations}</h3><p class="meta">organizações (PJ/instituições)</p></article>
+      ${painelCard("assets/paginas/pagina-professores.svg", "Professor gravando aula", "Professores", nProf, "Cadastrados como professor.", "#/admin", "Gerenciar pessoas")}
+      ${painelCard("assets/paginas/plano-b2b.svg", "Equipe de instituição em capacitação", "Instituições", counts.organizations, "PJ de professores e instituições.", "#/admin", "Ver instituições")}
+      ${painelCard("assets/hero/hero-todos-cursos.svg", "Alunos estudando cursos variados", "Alunos", nAlunos, "Cadastrados como aluno.", "#/admin", "Gerenciar pessoas")}
+      ${painelCard("assets/paginas/pagina-cursos.svg", "Aluna escolhendo cursos no catálogo", "Cursos", counts.courses, "Cursos cadastrados na plataforma.", "#/cursos", "Ver catálogo")}
+      ${painelCard("assets/hero/hero-programas.svg", "Trilha de aprendizagem até o certificado", "Matrículas", counts.enrollments, "Matrículas em cursos.", "#/admin", "Ver progresso")}
+      ${painelCard("assets/hero/hero-ritmo-certificado.svg", "Aluna com certificado verificável", "Certificados", certCount?.count ?? 0, "Certificados emitidos.", "#/verificar", "Verificar certificado")}
+      ${painelCard("assets/hero/hero-vantagens-ead.svg", "Aluna pedindo ajuda em casa", "Suporte", "", "Chat professor/instituição/aluno — em preparação.", "#/suporte", "Ver suporte")}
     </div>
+    <h2 id="admin-pessoas">Pessoas cadastradas</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
+      <input id="busca-pessoa" type="search" placeholder="Buscar por nome ou local de atuação…" style="flex:1;min-width:220px" />
+      <select id="filtro-papel"><option value="">Todos os papéis</option><option value="professor">Professores</option><option value="aluno">Alunos</option><option value="admin">Administração</option></select>
+    </div>
+    <div id="lista-pessoas">${(pessoas || []).map((p) => `<div class="lesson-row" data-pessoa="${esc(((p.full_name || "") + " " + (p.school || "")).toLowerCase())}" data-papel="${esc(p.role)}"><span><strong>${esc(p.full_name || "(sem nome)")}</strong>${p.school ? ` — ${esc(p.school)}` : ""}</span><span><span class="badge">${esc(p.role)}</span> <button class="btn secondary" type="button" data-ficha="${esc(p.id)}">Abrir ficha</button></span></div>`).join("") || '<p class="muted">Nenhuma pessoa cadastrada.</p>'}</div>
+    <div id="ficha-pessoa"></div>
+    <h2 id="admin-instituicoes">Instituições e empresas</h2>
+    <div id="lista-orgs">${(orgs || []).map((o) => `<div class="lesson-row"><span><strong>${esc(o.trade_name || o.name)}</strong> — ${esc(o.kind === "instituicao" ? "Instituição" : "Empresa de professor")}</span><span><button class="btn secondary" type="button" data-org="${o.id}">Abrir ficha</button></span></div>`).join("") || '<p class="muted">Nenhuma organização cadastrada.</p>'}</div>
+    <div id="ficha-org"></div>
     <h2>Alunos matriculados e progresso</h2>
     ${alunosHtml}
     <h2>Diagnóstico — respostas</h2>
@@ -2366,6 +2472,82 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
       <p id="tr-msg"></p>
     </form>
     <p class="muted">Gestão completa (planos, professores, relatórios) chega na etapa 2.2.</p>`;
+
+  // Ficha de pessoa (admin): editar dados e reset só a pedido da pessoa.
+  const pessoasPorId = new Map((pessoas || []).map((p) => [p.id, p]));
+  const filtrarPessoas = () => {
+    const q = (document.getElementById("busca-pessoa")?.value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const papel = document.getElementById("filtro-papel")?.value || "";
+    document.querySelectorAll("#lista-pessoas [data-pessoa]").forEach((el) => {
+      const okQ = el.dataset.pessoa.normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q);
+      el.style.display = okQ && (!papel || el.dataset.papel === papel) ? "" : "none";
+    });
+  };
+  document.getElementById("busca-pessoa")?.addEventListener("input", filtrarPessoas);
+  document.getElementById("filtro-papel")?.addEventListener("change", filtrarPessoas);
+  box.querySelectorAll("[data-ficha]").forEach((btn) => btn.addEventListener("click", () => {
+    const p = pessoasPorId.get(btn.dataset.ficha); if (!p) return;
+    const alvo = document.getElementById("ficha-pessoa");
+    alvo.innerHTML = `<form id="ficha-form" class="panel painel-form">
+      <h3>Ficha — ${esc(p.full_name || "(sem nome)")}</h3>
+      <p class="muted">Cadastro em ${new Date(p.created_at).toLocaleDateString("pt-BR")} · conta ${esc(p.account_type || "pf")}. Senha nunca aparece aqui.</p>
+      <label for="f-nome">Nome completo</label><input id="f-nome" value="${esc(p.full_name || "")}" required />
+      <label for="f-escola">Escola / órgão / local de atuação</label><input id="f-escola" value="${esc(p.school || "")}" />
+      <label for="f-bio">Sobre (bio)</label><textarea id="f-bio" rows="3">${esc(p.bio || "")}</textarea>
+      <label for="f-papel">Papel</label>
+      <select id="f-papel">${["aluno", "professor", "admin"].map((r) => `<option value="${r}" ${p.role === r ? "selected" : ""}>${r}</option>`).join("")}</select>
+      <button class="btn" type="submit">Salvar alterações</button>
+      <p id="f-msg"></p>
+      <hr />
+      <h4>Redefinir senha — só quando a pessoa solicitar</h4>
+      <p class="muted">O link vai para o e-mail cadastrado e só a pessoa define a nova senha. Você não vê nem escolhe a senha dela. Confirme o e-mail com a pessoa antes de enviar.</p>
+      <label for="f-email-reset">E-mail cadastrado da pessoa</label><input id="f-email-reset" type="email" autocomplete="off" />
+      <label style="font-weight:normal"><input type="checkbox" id="f-reset-pedido" /> A pessoa solicitou a redefinição agora</label>
+      <button class="btn secondary" type="button" id="f-reset">Enviar link de redefinição</button>
+      <p id="f-reset-msg"></p></form>`;
+    alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("ficha-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("f-msg");
+      const papel = document.getElementById("f-papel").value;
+      if (p.id === session.user.id && papel !== "admin") return (msg.innerHTML = `<span class="error">Você não pode retirar o próprio acesso de administração por aqui.</span>`);
+      const { error } = await supabase.from("profiles").update({
+        full_name: document.getElementById("f-nome").value.trim(),
+        school: document.getElementById("f-escola").value.trim(),
+        bio: document.getElementById("f-bio").value.trim(),
+        role: papel,
+      }).eq("id", p.id);
+      msg.innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Ficha atualizada. Recarregue a página para ver a lista nova.</span>`;
+    });
+    document.getElementById("f-reset").addEventListener("click", async () => {
+      const msg = document.getElementById("f-reset-msg");
+      const email = document.getElementById("f-email-reset").value.trim();
+      if (!document.getElementById("f-reset-pedido").checked) return (msg.innerHTML = `<span class="error">Marque que a pessoa solicitou. Reset só a pedido dela.</span>`);
+      if (!email) return (msg.innerHTML = `<span class="error">Informe o e-mail cadastrado, confirmado com a pessoa.</span>`);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      msg.innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Link enviado para o e-mail cadastrado. Só a pessoa define a nova senha.</span>`;
+    });
+  }));
+  const orgsPorId = new Map((orgs || []).map((o) => [String(o.id), o]));
+  box.querySelectorAll("[data-org]").forEach((btn) => btn.addEventListener("click", () => {
+    const o = orgsPorId.get(btn.dataset.org); if (!o) return;
+    const alvo = document.getElementById("ficha-org");
+    alvo.innerHTML = `<form id="org-form" class="panel painel-form">
+      <h3>Ficha — ${esc(o.trade_name || o.name)}</h3>
+      <p class="muted">${esc(o.kind === "instituicao" ? "Instituição" : "Empresa de professor")} · cadastro em ${new Date(o.created_at).toLocaleDateString("pt-BR")}. CNPJ não é exibido nesta tela.</p>
+      <label for="o-nome">Razão social / nome do órgão</label><input id="o-nome" value="${esc(o.name || "")}" required />
+      <label for="o-fantasia">Nome de exibição</label><input id="o-fantasia" value="${esc(o.trade_name || "")}" />
+      <button class="btn" type="submit">Salvar alterações</button><p id="o-msg"></p></form>`;
+    alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("org-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await supabase.from("organizations").update({
+        name: document.getElementById("o-nome").value.trim(),
+        trade_name: document.getElementById("o-fantasia").value.trim(),
+      }).eq("id", o.id);
+      document.getElementById("o-msg").innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Ficha atualizada.</span>`;
+    });
+  }));
   const busca = document.getElementById("busca-aluno");
   if (busca) busca.addEventListener("input", () => {
     const q = busca.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -2605,6 +2787,7 @@ function route() {
     case "professor": return viewTeacher();
     case "instituicao": return viewInstitution();
     case "admin": return viewAdmin();
+    case "suporte": return viewSuporte();
     case "verificar": return configured ? viewVerify() : viewCatalog();
     default: return viewCatalog();
   }

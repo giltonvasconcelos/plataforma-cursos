@@ -742,3 +742,16 @@ body{font-size:18px;color:#16324f}
 a.imagem-link:has(> .trilha-img){margin:6px 0 18px;border-radius:20px}
 .ava-art .imagem-link{border-radius:12px}
 .plan-card .imagem-link,.benefit .imagem-link{border-radius:0;flex:0 0 auto}
+
+/* ava60 — painéis por perfil: cards, ficha, suporte */
+.painel-card .painel-numero{font-size:2rem;font-weight:900;color:var(--azul,#16324f);margin:4px 0}
+.painel-form{max-width:760px;margin:14px 0}
+.painel-form hr{border:0;border-top:2px solid #d7e4f2;margin:18px 0}
+h2[id]{scroll-margin-top:90px}
+.chat-suporte{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+.chat-lista,.chat-conversa{background:#fff;border:2px solid #c9d8ea;border-radius:18px;padding:16px}
+.chat-item{display:flex;justify-content:space-between;gap:10px;padding:12px;border-radius:12px;border:1.5px solid #d7e4f2;margin-bottom:10px}
+.chat-balao{max-width:78%;padding:12px 14px;border-radius:16px;margin:10px 0;background:#eef4fb;color:#16324f}
+.chat-balao.eu{margin-left:auto;background:linear-gradient(120deg,#24507e,#2e9e63);color:#fff}
+.nao-lida{background:#c0392b;color:#fff;border-radius:999px;padding:2px 9px;font-weight:900}
+@media(max-width:760px){.chat-suporte{grid-template-columns:1fr}.chat-balao{max-width:92%}}
