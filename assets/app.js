@@ -1683,23 +1683,277 @@ function bindPerfilForm(prefixo) {
     msg.innerHTML = `<span class="success">Dados salvos.</span>`;
   });
 }
-function viewSuporte() {
+// ---------- Suporte ligado ao chat (ava62) ----------
+// Banco aplicado em 26/12/2026: support_conversations/support_messages com
+// RLS por participante. A tela só pede o que a RLS deixa ver: terceiro não
+// enxerga conversa alheia; aluno só abre p/ professor de curso com matrícula
+// ativa; instituição pelo org; fechada só admin reabre; mensagem não edita.
+const SUPORTE_CANAL = {
+  professor_admin: ["Professor → Administração", "assets/paginas/pagina-professores.svg"],
+  instituicao_admin: ["Instituição → Administração", "assets/paginas/plano-b2b.svg"],
+  aluno_professor: ["Aluno → Professor do curso", "assets/paginas/plano-gratuito.svg"],
+  aluno_admin: ["Aluno → Administração", "assets/hero/hero-vantagens-ead.svg"],
+};
+const SUPORTE_STATUS = { aberta: "Aberta", respondida: "Respondida", fechada: "Fechada" };
+const fmtDataHora = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+
+async function carregarConversasSuporte() {
+  const { data: convs, error } = await supabase.from("support_conversations")
+    .select("*").order("last_message_at", { ascending: false });
+  if (error) throw error;
+  const lista = convs || [];
+  const ids = [...new Set(lista.flatMap((c) => [c.requester_id, c.assignee_id]).filter(Boolean))];
+  const cursoIds = [...new Set(lista.map((c) => c.course_id).filter(Boolean))];
+  const orgIds = [...new Set(lista.map((c) => c.org_id).filter(Boolean))];
+  const [perfis, cursos, orgs, naoLidas, alunos] = await Promise.all([
+    ids.length ? supabase.from("profiles").select("id, full_name, role").in("id", ids) : { data: [] },
+    cursoIds.length ? supabase.from("courses").select("id, title").in("id", cursoIds) : { data: [] },
+    orgIds.length ? supabase.from("organizations").select("id, name, trade_name").in("id", orgIds) : { data: [] },
+    supabase.from("support_messages").select("conversation_id")
+      .is("read_at", null).neq("sender_id", session.user.id),
+    profile?.role === "professor" ? supabase.rpc("my_student_names") : { data: [] },
+  ]);
+  const nome = Object.fromEntries((perfis.data || []).map((x) => [x.id, x.full_name]));
+  (alunos.data || []).forEach((x) => { if (x.full_name) nome[x.user_id] = x.full_name; });
+  const curso = Object.fromEntries((cursos.data || []).map((x) => [x.id, x.title]));
+  const org = Object.fromEntries((orgs.data || []).map((x) => [x.id, x.trade_name || x.name]));
+  const naoLida = {};
+  (naoLidas.data || []).forEach((m) => { naoLida[m.conversation_id] = (naoLida[m.conversation_id] || 0) + 1; });
+  return lista.map((c) => ({ ...c, naoLidas: naoLida[c.id] || 0,
+    solicitante: nome[c.requester_id] || "Participante",
+    destinatario: c.assignee_id ? (nome[c.assignee_id] || "Professor do curso") : "Administração",
+    cursoTitulo: curso[c.course_id] || "", orgNome: org[c.org_id] || "" }));
+}
+
+async function canaisSuporte() {
+  const role = profile?.role || "aluno";
+  const canais = [];
+  if (role === "aluno") {
+    const { data } = await supabase.from("enrollments")
+      .select("course:courses(id, title, owner_id)")
+      .eq("user_id", session.user.id).eq("status", "ativa");
+    const cursos = (data || []).map((e) => e.course).filter((c) => c?.owner_id);
+    canais.push({ kind: "aluno_professor", titulo: "Professor do curso",
+      desc: cursos.length ? "Dúvida sobre a matéria: fale com o professor do curso em que você está matriculado."
+        : "Você ainda não tem matrícula ativa: este canal abre quando estiver matriculado num curso.",
+      img: "assets/paginas/plano-gratuito.svg",
+      contextoLabel: "Curso", contexto: cursos.map((c) => ({ value: c.id, label: c.title, assignee: c.owner_id })) });
+    canais.push({ kind: "aluno_admin", titulo: "Administração",
+      desc: "Acesso, matrícula ou certificado: fale com a administração.",
+      img: "assets/hero/hero-vantagens-ead.svg", contexto: [] });
+  }
+  if (role === "professor") canais.push({ kind: "professor_admin", titulo: "Administração",
+    desc: "Fale com a administração da plataforma. Alunos dos seus cursos aparecem nas conversas abaixo.",
+    img: "assets/hero/hero-professores.svg", contexto: [] });
+  const orgsAdmin = myOrgs.filter((m) => m.role === "admin" && m.org);
+  if (orgsAdmin.length && role !== "admin") canais.push({ kind: "instituicao_admin", titulo: "Administração (instituição)",
+    desc: "Fale com a administração em nome da sua instituição.",
+    img: "assets/paginas/plano-b2b.svg", contextoLabel: "Instituição",
+    contexto: orgsAdmin.map((m) => ({ value: m.org_id, label: m.org.trade_name || m.org.name })) });
+  return canais;
+}
+
+async function viewSuporte(param, sub) {
+  if (!session) return (location.hash = "#/entrar");
+  if (param === "conversa" && sub) return viewConversaSuporte(sub);
+  const role = profile?.role || "aluno";
+  app.innerHTML = `<h1>Suporte</h1><p class="muted">Carregando conversas…</p>`;
+  let conversas, canais;
+  try {
+    [conversas, canais] = await Promise.all([carregarConversasSuporte(), canaisSuporte()]);
+  } catch (e) {
+    app.innerHTML = `<h1>Suporte</h1><div class="panel"><h2>Não foi possível carregar</h2>
+      <p class="error">${esc(e.message || "Erro de rede.")}</p>
+      <p>Nada foi enviado. Confira sua conexão e tente de novo.</p>
+      <button class="btn" onclick="location.reload()">Tentar de novo</button></div>`;
+    return;
+  }
+  const cardConversa = (c) => {
+    const [canalLabel, img] = SUPORTE_CANAL[c.kind] || [c.kind, "assets/hero/hero-vantagens-ead.svg"];
+    const quem = c.requester_id === session.user.id ? `Para: ${c.destinatario}` : `De: ${c.solicitante}`;
+    const extra = [c.cursoTitulo, c.orgNome].filter(Boolean).join(" · ");
+    return painelCard(img, `Ilustração do canal ${canalLabel}`,
+      c.subject || "(sem assunto)",
+      c.naoLidas ? `${c.naoLidas} não lida${c.naoLidas > 1 ? "s" : ""}` : "",
+      `${canalLabel} · ${SUPORTE_STATUS[c.status] || c.status} · ${quem}${extra ? " · " + extra : ""} · última mensagem ${fmtDataHora(c.last_message_at)}`,
+      `#/suporte/conversa/${c.id}`, "Abrir conversa");
+  };
+  const filtrosAdmin = role === "admin" ? `<div class="panel painel-form"><h3>Filtrar conversas</h3>
+    <label for="sup-filtro-canal">Canal</label>
+    <select id="sup-filtro-canal"><option value="">Todos os canais</option>
+      ${Object.entries(SUPORTE_CANAL).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>
+    <label for="sup-filtro-status">Status</label>
+    <select id="sup-filtro-status"><option value="">Todos os status</option>
+      ${Object.entries(SUPORTE_STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>` : "";
+  const formNova = canais.length ? `<form id="sup-nova-form" class="panel painel-form">
+    <h2 id="nova-conversa">Nova conversa</h2>
+    <label for="sup-canal">Com quem você quer falar?</label>
+    <select id="sup-canal">${canais.map((c, i) => `<option value="${i}">${esc(c.titulo)}</option>`).join("")}</select>
+    <div id="sup-contexto-wrap"></div>
+    <label for="sup-assunto">Assunto</label>
+    <input id="sup-assunto" maxlength="140" required placeholder="Ex.: dúvida sobre o certificado" />
+    <label for="sup-mensagem">Mensagem</label>
+    <textarea id="sup-mensagem" rows="4" maxlength="4000" required placeholder="Descreva o que você precisa. Nunca envie senha, código ou documento."></textarea>
+    <button class="btn" type="submit">Enviar mensagem</button>
+    <p id="sup-nova-msg"></p></form>` : "";
+  app.innerHTML = `<h1>Suporte</h1>
+    <p class="lead">${role === "admin" ? "Todas as conversas de professores, instituições e alunos, num só lugar."
+      : "Conversa registrada aqui, sem expor seu e-mail. Resposta aparece nesta mesma tela."}</p>
+    <div class="panel painel-form"><h3>Antes de enviar</h3>
+    <p><strong>Nunca envie senha, código de verificação nem documento.</strong> A administração nunca pede sua senha: redefinição só pelo link enviado ao seu e-mail, quando você solicitar.</p></div>
+    ${canais.length ? `<h2>Canais</h2><div class="grid">${canais.map((c, i) =>
+      painelCard(c.img, `Ilustração do canal ${c.titulo}`, c.titulo, "", c.desc, "#/suporte", "Nova conversa")
+        .replace('href="#/suporte"', `href="#/suporte" data-sup-canal="${i}"`)
+        .replace('href="#/suporte"', `href="#/suporte" data-sup-canal="${i}"`)).join("")}</div>` : ""}
+    ${formNova}
+    <h2>Conversas</h2>${filtrosAdmin}<div id="sup-lista"></div>`;
+  const listaEl = document.getElementById("sup-lista");
+  const renderLista = () => {
+    const fc = document.getElementById("sup-filtro-canal")?.value || "";
+    const fs = document.getElementById("sup-filtro-status")?.value || "";
+    const visiveis = conversas.filter((c) => (!fc || c.kind === fc) && (!fs || c.status === fs));
+    listaEl.innerHTML = visiveis.length
+      ? `<div class="grid">${visiveis.map(cardConversa).join("")}</div>`
+      : `<div class="panel"><h3>Nenhuma conversa ${fc || fs ? "neste filtro" : "ainda"}</h3>
+         <p>${role === "admin" ? "Quando professores, instituições ou alunos escreverem, as conversas aparecem aqui."
+           : "Quando você abrir uma conversa, ela e as respostas ficam guardadas aqui."}</p></div>`;
+  };
+  renderLista();
+  document.getElementById("sup-filtro-canal")?.addEventListener("change", renderLista);
+  document.getElementById("sup-filtro-status")?.addEventListener("change", renderLista);
+  const canalSel = document.getElementById("sup-canal");
+  const renderContexto = () => {
+    const wrap = document.getElementById("sup-contexto-wrap");
+    if (!wrap || !canalSel) return;
+    const canal = canais[Number(canalSel.value)];
+    wrap.innerHTML = canal?.contexto?.length
+      ? `<label for="sup-contexto">${esc(canal.contextoLabel || "Contexto")}</label>
+         <select id="sup-contexto">${canal.contexto.map((o, i) => `<option value="${i}">${esc(o.label)}</option>`).join("")}</select>`
+      : canal?.kind === "aluno_professor"
+        ? `<p class="muted">Sem matrícula ativa no momento: escolha Administração ou matricule-se num curso para falar com o professor.</p>` : "";
+  };
+  canalSel?.addEventListener("change", renderContexto);
+  renderContexto();
+  document.querySelectorAll("[data-sup-canal]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (canalSel) { canalSel.value = a.dataset.supCanal; renderContexto(); }
+    document.getElementById("nova-conversa")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("sup-assunto")?.focus({ preventScroll: true });
+  }));
+  document.getElementById("sup-nova-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("sup-nova-msg");
+    const canal = canais[Number(canalSel.value)];
+    const assunto = document.getElementById("sup-assunto").value.trim();
+    const texto = document.getElementById("sup-mensagem").value.trim();
+    if (!assunto || !texto) return (msg.innerHTML = `<span class="error">Informe assunto e mensagem.</span>`);
+    const payload = { kind: canal.kind, requester_id: session.user.id, subject: assunto };
+    if (canal.contexto?.length) {
+      const op = canal.contexto[Number(document.getElementById("sup-contexto").value)];
+      if (canal.kind === "aluno_professor") { payload.course_id = op.value; payload.assignee_id = op.assignee; }
+      if (canal.kind === "instituicao_admin") payload.org_id = op.value;
+    } else if (canal.kind === "aluno_professor") {
+      return (msg.innerHTML = `<span class="error">Sem matrícula ativa: este canal está fechado para você agora.</span>`);
+    }
+    msg.innerHTML = `<span class="muted">Enviando…</span>`;
+    const { data: conv, error } = await supabase.from("support_conversations")
+      .insert(payload).select().single();
+    if (error) return (msg.innerHTML = `<span class="error">Não foi possível abrir a conversa: ${esc(error.message)}</span>`);
+    const { error: msgErr } = await supabase.from("support_messages")
+      .insert({ conversation_id: conv.id, sender_id: session.user.id, body: texto });
+    if (msgErr) {
+      msg.innerHTML = `<span class="error">Conversa criada, mas a mensagem não foi enviada: ${esc(msgErr.message)} Abra a conversa e envie de novo.</span>`;
+      return;
+    }
+    location.hash = `#/suporte/conversa/${conv.id}`;
+  });
+}
+
+async function viewConversaSuporte(id) {
   if (!session) return (location.hash = "#/entrar");
   const role = profile?.role || "aluno";
-  const canais = role === "admin"
-    ? [["Professores", "Mensagens de professores para a administração.", "assets/paginas/pagina-professores.svg"],
-       ["Instituições", "Mensagens de instituições para a administração.", "assets/paginas/plano-b2b.svg"],
-       ["Alunos", "Mensagens de alunos para a administração.", "assets/hero/hero-todos-cursos.svg"]]
-    : role === "professor"
-    ? [["Alunos dos meus cursos", "Mensagens dos alunos matriculados nos seus cursos.", "assets/paginas/plano-essencial.svg"],
-       ["Administração", "Fale com a administração da plataforma.", "assets/hero/hero-professores.svg"]]
-    : [["Professor do curso", "Dúvida sobre a matéria: fale com o professor do curso.", "assets/paginas/plano-gratuito.svg"],
-       ["Administração", "Acesso, matrícula ou certificado: fale com a administração.", "assets/hero/hero-vantagens-ead.svg"]];
-  app.innerHTML = `<h1>Suporte</h1>
-    <p class="lead">Chat de suporte em preparação: a conversa ficará registrada aqui, por pessoa e por curso, sem expor seu e-mail. Enquanto ele não abre, use a ajuda guiada no botão “Precisa de ajuda?”.</p>
-    <div class="grid">${canais.map(([t, d, img]) => painelCard(img, `Ilustração do canal ${t}`, t, "", d, "#/suporte", "Em breve")).join("")}</div>
-    <div class="panel painel-form"><h3>Antes de enviar</h3>
-    <p>Não envie senha, código de verificação nem documento. A administração nunca pede sua senha: redefinição de senha só pelo link enviado ao seu e-mail, quando você solicitar.</p></div>`;
+  app.innerHTML = `<p class="muted">Carregando conversa…</p>`;
+  let conv, mensagens;
+  try {
+    const todas = await carregarConversasSuporte();
+    conv = todas.find((c) => String(c.id) === String(id));
+    if (!conv) {
+      app.innerHTML = `<div class="panel"><h2>Conversa não encontrada</h2>
+        <p>Esta conversa não existe ou você não participa dela.</p>
+        <a class="btn" href="#/suporte">Voltar ao suporte</a></div>`;
+      return;
+    }
+    const { data, error } = await supabase.from("support_messages")
+      .select("*").eq("conversation_id", conv.id).order("created_at", { ascending: true });
+    if (error) throw error;
+    mensagens = data || [];
+    // Marcar lidas: só read_at muda; texto de mensagem não é editável.
+    await supabase.from("support_messages").update({ read_at: new Date().toISOString() })
+      .eq("conversation_id", conv.id).neq("sender_id", session.user.id).is("read_at", null);
+  } catch (e) {
+    app.innerHTML = `<div class="panel"><h2>Não foi possível carregar a conversa</h2>
+      <p class="error">${esc(e.message || "Erro de rede.")}</p>
+      <button class="btn" onclick="location.reload()">Tentar de novo</button>
+      <a class="btn secondary" href="#/suporte">Voltar ao suporte</a></div>`;
+    return;
+  }
+  const [canalLabel, img] = SUPORTE_CANAL[conv.kind] || [conv.kind, "assets/hero/hero-vantagens-ead.svg"];
+  const fechada = conv.status === "fechada";
+  const nomeRemetente = (m) => m.sender_id === session.user.id ? "Você"
+    : m.sender_id === conv.requester_id ? conv.solicitante : conv.destinatario;
+  app.innerHTML = `
+    ${imagemLink("#/suporte", `<img class="panel-img" src="${img}" alt="Ilustração do canal ${esc(canalLabel)}" loading="lazy" />`, "Voltar ao suporte", "Suporte →")}
+    <h1>${esc(conv.subject || "(sem assunto)")}</h1>
+    <p><span class="badge">${esc(canalLabel)}</span>
+       <span class="badge ${fechada ? "warn" : "ok"}">${esc(SUPORTE_STATUS[conv.status] || conv.status)}</span>
+       ${conv.cursoTitulo ? `<span class="badge">${esc(conv.cursoTitulo)}</span>` : ""}
+       ${conv.orgNome ? `<span class="badge">${esc(conv.orgNome)}</span>` : ""}</p>
+    <p class="muted">De ${esc(conv.solicitante)} para ${esc(conv.destinatario)} · aberta em ${fmtDataHora(conv.created_at)}</p>
+    <div class="panel painel-form"><p><strong>Nunca envie senha, código de verificação nem documento.</strong></p></div>
+    <div class="chat-conversa" aria-live="polite">
+      ${mensagens.length ? mensagens.map((m) => `
+        <div class="chat-balao ${m.sender_id === session.user.id ? "eu" : ""}">
+          <p><strong>${esc(nomeRemetente(m))}</strong> <small>${fmtDataHora(m.created_at)}${m.sender_id === session.user.id ? (m.read_at ? " · lida" : " · enviada") : ""}</small></p>
+          <p>${esc(m.body).replace(/\n/g, "<br />")}</p>
+        </div>`).join("") : `<p class="muted">Nenhuma mensagem nesta conversa ainda.</p>`}
+    </div>
+    ${fechada ? `<div class="panel painel-form"><h3>Conversa fechada</h3>
+      <p>${role === "admin" ? "Você pode reabrir se o assunto voltar." : "Se precisar de novo, abra uma nova conversa no suporte."}</p>
+      ${role === "admin" ? `<button class="btn" id="sup-reabrir" type="button">Reabrir conversa</button>` : ""}
+      <p id="sup-conv-msg"></p></div>`
+    : `<form id="sup-resposta-form" class="panel painel-form">
+        <label for="sup-resposta">Sua mensagem</label>
+        <textarea id="sup-resposta" rows="4" maxlength="4000" required placeholder="Escreva aqui. Nunca envie senha, código ou documento."></textarea>
+        <button class="btn" type="submit">Enviar</button>
+        <button class="btn secondary" id="sup-fechar" type="button">Fechar conversa</button>
+        <p id="sup-conv-msg"></p></form>`}
+    <p><a href="#/suporte">← Todas as conversas</a></p>`;
+  document.getElementById("sup-resposta-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("sup-conv-msg");
+    const texto = document.getElementById("sup-resposta").value.trim();
+    if (!texto) return (msg.innerHTML = `<span class="error">Escreva a mensagem antes de enviar.</span>`);
+    msg.innerHTML = `<span class="muted">Enviando…</span>`;
+    const { error } = await supabase.from("support_messages")
+      .insert({ conversation_id: conv.id, sender_id: session.user.id, body: texto });
+    if (error) return (msg.innerHTML = `<span class="error">Mensagem não enviada: ${esc(error.message)} Seu texto continua na caixa acima.</span>`);
+    viewConversaSuporte(conv.id);
+  });
+  document.getElementById("sup-fechar")?.addEventListener("click", async () => {
+    if (!confirm("Fechar esta conversa? Novas mensagens só numa nova conversa.")) return;
+    const msg = document.getElementById("sup-conv-msg");
+    const { error } = await supabase.from("support_conversations")
+      .update({ status: "fechada" }).eq("id", conv.id);
+    if (error) return (msg.innerHTML = `<span class="error">Não foi possível fechar: ${esc(error.message)}</span>`);
+    viewConversaSuporte(conv.id);
+  });
+  document.getElementById("sup-reabrir")?.addEventListener("click", async () => {
+    const msg = document.getElementById("sup-conv-msg");
+    const { error } = await supabase.from("support_conversations")
+      .update({ status: "aberta" }).eq("id", conv.id);
+    if (error) return (msg.innerHTML = `<span class="error">Não foi possível reabrir: ${esc(error.message)}</span>`);
+    viewConversaSuporte(conv.id);
+  });
 }
 
 function viewLogin() {
@@ -2413,7 +2667,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
       ${painelCard("assets/paginas/pagina-cursos.svg", "Aluna escolhendo cursos no catálogo", "Cursos", counts.courses, "Cursos cadastrados na plataforma.", "#/cursos", "Ver catálogo")}
       ${painelCard("assets/hero/hero-programas.svg", "Trilha de aprendizagem até o certificado", "Matrículas", counts.enrollments, "Matrículas em cursos.", "#/admin", "Ver progresso")}
       ${painelCard("assets/hero/hero-ritmo-certificado.svg", "Aluna com certificado verificável", "Certificados", certCount?.count ?? 0, "Certificados emitidos.", "#/verificar", "Verificar certificado")}
-      ${painelCard("assets/hero/hero-vantagens-ead.svg", "Aluna pedindo ajuda em casa", "Suporte", "", "Chat professor/instituição/aluno — em preparação.", "#/suporte", "Ver suporte")}
+      ${painelCard("assets/hero/hero-vantagens-ead.svg", "Aluna pedindo ajuda em casa", "Suporte", "", "Chat com professores, instituições e alunos.", "#/suporte", "Ver suporte")}
     </div>
     <h2 id="admin-pessoas">Pessoas cadastradas</h2>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0">
@@ -3083,7 +3337,7 @@ function route() {
     case "previa": return viewPrevia(param);
     case "instituicao": return viewInstitution();
     case "admin": return viewAdmin();
-    case "suporte": return viewSuporte();
+    case "suporte": return viewSuporte(param, sub);
     case "verificar": return configured ? viewVerify() : viewCatalog();
     default: return viewCatalog();
   }

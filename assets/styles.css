@@ -771,3 +771,9 @@ h2[id]{scroll-margin-top:90px}
 .teste-banner{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:linear-gradient(120deg,#7a4a00,#b7791f);color:#fff;border-radius:16px;padding:16px 18px;margin:8px 0 18px}
 .teste-banner strong{letter-spacing:.06em}
 @media(max-width:760px){.editor-modulo,.editor-aula,.editor-questao{padding:12px}.editor-acoes .btn{width:100%;text-align:center}}
+
+/* ava62: suporte ligado ao chat */
+.chat-conversa{max-width:860px;margin:14px 0}
+.chat-balao p{margin:4px 0;overflow-wrap:anywhere}
+.chat-balao small{opacity:.85}
+#sup-lista .painel-numero{color:#c0392b;font-size:1.15rem}
