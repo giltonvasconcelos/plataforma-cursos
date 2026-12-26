@@ -163,7 +163,7 @@ const MODULOS=[
 ];
 let estado=carregar();
 let velocidade=1, falando=false;
-function padrao(){return{nome:"",email:"",telefone:"",cpf:"",modulo:0,etapa:"inicio",respostas:{},confirmadas:{},font:18,concluido:false,inicio_em:""}}
+function padrao(){return{nome:"",email:"",telefone:"",cpf:"",modulo:0,etapa:"inicio",respostas:{},confirmadas:{},font:18,concluido:false,inicio_em:"",certificadoSolicitadoCodigo:""}}
 function carregar(){try{const s=JSON.parse(localStorage.getItem(CHAVE));return s?Object.assign(padrao(),s):padrao()}catch(e){return padrao()}}
 function salvar(){localStorage.setItem(CHAVE,JSON.stringify(estado))}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -308,11 +308,15 @@ function telaQuiz(){
 function codigoCert(){let h=0;const s=estado.nome+estado.cpf+new Date().toDateString();for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return"GV-"+h.toString(36).toUpperCase().padStart(7,"0")}
 
 async function registrarConclusao(){
+ const codigo=codigoCert();
+ if(estado.certificadoSolicitadoCodigo===codigo)return true;
  try{
-  await fetch("https://obwkbvdvizjuijaxsjlo.supabase.co/rest/v1/intro_conclusoes",{method:"POST",
-   headers:{"Content-Type":"application/json","apikey":"sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Authorization":"Bearer sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Prefer":"return=minimal"},
-   body:JSON.stringify({nome:estado.nome,email:estado.email,telefone:estado.telefone,cpf:estado.cpf,nota:nota(),acertos:acertos(),codigo:codigoCert(),curso:"Introdução à Transformação Digital no Serviço Público",carga_horas:10,inicio_em:estado.inicio_em||null})});
- }catch(e){/* registro complementar: a solicitacao pelo WhatsApp continua valendo */}
+  const resposta=await fetch("https://obwkbvdvizjuijaxsjlo.supabase.co/rest/v1/intro_conclusoes?on_conflict=codigo",{method:"POST",
+   headers:{"Content-Type":"application/json","apikey":"sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Authorization":"Bearer sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Prefer":"resolution=ignore-duplicates,return=minimal"},
+   body:JSON.stringify({nome:estado.nome,email:estado.email,telefone:estado.telefone,cpf:estado.cpf,nota:nota(),acertos:acertos(),codigo:codigo,curso:"Introdução à Transformação Digital no Serviço Público",carga_horas:10,inicio_em:estado.inicio_em||null})});
+  if(!resposta.ok)throw new Error("registro recusado");
+  estado.certificadoSolicitadoCodigo=codigo;salvar();return true;
+ }catch(e){/* registro complementar: a solicitacao pelo WhatsApp continua valendo */return false}
 }
 function telaFim(){
  const aprovado=nota()>=6;
@@ -341,15 +345,19 @@ function telaFim(){
   <p>O certificado não sai na hora: ele é emitido pela administração após o <b>prazo mínimo de 12 horas do início do curso</b> (regra da carga horária de 10h). Informe seu CPF e toque no botão para enviar a solicitação pelo WhatsApp; você receberá o certificado pelo WhatsApp ou e-mail.</p>
   <label for="cpf">CPF</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" value="${esc(estado.cpf)}">
   <p class="erro" id="erro-cpf"></p>
-  <button class="btn verde" id="emitir">Solicitar meu certificado</button>
+  <button class="btn verde" id="emitir" ${estado.certificadoSolicitadoCodigo&&estado.certificadoSolicitadoCodigo===codigoCert()?"disabled":""}>${estado.certificadoSolicitadoCodigo&&estado.certificadoSolicitadoCodigo===codigoCert()?"Certificado já solicitado":"Solicitar meu certificado"}</button>
+  ${estado.certificadoSolicitadoCodigo&&estado.certificadoSolicitadoCodigo===codigoCert()?'<p class="aviso"><b>Solicitação já registrada neste aparelho.</b> Não é preciso solicitar de novo; a administração emite após o prazo mínimo de 12h e envia pelo WhatsApp ou e-mail.</p>':""}
  </div>
  <a class="btn" href="${LINK_CURSO}">Conhecer o curso completo de 30h</a>
  <a class="btn claro" target="_blank" rel="noopener" href="${LINK_GRUPO}">💬 Entrar no grupo de dúvidas</a>
  </section>`+contatosHTML();
  const cpf=document.getElementById("cpf");cpf.oninput=()=>cpf.value=mascaraCPF(cpf.value);
- document.getElementById("emitir").onclick=()=>{
+ document.getElementById("emitir").onclick=async()=>{
+  const botao=document.getElementById("emitir");
+  if(botao.disabled)return;
   if(!cpfValido(cpf.value)){document.getElementById("erro-cpf").textContent="CPF inválido. Confira os números digitados.";return}
-  estado.cpf=mascaraCPF(cpf.value);salvar();registrarConclusao();
+  botao.disabled=true;botao.textContent="Registrando solicitação…";
+  estado.cpf=mascaraCPF(cpf.value);salvar();await registrarConclusao();
   const agora=new Date();const data=agora.toLocaleString("pt-BR");const inicio=estado.inicio_em?new Date(estado.inicio_em).toLocaleString("pt-BR"):"não registrado";
   const texto=`Solicito meu certificado do curso Introdução à Transformação Digital no Serviço Público (10h).\nNome: ${estado.nome}\nCPF: ${estado.cpf}\nE-mail: ${estado.email}\nTelefone: ${estado.telefone}\nNota final: ${fmtNota()} (${acertos()}/25)\nInício do curso: ${inicio}\nConclusão: ${data}\nCódigo: ${codigoCert()}`;
   document.getElementById("area-cert").innerHTML=`

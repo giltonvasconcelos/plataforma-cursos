@@ -1964,6 +1964,9 @@ function viewLogin() {
     <form class="panel" id="login-form">
       ${imagemLink("#/cursos", `<img class="panel-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna voltando aos estudos em casa, no seu ritmo" loading="lazy" />`, "Ver todos os cursos", "Ver cursos →")}
       <h2>Entrar</h2>
+      <button class="btn btn-google" type="button" id="login-google"><span class="g-mark" aria-hidden="true">G</span> Entrar com Google</button>
+      <p class="muted login-note">Use o mesmo e-mail da sua conta para cair no mesmo perfil. Conta nova pelo Google começa como aluno.</p>
+      <div class="login-divider" aria-hidden="true"><span>ou com e-mail e senha</span></div>
       <label for="email">E-mail</label><input id="email" type="email" required autocomplete="email" />
       <label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password" />
       <button class="btn" type="submit">Entrar</button>
@@ -1971,6 +1974,17 @@ function viewLogin() {
       <p><a href="#" id="forgot">Esqueci minha senha</a></p>
       <p id="form-msg"></p>
     </form>`;
+  document.getElementById("login-google").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: location.origin + location.pathname + "#/minha-area" },
+    });
+    if (error) {
+      btn.disabled = false;
+      document.getElementById("form-msg").innerHTML = `<span class="error">Não foi possível abrir o Google: ${esc(error.message)} Você ainda pode entrar com e-mail e senha abaixo.</span>`;
+    }
+  });
   document.getElementById("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const { error } = await supabase.auth.signInWithPassword({
@@ -2540,9 +2554,34 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   const diagRes = await supabase.from("diagnostico_respostas")
     .select("id, conceito, perfil, respostas, autoavaliacoes, pratica, capacitacao, criado_em").order("criado_em", { ascending: false }).limit(1000);
   const introRes = await supabase.from("intro_conclusoes")
-    .select("id, nome, email, telefone, cpf, nota, codigo, curso, carga_horas, inicio_em, criado_em").order("criado_em", { ascending: false }).limit(200);
+    .select("id, nome, email, telefone, cpf, nota, codigo, curso, carga_horas, inicio_em, criado_em, emitido_em").order("criado_em", { ascending: false }).limit(200);
   registrarErro("respostas do diagnóstico", diagRes.error);
   registrarErro("conclusões do introdutório", introRes.error);
+  // Duplicidade do introdutório (ava67): a tela e a fila contam pessoas,
+  // não envios. Mesmo código vira uma linha, com selo de envios repetidos;
+  // a linha mais antiga é a canônica (a mesma mantida pelo SQL guiado).
+  const introAgrupadas = (() => {
+    const grupos = new Map();
+    for (const r of introRes.data || []) {
+      const codigo = String(r.codigo || "").trim();
+      const chave = codigo ? `codigo:${codigo}` : `id:${r.id}`;
+      const atual = grupos.get(chave);
+      if (!atual) {
+        grupos.set(chave, { ...r, envios: 1 });
+        continue;
+      }
+      atual.envios += 1;
+      if (new Date(r.criado_em) < new Date(atual.criado_em)) {
+        const envios = atual.envios;
+        const emitido = atual.emitido_em;
+        Object.assign(atual, r, { envios, emitido_em: emitido || r.emitido_em || null });
+      } else if (!atual.emitido_em && r.emitido_em) {
+        atual.emitido_em = r.emitido_em;
+      }
+      if (!atual.inicio_em && r.inicio_em) atual.inicio_em = r.inicio_em;
+    }
+    return [...grupos.values()].sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em));
+  })();
   const perfilCampo = (perfil, chaves) => {
     if (!perfil || typeof perfil !== "object") return "";
     for (const k of Object.keys(perfil)) {
@@ -2608,15 +2647,15 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   let introHtml;
   if (introRes.error) {
     introHtml = `<p class="muted">Não foi possível ler as conclusões do curso introdutório (${esc(introRes.error.message)}). Verifique se a tabela intro_conclusoes existe e se a política de leitura do admin foi criada.</p>`;
-  } else if (!introRes.data?.length) {
+  } else if (!introAgrupadas.length) {
     introHtml = '<p class="muted">Nenhuma conclusão do curso introdutório registrada ainda.</p>';
   } else {
     const fmtDT = (v) => (v ? new Date(v).toLocaleString("pt-BR") : "—");
     introHtml = `
-      <p><strong>${introRes.data.length}</strong> conclusão(ões) registrada(s). Certificado liberado após o prazo mínimo de 12h do início (curso de 10h).</p>
+      <p><strong>${introAgrupadas.length}</strong> pessoa(s) com conclusão registrada${(introRes.data || []).length > introAgrupadas.length ? ` (${introRes.data.length} envios, duplicados agrupados pelo código)` : ""}. Certificado liberado após o prazo mínimo de 12h do início; sem início registrado, o prazo é contado da conclusão.</p>
       <div style="overflow-x:auto"><table>
         <tr><th>Nome</th><th>Contato</th><th>Nota</th><th>Início</th><th>Conclusão</th><th>Tempo decorrido</th><th>Prazo</th><th>Certificado</th></tr>
-        ${introRes.data.map((r, idx) => {
+        ${introAgrupadas.map((r, idx) => {
           const semInicio = !r.inicio_em;
           const inicio = new Date(r.inicio_em || r.criado_em);
           const conclusao = new Date(r.criado_em);
@@ -2624,17 +2663,19 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
           const prazo = PRAZO_CERTIFICADO_HORAS(r.carga_horas || 10);
           const liberado = horas >= prazo;
           const decorrido = horas >= 24 ? `${Math.floor(horas / 24)}d ${Math.floor(horas % 24)}h` : `${horas.toFixed(1).replace(".", ",")}h`;
-          return `<tr><td>${esc(r.nome || "")}<br><small>${esc(r.codigo || "")}</small></td>
+          return `<tr><td>${esc(r.nome || "")}<br><small>${esc(r.codigo || "")}</small>${r.envios > 1 ? `<br><span class="badge warn">${r.envios} envios</span>` : ""}</td>
           <td>${esc(r.email || "—")}<br>${esc(r.telefone || "—")}</td>
           <td>${r.nota ?? "—"}</td>
-          <td>${fmtDT(r.inicio_em)}${semInicio ? "<br><small>(sem registro; usando a conclusão)</small>" : ""}</td>
+          <td>${fmtDT(r.inicio_em)}${semInicio ? "<br><small>início não registrado; prazo contado da conclusão</small>" : ""}</td>
           <td>${fmtDT(r.criado_em)}</td>
-          <td>${decorrido} desde o início</td>
-          <td>${liberado ? '<span class="badge ok">liberado</span>' : `<span class="badge warn">libera em ${Math.ceil(prazo - horas)}h</span>`}</td>
-          <td><button class="btn" data-emitir-intro="${idx}" ${liberado ? "" : "disabled"}>Emitir certificado</button></td></tr>`;
+          <td>${decorrido} desde ${semInicio ? "a conclusão" : "o início"}</td>
+          <td>${r.emitido_em ? '<span class="badge ok">emitido</span>' : liberado ? '<span class="badge ok">liberado</span>' : `<span class="badge warn">libera em ${Math.ceil(prazo - horas)}h</span>`}</td>
+          <td>${r.emitido_em
+            ? `<button class="btn secondary" type="button" disabled>Emitido em ${fmtDT(r.emitido_em)}</button>`
+            : `<button class="btn" data-emitir-intro="${idx}" ${liberado ? "" : "disabled"}>Emitir certificado</button>`}</td></tr>`;
         }).join("")}
       </table></div>`;
-    window.__introConclusoes = introRes.data;
+    window.__introConclusoes = introAgrupadas;
   }
 
   // Alunos matriculados e progresso (admin)
@@ -2700,9 +2741,10 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   const nProf = (pessoas || []).filter((p) => p.role === "professor").length;
   const nAlunos = (pessoas || []).filter((p) => p.role === "aluno").length;
   // Fila de trabalho: só pendência real vira card; zero some da fila.
-  const introLiberados = introRes.error ? null : (introRes.data || []).filter((r) =>
+  const introLiberados = introRes.error ? null : introAgrupadas.filter((r) => !r.emitido_em &&
     (Date.now() - new Date(r.inicio_em || r.criado_em).getTime()) / 3600000 >= PRAZO_CERTIFICADO_HORAS(r.carga_horas || 10)).length;
-  const introAguardando = introRes.error ? null : (introRes.data || []).length - introLiberados;
+  const introAguardando = introRes.error ? null : introAgrupadas.filter((r) => !r.emitido_em &&
+    (Date.now() - new Date(r.inicio_em || r.criado_em).getTime()) / 3600000 < PRAZO_CERTIFICADO_HORAS(r.carga_horas || 10)).length;
   const nPedidos = (seatErr || trackOrderErr) ? null : (seatOrders?.length || 0) + (trackOrders?.length || 0);
   const nRascunhos = coursesErr ? null : (allCourses || []).filter((c) => c.status === "rascunho").length;
   const filaItens = [
@@ -2720,7 +2762,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
       href: "#/admin", rolarPara: "admin-matriculas-pendentes", rotulo: "Confirmar matrículas" },
     introLiberados > 0 && { img: "assets/hero/hero-ritmo-certificado.svg", alt: "Aluna com certificado verificável",
       titulo: "Certificados prontos", numero: introLiberados,
-      desc: `Introdutório com prazo cumprido, prontos para emitir${introAguardando ? ` · ${introAguardando} aguardando prazo` : ""}.`,
+      desc: `${introLiberados} pessoa(s) do introdutório com prazo cumprido, prontas para emitir${introAguardando ? ` · ${introAguardando} aguardando prazo` : ""}.`,
       href: "#/admin", rolarPara: "admin-intro", rotulo: "Emitir certificados" },
     nRascunhos > 0 && { img: "assets/paginas/pagina-cursos.svg", alt: "Aluna escolhendo cursos no catálogo",
       titulo: "Cursos em rascunho", numero: nRascunhos,
@@ -2966,9 +3008,12 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   });
 
   // Emissao manual do certificado do curso introdutorio (admin)
-  document.querySelectorAll("[data-emitir-intro]").forEach((btn) => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-emitir-intro]").forEach((btn) => btn.addEventListener("click", async () => {
     const r = (window.__introConclusoes || [])[Number(btn.dataset.emitirIntro)];
-    if (!r) return;
+    if (!r || r.emitido_em || btn.disabled) return;
+    btn.disabled = true;
+    const textoBotao = btn.textContent;
+    btn.textContent = "Emitindo…";
     const fmt = (v) => (v ? new Date(v).toLocaleString("pt-BR") : "—");
     const cpf = String(r.cpf || "").replace(/\D/g, "");
     const cpfMascarado = cpf.length === 11 ? `***.${cpf.slice(3, 6)}.${cpf.slice(6, 9)}-**` : "—";
@@ -2979,7 +3024,32 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     const wa = tel ? `https://wa.me/${tel.length <= 11 ? "55" + tel : tel}?text=${encodeURIComponent(texto)}` : "#";
     const mail = r.email ? `mailto:${r.email}?subject=${encodeURIComponent("Seu certificado — " + curso)}&body=${encodeURIComponent(texto)}` : "#";
     const w = window.open("", "_blank");
-    if (!w) return alert("Permita pop-ups para abrir o certificado.");
+    if (!w) { btn.disabled = false; btn.textContent = textoBotao; return alert("Permita pop-ups para abrir o certificado."); }
+    // Marca de emissão (coluna emitido_em criada pelo SQL guiado). Se a
+    // política do banco não deixar gravar, avisa sem fingir que saiu da fila.
+    let marcaErro = "";
+    try {
+      const emitidoEm = new Date().toISOString();
+      const { data: marcado, error: marcaErr } = await supabase
+        .from("intro_conclusoes")
+        .update({ emitido_em: emitidoEm })
+        .eq("id", r.id)
+        .is("emitido_em", null)
+        .select("id, emitido_em");
+      if (marcaErr) marcaErro = marcaErr.message;
+      else if (!marcado?.length) marcaErro = "nenhuma linha foi atualizada";
+      else {
+        r.emitido_em = marcado[0].emitido_em || emitidoEm;
+        btn.textContent = `Emitido em ${new Date(r.emitido_em).toLocaleString("pt-BR")}`;
+        btn.classList.add("secondary");
+      }
+    } catch (e) {
+      marcaErro = e?.message || "erro de rede";
+    }
+    if (marcaErro) {
+      btn.disabled = false;
+      btn.textContent = textoBotao;
+    }
     const fmtData = (v) => (v ? new Date(v).toLocaleDateString("pt-BR") : "—");
     const notaFmt = r.nota != null ? Number(r.nota).toFixed(1).replace(".", ",") : "—";
     w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certificado — ${esc(r.nome || "")}</title>
@@ -3008,7 +3078,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     <h1>CERTIFICADO</h1><div class="sub">Curso livre de qualificação profissional</div>
     <p class="texto">Certificamos que<br><span class="nome">${esc(r.nome || "")}</span><br>
     concluiu o curso <span class="curso">${esc(curso)}</span>, com carga horária de <b>${r.carga_horas || 10} (dez) horas</b>,
-    realizado de <b>${fmtData(r.inicio_em || r.criado_em)}</b> a <b>${fmtData(r.criado_em)}</b>,
+    ${r.inicio_em ? `realizado de <b>${fmtData(r.inicio_em)}</b> a <b>${fmtData(r.criado_em)}</b>,` : `concluído em <b>${fmtData(r.criado_em)}</b> (início não registrado),`}
     com aproveitamento de <b>${notaFmt}</b> em avaliação de conhecimentos.</p>
     <div class="assinatura"><b>Gilton Bezerra de Vasconcelos</b><br>
     Instrutor responsável · Gestão da Tecnologia da Informação — UNICIVE<br>
@@ -3027,10 +3097,11 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     <div class="mod"><b>Módulo 5 · Informação e IA (2h)</b><br>Qualidade da informação, registros oficiais e uso responsável da inteligência artificial.</div>
     <div class="mod"><b>Avaliação</b><br>25 questões (5 por módulo), nota mínima 6,0, com atividades práticas em cada módulo.</div>
     </div>
-    <div class="registro"><b>Registro:</b> ${esc(r.nome || "")} · CPF ${cpfMascarado} · início ${fmtData(r.inicio_em || r.criado_em)} · conclusão ${fmtData(r.criado_em)} · nota ${notaFmt} · código ${esc(r.codigo || "—")}</div>
+    <div class="registro"><b>Registro:</b> ${esc(r.nome || "")} · CPF ${cpfMascarado} · início ${r.inicio_em ? fmtData(r.inicio_em) : "não registrado"} · conclusão ${fmtData(r.criado_em)} · nota ${notaFmt} · código ${esc(r.codigo || "—")}</div>
     </div></div>
     </body></html>`);
     w.document.close();
+    if (marcaErro) alert(`O certificado foi aberto, mas a marca de emissão não foi gravada (${marcaErro}). A linha continuará na fila até a permissão de atualização do Admin ser liberada no banco.`);
   }));
   document.getElementById("track-form").addEventListener("submit", async (e) => {
     e.preventDefault();

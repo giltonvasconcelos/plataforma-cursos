@@ -794,3 +794,11 @@ h2[id]{scroll-margin-top:90px}
 .admin-nav a{display:inline-block;padding:9px 14px;border:1.5px solid #b9cfe2;border-radius:999px;background:#fff;color:#16324f;font-weight:800;text-decoration:none}
 .admin-nav a:active{background:#e3eef8}
 .admin-voltar{font-size:.85rem;font-weight:800;margin-left:10px;white-space:nowrap}
+
+/* ava68 — Entrar com Google */
+.btn-google{background:#fff;color:#16324f;border:2px solid #d7e0ea;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-google:hover{background:#eef4fb}
+.g-mark{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);color:#fff;font-weight:900;font-size:.85rem}
+.login-note{margin:8px 0 0;text-align:center}
+.login-divider{display:flex;align-items:center;gap:12px;margin:18px 0 4px;color:#5b6b7c;font-size:.9rem}
+.login-divider::before,.login-divider::after{content:"";flex:1;border-top:1px solid #d7e0ea}
