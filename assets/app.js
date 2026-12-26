@@ -350,7 +350,7 @@ function ativarVitrines(raiz = document) {
 }
 
 function courseCard(c) {
-  const capa = "assets/capas/competencias-digitais.svg";
+  const capa = "assets/capas-novas/curso-competencias-digitais.svg";
   const destaque = c.slug === FEATURED_SLUG;
   const programa = destaque ? "Servidor Digital" : (c.category || "Curso publicado");
   const meta = destaque ? "◷ 30h · 5 módulos · certificado" : "◷ Curso on-line · certificado";
@@ -373,7 +373,7 @@ function courseCard(c) {
 
 const INTRO_CARD = `<article class="card produto curso-card prog-servidor" data-programa="servidor digital" data-busca="introducao transformacao digital servico publico servidor digital certificado">
   <a class="capa-link" href="intro/" aria-label="Abrir o curso Introdução à Transformação Digital no Serviço Público">
-    <img class="produto-capa" src="assets/capas/competencias-digitais.svg" alt="Capa do curso Introdução à Transformação Digital no Serviço Público" loading="lazy" />
+    <img class="produto-capa" src="assets/capas-novas/curso-introducao-transformacao-digital.svg" alt="Servidora apresentando caminho digital a colegas, com cidadã atendida ao fundo" loading="lazy" />
     <span class="capa-selo">Gratuito · comece já</span>
     <span class="capa-abrir" aria-hidden="true">Começar curso →</span>
   </a>
@@ -387,7 +387,7 @@ const INTRO_CARD = `<article class="card produto curso-card prog-servidor" data-
   <a class="card-link-discreto" href="diagnostico/">Fazer diagnóstico gratuito</a></div></article>`;
 const FEATURED_CARD = `<article class="card produto curso-card prog-servidor" data-programa="servidor digital" data-busca="competencias digitais servico publico seguranca lgpd lai governo digital servidor digital">
   <a class="capa-link" href="#/curso/${FEATURED_SLUG}" aria-label="Abrir o curso Competências Digitais para o Serviço Público">
-    <img class="produto-capa" src="assets/capas/competencias-digitais.svg" alt="Capa do curso Competências Digitais para o Serviço Público" loading="lazy" />
+    <img class="produto-capa" src="assets/capas-novas/curso-competencias-digitais.svg" alt="Servidores colaborando com planilha e documentos digitais" loading="lazy" />
     <span class="capa-selo">Publicado</span><span class="capa-abrir" aria-hidden="true">Ver curso →</span></a>
   <div class="produto-corpo"><span class="badge programa-badge">Servidor Digital</span>
   <h3><a class="titulo-link" href="#/curso/${FEATURED_SLUG}">Competências Digitais para o Serviço Público</a></h3>
@@ -664,7 +664,7 @@ function ativarFiltroCatalogo() {
 // os cursos ficam dentro dela, nao substituem a apresentacao.
 const PROGRAMAS = [
   {
-    slug: "servidor-digital", nome: "Servidor Digital", capa: "assets/capas/competencias-digitais.svg",
+    slug: "servidor-digital", nome: "Servidor Digital", capa: "assets/capas-novas/programa-servidor-digital.svg",
     meta: "Introdutório gratuito + 5 cursos · 110h", selo: "Diagnóstico gratuito",
     breve: "Segurança digital, LGPD, LAI e governo digital para trabalhar sem medo de errar no sistema.",
     promessa: "Trabalhe no serviço público com segurança digital, transparência e informação que confere — sem juridiquês e sem medo de errar no sistema.",
@@ -679,7 +679,7 @@ const PROGRAMAS = [
     chamada: "Comece pelo diagnóstico ou pelo curso introdutório gratuito. Os demais cursos abrem em breve — crie sua conta para ser avisado.",
   },
   {
-    slug: "ia-na-pratica", nome: "IA na Prática: Inteligência Artificial e Novas Tecnologias", nomeCurto: "IA na Prática", capa: "assets/capas/introducao-ia-dia-a-dia.svg",
+    slug: "ia-na-pratica", nome: "IA na Prática: Inteligência Artificial e Novas Tecnologias", nomeCurto: "IA na Prática", capa: "assets/capas-novas/programa-ia-na-pratica.svg",
     meta: "6 cursos · 160h no total · em breve", selo: "Em breve",
     breve: "IA no trabalho e no negócio: pedir bem, conferir a resposta e ganhar tempo, sem programar.",
     promessa: "Use a inteligência artificial no trabalho e no negócio com pé no chão: pedir bem, conferir a resposta e ganhar tempo — sem programar e sem promessa milagrosa.",
@@ -694,7 +694,7 @@ const PROGRAMAS = [
     chamada: "Os cursos estão em breve. Faça o diagnóstico agora e crie sua conta gratuita para ser avisado na abertura.",
   },
   {
-    slug: "competencias-socioemocionais", nome: "Competências Socioemocionais", capa: "assets/capas/inteligencia-emocional.svg",
+    slug: "competencias-socioemocionais", nome: "Competências Socioemocionais", capa: "assets/capas-novas/programa-competencias-socioemocionais.svg",
     meta: "4 cursos · 80h no total", selo: "Em breve",
     breve: "Emoção, comunicação, estresse e equipe: cuidado com você na rotina de trabalho.",
     promessa: "Cuide da sua relação com o trabalho: emoção, comunicação, estresse e equipe — com linguagem acolhedora e prática possível na rotina real.",
@@ -709,7 +709,7 @@ const PROGRAMAS = [
     chamada: "Os cursos estão em breve. Crie sua conta gratuita para ser avisado na abertura.",
   },
   {
-    slug: "autonomia-digital-60", nome: "Autonomia Digital 60+", capa: "assets/capas/primeiros-passos.svg",
+    slug: "autonomia-digital-60", nome: "Autonomia Digital 60+", capa: "assets/capas-novas/programa-autonomia-digital-60.svg",
     meta: "6 cursos · 36h no total", selo: "Em breve",
     breve: "Celular com confiança: WhatsApp, Pix, serviços e fotos, em linguagem simples e letra grande.",
     promessa: "Use o celular com confiança e sem medo: WhatsApp, Pix, serviços públicos e fotos da família — em linguagem simples, letra grande e no seu ritmo.",
@@ -724,7 +724,7 @@ const PROGRAMAS = [
     chamada: "Os cursos estão em breve e serão testados com pessoas 60+ antes da abertura. Crie a conta gratuita para ser avisado.",
   },
   {
-    slug: "saude-e-cuidado", nome: "Saúde e Cuidado", capa: "assets/capas/saude-mental-trabalho.svg",
+    slug: "saude-e-cuidado", nome: "Saúde e Cuidado", capa: "assets/capas-novas/programa-saude-e-cuidado.svg",
     meta: "4 cursos · 80h no total", selo: "Em breve",
     breve: "Saúde mental, atendimento humanizado e atenção psicossocial para quem cuida de pessoas.",
     promessa: "Cuidar de quem cuida: saúde mental no trabalho, atendimento humanizado e atenção psicossocial — formação prática para quem está na linha de frente.",
