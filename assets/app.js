@@ -1,8 +1,8 @@
 const { createClient } = window.supabase; // cliente vendorizado (assets/supabase-umd.js), sem dependência de CDN
 import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from "./config.js";
-import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava49";
-import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava49";
-import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava49";
+import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava50";
+import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava50";
+import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava50";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");

@@ -565,3 +565,33 @@ body{font-size:18px;color:#16324f}
 .programa-cursos h2{color:var(--prog-ink,#16324f);font-size:1.7rem}
 .programa-layout{margin-bottom:8px}
 @media(max-width:760px){.programa-conquistas li{padding:12px 14px}}
+
+/* ava50-local: correcao captura 26/12 11h05 — branco excessivo antes do rodape
+   e botao flutuante de ajuda sobreposto ao fim do rodape no celular.
+   Causa: .container padding-bottom 48px + .footer margin-top 64px = 112px;
+   ajuda fixa sem respiro reservado no rodape. */
+@media(max-width:760px){
+  .container{padding-bottom:20px}
+  .footer{margin-top:28px;padding-bottom:104px}
+  .ajuda-botao{right:16px;bottom:16px;padding:12px 18px}
+  .ajuda-janela{right:16px;bottom:76px}
+}
+
+/* ava50: rodape enxuto opcao A (aprovado 26/12/2026) */
+.footer{padding:28px 5% 24px}
+.footer-enxuto{max-width:1180px;margin:0 auto;text-align:left}
+.footer-id h4{margin:0 0 6px}
+.footer-id p{margin:0 0 20px;max-width:640px;line-height:1.5}
+.footer-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:720px}
+.footer-cols h4,.footer-outros h4{margin:0 0 10px}
+.footer-cols a{margin:8px 0}
+.footer-outros{margin-top:22px;border-top:1px solid rgba(219,231,245,.25);padding-top:16px}
+.footer-outros nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+.footer-outros a{display:inline-block;margin:0}
+.footer-copy{margin:18px 0 0;font-size:.85rem;color:#a9c2dc}
+@media(max-width:760px){
+  .footer{padding:24px 20px 104px}
+  .footer-cols{gap:20px}
+  .footer-cols a{font-size:.8rem}
+  .footer-outros nav{gap:10px 18px}
+}
