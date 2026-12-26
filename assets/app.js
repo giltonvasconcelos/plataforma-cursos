@@ -101,20 +101,43 @@ const FEATURED_SLUG = "competencias-digitais-servico-publico";
 const PLAN_AUDIENCE = {
   gratuito: "Para começar: publique seu primeiro curso e teste a plataforma sem custo.",
   essencial: "Para professores com turmas em andamento que precisam de mais espaço e alunos.",
-  pro: "Para quem vende cursos em escala e não quer limites de cursos nem de alunos.",
+  pro: "Para quem oferece muitos cursos e não quer limites de cursos nem de alunos.",
   b2b: "Para escolas, empresas e órgãos públicos que capacitam equipes inteiras.",
 };
 
+const PLANO_CAPA = {
+  gratuito: ["assets/paginas/plano-gratuito.svg", "Professora publicando o primeiro curso on-line para uma turma pequena"],
+  essencial: ["assets/paginas/plano-essencial.svg", "Professor acompanhando turmas e progresso dos alunos no notebook"],
+  pro: ["assets/paginas/plano-pro.svg", "Professora gravando aula para muitos alunos, com painel de progresso"],
+  b2b: ["assets/paginas/plano-b2b.svg", "Equipe de instituição capacitando-se junta, com gestora acompanhando o progresso"],
+};
+// Copy enxugada (ava57): só recursos que já existem na plataforma.
+// A lista vinda do banco anunciava comissão 0%, cupons, tutor de IA,
+// página com marca e prioridade no catálogo — nada disso existe ainda.
+const PLANO_RECURSOS = {
+  gratuito: ["1 curso publicado", "Até 25 alunos", "Aulas em vídeo e texto", "Apostilas em PDF", "Página pública do curso"],
+  essencial: ["Até 5 cursos", "Até 500 alunos", "Questionários de avaliação", "Certificados verificáveis", "Turmas e grupos de alunos", "Relatórios de progresso"],
+  pro: ["Cursos e alunos ilimitados", "Tudo do Essencial", "Sala de aula e questionários", "Certificados verificáveis", "Turmas e relatórios de progresso"],
+  b2b: ["Turmas fechadas para equipes", "Capacitação de servidores e funcionários", "Relatório de conclusão para o gestor", "Programas por competência"],
+};
+const PLANO_BOTAO = {
+  gratuito: "Começar grátis",
+  essencial: "Começar grátis e subir depois",
+  pro: "Começar grátis e subir depois",
+  b2b: "Criar conta da instituição",
+};
 function planCard(p) {
+  const capa = PLANO_CAPA[p.slug] || PLANO_CAPA.gratuito;
+  const recursos = PLANO_RECURSOS[p.slug] || (p.features || []);
   return `
-    <article class="card produto plan-card"><div class="produto-capa produto-capa-vazia">Plano</div><div class="produto-corpo">
+    <article class="card produto plan-card"><img class="produto-capa" src="${capa[0]}" alt="${capa[1]}" loading="lazy" /><div class="produto-corpo">
       ${p.highlight ? '<span class="badge ok">Mais escolhido</span>' : ""}
       <h3>${esc(p.name)}</h3>
       <p class="price">${p.price_cents === 0 && p.audience === "b2b" ? "Sob consulta" : money(p.price_cents) + esc(p.period_label)}</p>
       <p class="for">${esc(PLAN_AUDIENCE[p.slug] || "")}</p>
-      <ul>${(p.features || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+      <ul>${recursos.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
       <div class="spacer"></div>
-      <a class="btn ${p.highlight ? "" : "secondary"}" href="#/cadastro">Começar grátis</a>
+      <a class="btn ${p.highlight ? "" : "secondary"}" href="#/cadastro">${esc(PLANO_BOTAO[p.slug] || "Começar grátis")}</a>
     </div></article>`;
 }
 
@@ -586,11 +609,12 @@ async function viewCourses() {
     </section>`;
   }).join("");
   app.innerHTML = `
-    <section class="landing-hero">
+    <section class="landing-hero pagina-hero"><div>
       <p class="eyebrow">Catálogo</p>
       <h1>Todos os cursos</h1>
       <p>Organizados por programa, para você achar o curso certo sem se perder numa lista misturada.</p>
       <div class="hero-selos"><span class="hero-selo"><b>+</b> certificado verificável</span><span class="hero-selo"><b>+</b> progresso salvo</span><span class="hero-selo"><b>+</b> conta gratuita</span></div>
+      </div><img class="pagina-hero-img" src="assets/paginas/pagina-cursos.svg" alt="Aluna escolhendo cursos de vários programas no catálogo, com cenas de segurança digital, IA, bem-estar, autonomia 60+ e saúde" fetchpriority="high" />
     </section>
     <section class="section catalogo-completo"><h2>Cursos por programa</h2>
       <p class="lead">Busque pelo título ou filtre pela área. O status de cada curso está no cartão: aberto ou em breve.</p>
@@ -612,12 +636,12 @@ async function viewCourses() {
     </section>
     <section class="section"><h2>Como funciona</h2>
       <div class="steps">
-        <div class="step"><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail, sem cartão.</p></div>
-        <div class="step"><div class="num">2</div><h3>Matricule-se e estude</h3><p>Aulas, apostilas e questionários por módulo, com nota mínima 6,0 e refazer liberado.</p></div>
-        <div class="step"><div class="num">3</div><h3>Receba o certificado</h3><p>Certificado com código que qualquer pessoa pode verificar na plataforma.</p></div>
+        <div class="step"><img class="step-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna criando a conta e estudando em casa, sem horário fixo" loading="lazy" /><div class="num">1</div><h3>Crie sua conta gratuita</h3><p>Cadastro rápido com nome e e-mail, sem cartão.</p></div>
+        <div class="step"><img class="step-img" src="assets/hero/hero-todos-cursos.svg" alt="Alunos estudando cursos variados no celular, tablet e computador" loading="lazy" /><div class="num">2</div><h3>Matricule-se e estude</h3><p>Aulas, apostilas e questionários por módulo, com nota mínima 6,0 e refazer liberado.</p></div>
+        <div class="step"><img class="step-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Aluna com o certificado de conclusão ao lado do computador" loading="lazy" /><div class="num">3</div><h3>Receba o certificado</h3><p>Certificado com código que qualquer pessoa pode verificar na plataforma.</p></div>
       </div>
     </section>
-    <section class="cta-band"><h2>Não sabe por onde começar?</h2>
+    <section class="cta-band"><img class="cta-img" src="assets/capas-novas/diagnostico-servidor-digital.svg" alt="Servidor respondendo ao diagnóstico de competências digitais" loading="lazy" /><h2>Não sabe por onde começar?</h2>
       <p>Faça o diagnóstico gratuito de competências digitais e receba a indicação do ponto de partida.</p>
       <a class="btn light big" href="diagnostico/">Fazer o diagnóstico de competências digitais</a>
     </section>`;
@@ -859,10 +883,11 @@ function vitrineProgramas() {
 
 async function viewTracks() {
   app.innerHTML = `
-    <section class="landing-hero">
+    <section class="landing-hero pagina-hero"><div>
       <p class="eyebrow">Programas</p>
       <h1>Programas completos, do introdutório ao aprofundamento</h1>
       <p>Toque em um programa para conhecer a proposta, o percurso e os cursos. Certificado a cada curso e certificado do programa ao final.</p>
+      </div><img class="pagina-hero-img" src="assets/paginas/pagina-programas.svg" alt="Aluna subindo a trilha dos cinco programas, do introdutório ao certificado" fetchpriority="high" />
     </section>
     <section class="section"><div class="grid grid-programas">${programaCards()}</div></section>`;
 }
@@ -905,6 +930,7 @@ async function viewTrack(slug) {
 
   app.innerHTML = `
     <p><a href="#/trilhas">← Trilhas</a></p>
+    <img class="trilha-img" src="assets/hero/hero-programas.svg" alt="Trilha de aprendizagem com paradas até a conclusão" loading="lazy" />
     <span class="badge ok">Trilha de aprendizagem</span>
     <h1>${esc(track.title)}</h1>
     <p class="muted">${esc(track.subtitle || "")}</p>
@@ -1619,6 +1645,7 @@ async function viewCertificate(code) {
 function viewLogin() {
   app.innerHTML = `
     <form class="panel" id="login-form">
+      <img class="panel-img" src="assets/hero/hero-vantagens-ead.svg" alt="Aluna voltando aos estudos em casa, no seu ritmo" loading="lazy" />
       <h2>Entrar</h2>
       <label for="email">E-mail</label><input id="email" type="email" required autocomplete="email" />
       <label for="password">Senha</label><input id="password" type="password" required autocomplete="current-password" />
@@ -1673,6 +1700,7 @@ function viewNewPassword() {
 function viewSignup() {
   app.innerHTML = `
     <form class="panel" id="signup-form">
+      <img class="panel-img" src="assets/hero/hero-todos-cursos.svg" alt="Novos alunos começando cursos variados" loading="lazy" />
       <h2>Criar conta</h2>
       <label for="name">Nome completo</label><input id="name" required autocomplete="name" />
       <label for="email">E-mail</label><input id="email" type="email" required autocomplete="email" />
@@ -1736,12 +1764,13 @@ function viewSignup() {
 // ---------- Planos ----------
 async function viewPlans() {
   app.innerHTML = `
-    <section class="landing-hero">
+    <section class="landing-hero pagina-hero"><div>
       <p class="eyebrow">Para quem ensina</p>
       <h1>Planos para professores e instituições</h1>
       <p>Crie sua escola on-line, publique cursos, matricule turmas, aplique questionários e emita certificados verificáveis — sem montar site nem contratar hospedagem.</p>
-      <div class="hero-selos"><span class="hero-selo"><b>+</b> comece grátis</span><span class="hero-selo"><b>+</b> Pix e nota fiscal PJ</span><span class="hero-selo"><b>+</b> painel de alunos</span></div>
+      <div class="hero-selos"><span class="hero-selo"><b>+</b> comece grátis</span><span class="hero-selo"><b>+</b> certificado verificável</span><span class="hero-selo"><b>+</b> painel de alunos</span></div>
       <div class="actions"><a class="btn light big" href="#/cadastro">Criar conta de professor</a></div>
+      </div><img class="pagina-hero-img" src="assets/paginas/pagina-professores.svg" alt="Professor gravando aula e acompanhando alunos e progresso na sala virtual" fetchpriority="high" />
     </section>
     <section class="section"><h2>Escolha seu plano</h2>
       <p class="lead">Ser aluno é sempre gratuito. Os planos são para quem oferece cursos — comece pelo Gratuito e suba quando suas turmas crescerem.</p>
@@ -1749,16 +1778,16 @@ async function viewPlans() {
     </section>
     <section class="section"><h2>O que a plataforma faz por você</h2>
       <div class="grid">
-        <article class="card benefit"><div class="icon">▸</div><h3>Sala de aula pronta</h3><p>Aulas em vídeo e texto, apostilas, questionários com nota mínima e progresso por aluno.</p></article>
-        <article class="card benefit"><div class="icon">✓</div><h3>Certificados verificáveis</h3><p>Cada certificado tem código público de verificação, com a identidade da sua escola.</p></article>
-        <article class="card benefit"><div class="icon">▦</div><h3>Turmas e instituições</h3><p>Vagas para equipes inteiras, códigos de acesso em lote e acompanhamento de progresso.</p></article>
+        <article class="card produto benefit"><img class="produto-capa" src="assets/paginas/plano-gratuito.svg" alt="Professora dando aula on-line para a turma na sala virtual" loading="lazy" /><div class="produto-corpo"><h3>Sala de aula pronta</h3><p>Aulas em vídeo e texto, apostilas, questionários com nota mínima e progresso por aluno.</p></div></article>
+        <article class="card produto benefit"><img class="produto-capa" src="assets/hero/hero-ritmo-certificado.svg" alt="Aluna com certificado verificável de conclusão" loading="lazy" /><div class="produto-corpo"><h3>Certificados verificáveis</h3><p>Cada certificado tem código público de verificação, com código público de verificação.</p></div></article>
+        <article class="card produto benefit"><img class="produto-capa" src="assets/paginas/plano-b2b.svg" alt="Equipe de instituição em capacitação acompanhada pela gestão" loading="lazy" /><div class="produto-corpo"><h3>Turmas e instituições</h3><p>Vagas para equipes inteiras, códigos de acesso em lote e acompanhamento de progresso.</p></div></article>
       </div>
     </section>`;
   const { data: plans, error } = await supabase.from("plans").select("*").eq("active", true).order("sort");
   const box = document.getElementById("plans");
   if (error) return (box.innerHTML = `<p class="error">${esc(error.message)}</p>`);
   box.innerHTML = `<div class="grid">${(plans || []).map(planCard).join("")}</div>
-    <p class="muted">Ser aluno é sempre gratuito. Os planos acima são para professores e instituições que oferecem cursos. Na dúvida, comece pelo Gratuito e suba de plano quando precisar.</p>`;
+    <p class="muted">Ser aluno é sempre gratuito. Os valores acima são referência dos planos pagos: a assinatura paga ainda não está aberta e ninguém é cobrado agora — comece pelo Gratuito e suba de plano quando a cobrança abrir e suas turmas precisarem. Instituições: valor sob consulta.</p>`;
 }
 
 // ---------- Minha área (aluno) ----------
@@ -2522,6 +2551,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
 function viewVerify() {
   app.innerHTML = `
     <form class="panel" id="verify-form">
+      <img class="panel-img" src="assets/hero/hero-ritmo-certificado.svg" alt="Certificado de conclusão com selo de verificação" loading="lazy" />
       <h2>Verificar certificado</h2>
       <p class="muted">Informe o código impresso no certificado para confirmar a autenticidade.</p>
       <label for="code">Código</label><input id="code" required />

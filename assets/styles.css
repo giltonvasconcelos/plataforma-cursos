@@ -691,6 +691,7 @@ body{font-size:18px;color:#16324f}
   .programa-card .produto-meta{min-height:0}
   .programa-card .card-desc{min-height:0}
 }
+
 /* ava56-local (aguardando aval): imagem de cena em cada slide do hero da home,
    correspondente ao texto e ao destino do botao; texto e imagem lado a lado */
 .slide{display:grid;grid-template-columns:1.02fr .98fr;gap:36px;align-items:center;padding-top:56px;padding-bottom:72px}
@@ -700,4 +701,20 @@ body{font-size:18px;color:#16324f}
   .slide{grid-template-columns:1fr;gap:20px;padding:40px 8% 64px}
   .slide h1{font-size:1.9rem}
   .slide-img{border-width:3px;border-radius:16px}
+}
+
+/* ava57-local (aguardando aval): paginas ilustradas no mesmo padrao de card */
+.pagina-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.pagina-hero-img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;border:4px solid rgba(255,255,255,.85);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.step{overflow:hidden}
+.step-img{width:calc(100% + 36px);max-width:none;margin:-18px -18px 14px;aspect-ratio:16/10;object-fit:cover;display:block}
+.cta-img{width:min(520px,100%);aspect-ratio:16/10;object-fit:cover;border-radius:18px;border:4px solid rgba(255,255,255,.85);display:block;margin:0 auto 22px}
+.panel-img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;display:block;margin-bottom:18px}
+.trilha-img{width:100%;aspect-ratio:16/6;object-fit:cover;border-radius:20px;display:block;margin:6px 0 18px}
+.benefit .produto-corpo h3{margin:0 0 6px;color:var(--azul)}
+.plan-card .produto-capa{aspect-ratio:16/10;object-fit:cover;width:100%}
+@media(max-width:760px){
+  .pagina-hero{grid-template-columns:1fr;gap:22px}
+  .pagina-hero-img{border-width:3px;border-radius:16px}
+  .trilha-img{aspect-ratio:16/10}
 }
