@@ -755,3 +755,19 @@ h2[id]{scroll-margin-top:90px}
 .chat-balao.eu{margin-left:auto;background:linear-gradient(120deg,#24507e,#2e9e63);color:#fff}
 .nao-lida{background:#c0392b;color:#fff;border-radius:999px;padding:2px 9px;font-weight:900}
 @media(max-width:760px){.chat-suporte{grid-template-columns:1fr}.chat-balao{max-width:92%}}
+
+/* ava61-local: editor do professor + pagina /teste */
+.editor-topo{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.editor-form{display:grid;gap:18px;margin-top:16px}
+.editor-form label{display:block;font-weight:700;color:var(--azul,#16324f);margin:12px 0}
+.editor-form input,.editor-form select,.editor-form textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border:1.5px solid #b9cadd;border-radius:10px;font:inherit;background:#fff;color:var(--texto,#1c2b3a)}
+.editor-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.editor-capa{width:min(520px,100%);aspect-ratio:16/10;object-fit:cover;border-radius:16px;display:block;margin:8px 0}
+.editor-modulo,.editor-aula,.editor-questao{border:2px solid #c9d8ea;border-radius:16px;padding:16px;margin:16px 0;background:#fbfdff}
+.editor-aula{background:#fff}.editor-questao{background:#f4f8fc}
+.editor-modulo legend,.editor-aula legend,.editor-questao legend{font-weight:900;color:var(--azul,#16324f);padding:0 8px}
+.editor-opcao{display:flex!important;align-items:center;gap:10px}.editor-opcao input[type=radio]{width:auto!important}.editor-opcao span{font-weight:900}
+.check-linha{display:flex!important;gap:10px;align-items:flex-start}.check-linha input{width:auto!important;margin-top:4px}
+.teste-banner{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:linear-gradient(120deg,#7a4a00,#b7791f);color:#fff;border-radius:16px;padding:16px 18px;margin:8px 0 18px}
+.teste-banner strong{letter-spacing:.06em}
+@media(max-width:760px){.editor-modulo,.editor-aula,.editor-questao{padding:12px}.editor-acoes .btn{width:100%;text-align:center}}

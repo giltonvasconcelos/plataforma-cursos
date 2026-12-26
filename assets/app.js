@@ -1955,7 +1955,7 @@ async function viewTeacher() {
   app.innerHTML = `<h1>Área do professor</h1><div id="t"><p class="muted">Carregando…</p></div>`;
   const [{ data: courses }, { data: subs }] = await Promise.all([
     supabase.from("courses").select("*").eq("owner_id", session.user.id).order("created_at", { ascending: false }),
-    supabase.from("subscriptions").select("*, plan:plans(name)").eq("user_id", session.user.id).order("created_at", { ascending: false }),
+    supabase.from("subscriptions").select("*, plan:plans(slug,name,max_courses,max_students)").eq("user_id", session.user.id).order("created_at", { ascending: false }),
   ]);
   const courseIds = (courses || []).map((c) => c.id);
   const { data: myStudents } = courseIds.length
@@ -2009,9 +2009,11 @@ async function viewTeacher() {
       ${painelCard("assets/paginas/plano-pro.svg", "Professora gravando aula para muitos alunos", "Planos", "", "Limites e recursos do seu plano.", "#/planos", "Ver planos")}
     </div>
     <h2 id="prof-cursos">Meus cursos</h2>
+    <div class="actions"><a class="btn big" href="#/editor/novo">+ Criar curso</a><a class="btn secondary big" href="#/teste">Página /teste (rascunhos)</a></div>
+    <p class="muted">Limite do plano: ${subs?.[0]?.plan?.max_courses < 0 ? "cursos ilimitados" : `${courses?.filter(c=>c.status!=="arquivado").length || 0}/${subs?.[0]?.plan?.max_courses ?? 2} curso(s) ativo(s)`} · ${subs?.[0]?.plan?.max_students < 0 ? "alunos ilimitados" : `até ${subs?.[0]?.plan?.max_students ?? 50} alunos por curso`}. Rascunho fica invisível até você publicar.</p>
     ${courses?.length
-      ? `<div class="grid">${courses.map((c) => painelCard(c.cover_url || "assets/paginas/pagina-professores.svg", `Capa do curso ${c.title}`, c.title, "", `Status: ${c.status}`, `#/curso/${esc(c.slug)}`, "Ver página do curso")).join("")}</div>`
-      : '<p class="muted">Nenhum curso ainda.</p>'}
+      ? `<div class="grid">${courses.map((c) => painelCard(c.cover_url || "assets/paginas/pagina-professores.svg", `Capa do curso ${c.title}`, c.title, "", `${statusRotulo(c.status)}${ehCursoTeste(c) ? " · TESTE" : ""} — toque para editar`, `#/editor/${c.id}`, "Editar curso")).join("")}</div>`
+      : '<p class="muted">Nenhum curso ainda. Crie o primeiro — ele nasce rascunho invisível.</p>'}
     <h2 id="prof-alunos">Meus alunos</h2>
     ${myStudents?.length
       ? myStudents.map((e) => `<div class="lesson-row"><span>${esc(e.student?.full_name || "Aluno")} — ${esc(e.course?.title || "")}</span><span class="badge ${e.status === "ativa" ? "ok" : "warn"}">${esc(e.status)}</span></div>`).join("")
@@ -2019,7 +2021,7 @@ async function viewTeacher() {
     <h2>Meu perfil de professor</h2>
     ${perfilFormHtml("prof")}
     ${companyHtml}
-    <p class="muted">O editor completo de cursos, módulos, aulas e questionários chega na etapa 2.1. Por enquanto, os cursos são criados pela administração.</p>`;
+`;
   bindPerfilForm("prof");
   document.getElementById("team-invite")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -2761,6 +2763,297 @@ function viewVerify() {
   });
 }
 
+
+// ---------- Editor do professor + página /teste (ava61-local) ----------
+const PROGRAMAS_EDITOR = ["Servidor Digital", "IA na Prática", "Competências Socioemocionais", "Autonomia Digital 60+", "Saúde e Cuidado", "Outro"];
+const CAPAS_EDITOR = [
+  ["assets/paginas/pagina-professores.svg", "Professor gravando aula (padrão)"],
+  ["assets/capas-novas/curso-competencias-digitais.svg", "Competências digitais"],
+  ["assets/capas-novas/curso-ia-trabalho.svg", "IA no trabalho"],
+  ["assets/capas-novas/curso-lgpd.svg", "LGPD e privacidade"],
+  ["assets/capas-novas/curso-inteligencia-emocional.svg", "Inteligência emocional"],
+  ["assets/capas-novas/curso-humanizacao-atendimento.svg", "Saúde e cuidado"],
+  ["assets/paginas/pagina-cursos.svg", "Catálogo de cursos"],
+  ["assets/paginas/plano-gratuito.svg", "Primeiro curso"],
+];
+const slugify = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "curso";
+const ehCursoTeste = (c) => /^teste\b/i.test(c?.title || "") || /^teste-/.test(c?.slug || "");
+const statusRotulo = (s) => ({ rascunho: "Rascunho invisível", publicado: "Publicado", arquivado: "Arquivado" }[s] || s);
+
+async function planoProfessor() {
+  const { data: subs } = await supabase.from("subscriptions")
+    .select("status, plan:plans(slug,name,max_courses,max_students)")
+    .eq("user_id", session.user.id).order("created_at", { ascending: false }).limit(1);
+  if (subs?.[0]?.plan) return subs[0].plan;
+  const { data } = await supabase.from("plans").select("slug,name,max_courses,max_students").eq("slug", "gratuito").maybeSingle();
+  return data || { slug: "gratuito", name: "Professor Gratuito", max_courses: 2, max_students: 50 };
+}
+
+async function viewTeste() {
+  if (!session) return (location.hash = "#/entrar");
+  if (!["professor", "admin"].includes(profile?.role)) {
+    app.innerHTML = `<div class="panel"><h2>Página de teste</h2><p>Esta área é só para professor dono do curso e administração.</p></div>`;
+    return;
+  }
+  app.innerHTML = `<div class="teste-banner"><strong>ÁREA DE TESTE</strong><span>Cursos aqui são rascunho ou marcados TESTE. Não aparecem na home, no catálogo nem na busca pública.</span></div><h1>Cursos de teste e rascunhos</h1><div id="teste-box"><p class="muted">Carregando…</p></div>`;
+  let q = supabase.from("courses").select("*").order("updated_at", { ascending: false });
+  if (profile.role !== "admin") q = q.eq("owner_id", session.user.id);
+  const { data: courses, error } = await q;
+  const box = document.getElementById("teste-box");
+  if (error) { box.innerHTML = `<p class="error">${esc(error.message)}</p>`; return; }
+  const lista = (courses || []).filter((c) => c.status !== "publicado" || ehCursoTeste(c));
+  box.innerHTML = `
+    <div class="actions"><a class="btn big" href="#/editor/novo">+ Criar curso de teste</a><a class="btn secondary big" href="#/professor">Voltar ao professor</a></div>
+    ${lista.length ? `<div class="grid section">${lista.map((c) => `
+      <article class="card produto">${imagemLink(`#/editor/${c.id}`, `<img class="produto-capa" src="${esc(c.cover_url || "assets/paginas/pagina-professores.svg")}" alt="Capa do curso ${esc(c.title)}" loading="lazy" />`, `Editar ${c.title}`, "Editar →")}
+        <div class="produto-corpo"><span class="badge warn">${ehCursoTeste(c) ? "TESTE" : statusRotulo(c.status)}</span>
+        <h3>${esc(c.title)}</h3><p class="card-desc">${esc(c.subtitle || c.description || "Sem descrição ainda.")}</p>
+        <p class="produto-meta">${esc(c.category || "Sem programa")} · ${money(c.price_cents || 0)}</p>
+        <div class="actions"><a class="btn" href="#/editor/${c.id}">Editar</a><a class="btn secondary" href="#/previa/${c.id}">Prévia do aluno</a></div></div></article>`).join("")}</div>`
+      : `<div class="panel section"><h2>Nenhum rascunho ainda</h2><p>Crie o curso modelo marcado como TESTE: ele nasce invisível e só aparece aqui e no seu editor.</p></div>`}`;
+}
+
+async function carregarCursoEditor(id) {
+  const { data: course, error } = await supabase.from("courses").select("*").eq("id", id).single();
+  if (error) throw error;
+  if (profile.role !== "admin" && course.owner_id !== session.user.id) throw new Error("Este curso é de outro professor.");
+  const { data: modules } = await supabase.from("modules").select("*").eq("course_id", id).order("position");
+  const mids = (modules || []).map((m) => m.id);
+  const { data: lessons } = mids.length ? await supabase.from("lessons").select("*").in("module_id", mids).order("position") : { data: [] };
+  const lids = (lessons || []).map((l) => l.id);
+  const { data: questions } = lids.length ? await supabase.from("quiz_questions").select("*").in("lesson_id", lids).order("position") : { data: [] };
+  return { course, modules: (modules || []).map((m) => ({ ...m, lessons: (lessons || []).filter((l) => l.module_id === m.id).map((l) => ({ ...l, questions: (questions || []).filter((qq) => qq.lesson_id === l.id) })) })) };
+}
+
+async function viewEditor(param) {
+  if (!session) return (location.hash = "#/entrar");
+  if (!["professor", "admin"].includes(profile?.role)) {
+    app.innerHTML = `<div class="panel"><h2>Editor de cursos</h2><p>Sua conta é de aluno. Peça à administração para ativar o perfil de professor.</p></div>`;
+    return;
+  }
+  app.innerHTML = `<h1>Editor de curso</h1><p class="muted">Carregando…</p>`;
+  const plano = await planoProfessor();
+  const { data: meus } = await supabase.from("courses").select("id,status").eq("owner_id", session.user.id);
+  const ativos = (meus || []).filter((c) => c.status !== "arquivado").length;
+  const publicados = (meus || []).filter((c) => c.status === "publicado").length;
+  const limite = profile.role === "admin" ? -1 : (plano.max_courses ?? 2);
+  let state;
+  if (param && param !== "novo") {
+    try {
+      const loaded = await carregarCursoEditor(param);
+      const carga = Number((loaded.course.description || "").match(/^Carga horária:\s*(\d+(?:[.,]\d+)?)h/m)?.[1]?.replace(",", ".") || 0);
+      state = { ...loaded.course, carga, teste: ehCursoTeste(loaded.course), modules: loaded.modules.length ? loaded.modules : [{ title: "Capítulo 1", lessons: [] }] };
+      state.description = (state.description || "").replace(/^Carga horária:.*\n?/m, "");
+    } catch (e) { app.innerHTML = `<div class="panel"><h2>Não abriu</h2><p class="error">${esc(e.message)}</p><a class="btn" href="#/professor">Voltar</a></div>`; return; }
+  } else {
+    if (limite >= 0 && ativos >= limite) {
+      app.innerHTML = `<div class="panel"><h2>Limite do plano atingido</h2><p>Seu plano ${esc(plano.name)} permite ${limite} curso(s) ativo(s) e você já tem ${ativos}. Arquive um curso ou veja os planos.</p><div class="actions"><a class="btn" href="#/planos">Ver planos</a><a class="btn secondary" href="#/professor">Meus cursos</a></div></div>`;
+      return;
+    }
+    state = { id: null, title: "TESTE — Curso modelo", subtitle: "Curso de teste invisível para validar a plataforma.", description: "Descreva o que o aluno vai aprender, para quem é e o que ele conquista.", category: "Servidor Digital", cover_url: CAPAS_EDITOR[0][0], price_cents: 0, status: "rascunho", carga: 2, teste: true,
+      modules: [{ title: "Capítulo 1 — Começando", lessons: [
+        { title: "Aula 1 — Boas-vindas", kind: "texto", body: "Texto da aula de teste.", youtube_id: "", external_url: "", is_preview: true, questions: [] },
+        { title: "Fixação do capítulo 1", kind: "questionario", body: "", youtube_id: "", external_url: "", is_preview: false, questions: [{ question: "Este curso de teste aparece na página principal?", options: ["Não, fica invisível", "Sim, para todos", "Só no domingo", "Não sei"], correct_index: 0 }] },
+      ] }, { title: "Capítulo 2 — Prática", lessons: [{ title: "Aula 2 — Vídeo e material", kind: "video", body: "Resumo da aula.", youtube_id: "", external_url: "", is_preview: false, questions: [] }] }] };
+  }
+  const inicial = JSON.parse(JSON.stringify(state));
+
+  function coletar() {
+    const v = (id) => document.getElementById(id)?.value ?? "";
+    state.title = v("ed-title").trim(); state.subtitle = v("ed-subtitle").trim(); state.description = v("ed-description").trim();
+    state.category = v("ed-category"); state.cover_url = v("ed-cover-custom").trim() || v("ed-cover");
+    state.carga = Number(v("ed-carga") || 0); state.price_cents = Math.round(Number(String(v("ed-price")).replace(",", ".") || 0) * 100);
+    state.status = v("ed-status"); state.teste = document.getElementById("ed-teste")?.checked;
+    state.modules = [...document.querySelectorAll("[data-modulo]")].map((modEl) => {
+      const mi = Number(modEl.dataset.modulo);
+      return { id: state.modules[mi]?.id, title: modEl.querySelector("[data-mod-title]").value.trim(),
+        lessons: [...modEl.querySelectorAll("[data-aula]")].map((aulaEl) => {
+          const li = Number(aulaEl.dataset.aula); const antiga = state.modules[mi]?.lessons[li] || {};
+          return { id: antiga.id, title: aulaEl.querySelector("[data-lesson-title]").value.trim(), kind: aulaEl.querySelector("[data-lesson-kind]").value,
+            body: aulaEl.querySelector("[data-lesson-body]").value, youtube_id: aulaEl.querySelector("[data-lesson-video]").value.trim(),
+            external_url: aulaEl.querySelector("[data-lesson-material]").value.trim(), is_preview: aulaEl.querySelector("[data-lesson-preview]").checked,
+            questions: [...aulaEl.querySelectorAll("[data-questao]")].map((qEl, qi) => ({ id: antiga.questions?.[qi]?.id,
+              question: qEl.querySelector("[data-q-text]").value.trim(),
+              options: [...qEl.querySelectorAll("[data-q-opt]")].map((o) => o.value.trim()),
+              correct_index: Number(qEl.querySelector("[data-q-correct]:checked")?.value || 0) })) };
+        }) };
+    });
+    return state;
+  }
+
+  function render(preview = false) {
+    app.innerHTML = `
+    <div class="editor-topo"><div><p class="eyebrow">Editor do professor</p><h1>${state.id ? "Editar curso" : "Novo curso"}</h1>
+    <p class="muted">Plano ${esc(plano.name)}: ${limite < 0 ? "cursos ilimitados" : `${ativos}/${limite} curso(s) ativo(s)`} · ${plano.max_students < 0 ? "alunos ilimitados" : `até ${plano.max_students} alunos por curso`}. Rascunho é invisível na home, catálogo e busca.</p></div>
+    <div class="actions"><a class="btn secondary" href="#/teste">Página /teste</a><a class="btn secondary" href="#/professor">Meus cursos</a></div></div>
+    <form id="editor-form" class="editor-form">
+      <section class="panel"><h2>1. Apresentação do curso</h2>
+        <label>Título<input id="ed-title" required value="${esc(state.title)}" /></label>
+        <label>Chamada curta (copy do card)<input id="ed-subtitle" maxlength="140" value="${esc(state.subtitle || "")}" /></label>
+        <label>Descrição completa<textarea id="ed-description" rows="5">${esc(state.description || "")}</textarea></label>
+        <div class="editor-grade">
+          <label>Programa / área<select id="ed-category">${PROGRAMAS_EDITOR.map((p) => `<option ${p === state.category ? "selected" : ""}>${p}</option>`).join("")}</select></label>
+          <label>Carga horária (h)<input id="ed-carga" type="number" min="0" step="0.5" value="${state.carga || ""}" /></label>
+          <label>Preço (R$; 0 = gratuito)<input id="ed-price" inputmode="decimal" value="${((state.price_cents || 0) / 100).toFixed(2).replace(".", ",")}" /></label>
+          <label>Visibilidade<select id="ed-status">
+            <option value="rascunho" ${state.status === "rascunho" ? "selected" : ""}>Rascunho invisível</option>
+            <option value="publicado" ${state.status === "publicado" ? "selected" : ""}>Publicado no catálogo</option>
+            <option value="arquivado" ${state.status === "arquivado" ? "selected" : ""}>Arquivado</option></select></label>
+        </div>
+        <label>Capa<select id="ed-cover">${CAPAS_EDITOR.map(([url, nome]) => `<option value="${url}" ${url === state.cover_url ? "selected" : ""}>${nome}</option>`).join("")}</select></label>
+        <label>Ou URL própria da capa<input id="ed-cover-custom" placeholder="https://…" value="${CAPAS_EDITOR.some(([u]) => u === state.cover_url) ? "" : esc(state.cover_url || "")}" /></label>
+        <img class="editor-capa" src="${esc(state.cover_url || CAPAS_EDITOR[0][0])}" alt="Prévia da capa escolhida" />
+        <label class="check-linha"><input id="ed-teste" type="checkbox" ${state.teste ? "checked" : ""} /> Curso de TESTE — nasce invisível, aparece só em /teste e não pode ser publicado enquanto estiver marcado</label>
+      </section>
+      <section class="panel"><h2>2. Capítulos, aulas e questionários</h2><div id="ed-modulos">
+      ${state.modules.map((m, mi) => `<fieldset class="editor-modulo" data-modulo="${mi}"><legend>Capítulo ${mi + 1}</legend>
+        <label>Título do capítulo<input data-mod-title value="${esc(m.title)}" /></label>
+        ${m.lessons.map((l, li) => `<fieldset class="editor-aula" data-aula="${li}"><legend>Aula ${li + 1}</legend>
+          <label>Título da aula<input data-lesson-title value="${esc(l.title)}" /></label>
+          <div class="editor-grade"><label>Tipo<select data-lesson-kind>${[["texto", "Texto"], ["video", "Vídeo"], ["link", "Link/material"], ["apostila", "Apostila"], ["questionario", "Questionário/fixação"]].map(([v, n]) => `<option value="${v}" ${v === l.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+          <label>Vídeo (ID ou URL do YouTube)<input data-lesson-video value="${esc(l.youtube_id || "")}" /></label>
+          <label>Material (URL)<input data-lesson-material value="${esc(l.external_url || "")}" placeholder="https://…" /></label></div>
+          <label>Texto da aula<textarea data-lesson-body rows="4">${esc(l.body || "")}</textarea></label>
+          <label class="check-linha"><input data-lesson-preview type="checkbox" ${l.is_preview ? "checked" : ""} /> Aula de amostra gratuita</label>
+          ${(l.questions || []).map((qq, qi) => `<fieldset class="editor-questao" data-questao="${qi}"><legend>Questão ${qi + 1}</legend>
+            <label>Pergunta<input data-q-text value="${esc(qq.question)}" /></label>
+            ${(qq.options?.length ? qq.options : ["", "", "", ""]).map((op, oi) => `<label class="editor-opcao"><input type="radio" name="q-${mi}-${li}-${qi}" data-q-correct value="${oi}" ${oi === qq.correct_index ? "checked" : ""} /> <span>${"ABCD"[oi]}</span><input data-q-opt value="${esc(op)}" placeholder="Alternativa ${"ABCD"[oi]}" /></label>`).join("")}
+            <button class="btn secondary btn-sm" type="button" data-remove-questao="${mi}:${li}:${qi}">Remover questão</button></fieldset>`).join("")}
+          <div class="actions"><button class="btn secondary btn-sm" type="button" data-add-questao="${mi}:${li}">+ Questão</button>
+          <button class="btn secondary btn-sm" type="button" data-move-aula="${mi}:${li}:-1">↑ Aula</button><button class="btn secondary btn-sm" type="button" data-move-aula="${mi}:${li}:1">↓ Aula</button>
+          <button class="btn secondary btn-sm" type="button" data-remove-aula="${mi}:${li}">Remover aula</button></div></fieldset>`).join("")}
+        <div class="actions"><button class="btn secondary" type="button" data-add-aula="${mi}">+ Aula</button>
+        <button class="btn secondary" type="button" data-move-modulo="${mi}:-1">↑ Capítulo</button><button class="btn secondary" type="button" data-move-modulo="${mi}:1">↓ Capítulo</button>
+        <button class="btn secondary" type="button" data-remove-modulo="${mi}">Remover capítulo</button></div></fieldset>`).join("")}
+      </div><button class="btn secondary" type="button" id="ed-add-modulo">+ Capítulo</button></section>
+      <section class="panel editor-acoes"><h2>3. Salvar e conferir</h2><p id="ed-msg" role="status"></p>
+        <div class="actions"><button class="btn big" type="submit" data-salvar="rascunho">Salvar rascunho invisível</button>
+        <button class="btn secondary big" type="button" id="ed-preview">Pré-visualizar como aluno</button>
+        <button class="btn big" type="submit" data-salvar="publicado">Salvar e publicar</button></div>
+        <p class="muted">Publicar exige título, descrição, pelo menos 1 capítulo e 1 aula. Curso marcado TESTE nunca publica.</p></section>
+    </form>
+    ${preview ? `<section class="panel section" id="ed-previa"><span class="badge warn">PRÉVIA DO ALUNO — não publica nada</span>
+      ${imagemLink("#/teste", `<img class="panel-img" src="${esc(state.cover_url || CAPAS_EDITOR[0][0])}" alt="Capa de ${esc(state.title)}" />`, "Voltar à página de teste", "Área de teste →")}
+      <h2>${esc(state.title)}</h2><p><strong>${esc(state.subtitle || "")}</strong></p><p>${esc(state.description || "")}</p>
+      <p><span class="badge">${esc(state.category)}</span> <span class="badge">${state.carga || 0}h</span> <span class="badge">${money(state.price_cents || 0)}</span> <span class="badge warn">${statusRotulo(state.status)}</span></p>
+      ${state.modules.map((m, mi) => `<h3>${mi + 1}. ${esc(m.title)}</h3>${m.lessons.map((l) => `<div class="lesson-row"><span>${esc(l.title)} <small class="muted">(${esc(l.kind)})</small></span></div>${l.body ? `<p>${esc(l.body)}</p>` : ""}${(l.questions || []).map((qq) => `<fieldset class="quiz-q"><legend>${esc(qq.question)}</legend>${qq.options.map((op, oi) => `<label class="quiz-opt"><span class="quiz-letter">${"ABCD"[oi]}</span>${esc(op)}</label>`).join("")}</fieldset>`).join("")}`).join("")}`).join("")}
+    </section>` : ""}`;
+    bind();
+  }
+
+  function bind() {
+    const rerender = () => { coletar(); render(false); };
+    document.getElementById("ed-cover")?.addEventListener("change", rerender);
+    document.getElementById("ed-add-modulo")?.addEventListener("click", () => { coletar(); state.modules.push({ title: `Capítulo ${state.modules.length + 1}`, lessons: [] }); render(); });
+    document.querySelectorAll("[data-add-aula]").forEach((b) => b.onclick = () => { coletar(); state.modules[+b.dataset.addAula].lessons.push({ title: "Nova aula", kind: "texto", body: "", questions: [] }); render(); });
+    document.querySelectorAll("[data-remove-aula]").forEach((b) => b.onclick = () => { coletar(); const [m, l] = b.dataset.removeAula.split(":").map(Number); state.modules[m].lessons.splice(l, 1); render(); });
+    document.querySelectorAll("[data-remove-modulo]").forEach((b) => b.onclick = () => { coletar(); state.modules.splice(+b.dataset.removeModulo, 1); if (!state.modules.length) state.modules.push({ title: "Capítulo 1", lessons: [] }); render(); });
+    document.querySelectorAll("[data-move-modulo]").forEach((b) => b.onclick = () => { coletar(); const [m, d] = b.dataset.moveModulo.split(":").map(Number); const n = m + d; if (n < 0 || n >= state.modules.length) return; [state.modules[m], state.modules[n]] = [state.modules[n], state.modules[m]]; render(); });
+    document.querySelectorAll("[data-move-aula]").forEach((b) => b.onclick = () => { coletar(); const [m, l, d] = b.dataset.moveAula.split(":").map(Number); const n = l + d; if (n < 0 || n >= state.modules[m].lessons.length) return; [state.modules[m].lessons[l], state.modules[m].lessons[n]] = [state.modules[m].lessons[n], state.modules[m].lessons[l]]; render(); });
+    document.querySelectorAll("[data-add-questao]").forEach((b) => b.onclick = () => { coletar(); const [m, l] = b.dataset.addQuestao.split(":").map(Number); state.modules[m].lessons[l].kind = "questionario"; state.modules[m].lessons[l].questions.push({ question: "", options: ["", "", "", ""], correct_index: 0 }); render(); });
+    document.querySelectorAll("[data-remove-questao]").forEach((b) => b.onclick = () => { coletar(); const [m, l, qq] = b.dataset.removeQuestao.split(":").map(Number); state.modules[m].lessons[l].questions.splice(qq, 1); render(); });
+    document.getElementById("ed-preview")?.addEventListener("click", () => { coletar(); render(true); document.getElementById("ed-previa")?.scrollIntoView({ behavior: "smooth" }); });
+    document.getElementById("editor-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault(); coletar();
+      const destino = e.submitter?.dataset.salvar || state.status;
+      const msg = document.getElementById("ed-msg");
+      const erro = validarEditor(state, destino, { limite, publicados, eraPublicado: inicial.status === "publicado" });
+      if (erro) { msg.innerHTML = `<span class="error">${esc(erro)}</span>`; return; }
+      state.status = destino;
+      msg.textContent = "Salvando…";
+      try {
+        const salvo = await salvarCursoEditor(state, inicial);
+        toast(salvo.status === "publicado" ? "Curso publicado." : "Rascunho salvo e invisível.");
+        location.hash = salvo.status === "publicado" ? `#/curso/${salvo.slug}` : "#/teste";
+      } catch (err) { msg.innerHTML = `<span class="error">Não salvou: ${esc(err.message || err)}</span>`; }
+    });
+  }
+  render(false);
+}
+
+function validarEditor(s, destino, planoInfo) {
+  if (!s.title) return "Dê um título ao curso.";
+  if (!s.modules.length || !s.modules.some((m) => m.lessons.length)) return "Inclua pelo menos 1 capítulo com 1 aula.";
+  if (s.modules.some((m) => !m.title || m.lessons.some((l) => !l.title))) return "Todo capítulo e toda aula precisam de título.";
+  for (const m of s.modules) for (const l of m.lessons) for (const qq of l.questions || []) {
+    if (!qq.question || qq.options.filter(Boolean).length < 2 || !qq.options[qq.correct_index]) return "Cada questão precisa de pergunta, alternativas e gabarito marcado numa alternativa preenchida.";
+  }
+  if (destino === "publicado") {
+    if (s.teste) return "Curso marcado TESTE não publica. Desmarque o teste quando for o curso de verdade.";
+    if (!s.description || !s.subtitle) return "Para publicar, complete chamada curta e descrição.";
+    if (planoInfo.limite >= 0 && !planoInfo.eraPublicado && planoInfo.publicados >= planoInfo.limite) return "Limite de cursos publicados do seu plano atingido.";
+  }
+  return "";
+}
+
+async function salvarCursoEditor(s, inicial) {
+  if (s.teste && !/^teste\b/i.test(s.title)) s.title = `TESTE — ${s.title}`;
+  const slugBase = slugify(s.title);
+  const payload = { owner_id: session.user.id, title: s.title, subtitle: s.subtitle, category: s.category, cover_url: s.cover_url,
+    price_cents: s.price_cents, status: s.teste ? "rascunho" : s.status, updated_at: new Date().toISOString(),
+    description: `${s.carga ? `Carga horária: ${s.carga}h\n` : ""}${s.description}` };
+  let course;
+  if (s.id) {
+    const { data, error } = await supabase.from("courses").update(payload).eq("id", s.id).select().single();
+    if (error) throw error; course = data;
+  } else {
+    let slug = slugBase;
+    for (let tent = 0; tent < 5; tent++) {
+      const { data, error } = await supabase.from("courses").insert({ ...payload, slug }).select().single();
+      if (!error) { course = data; break; }
+      if (!/duplicate|unique/i.test(error.message)) throw error;
+      slug = `${slugBase}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+    if (!course) throw new Error("Não consegui gerar um endereço único para o curso.");
+  }
+  const modIdsMantidos = [], lessonIdsMantidos = [], questionIdsMantidos = [];
+  for (const [mi, m] of s.modules.entries()) {
+    let mod = m.id ? (await supabase.from("modules").update({ title: m.title, position: mi }).eq("id", m.id).select().single()).data
+      : (await supabase.from("modules").insert({ course_id: course.id, title: m.title, position: mi }).select().single()).data;
+    if (!mod) throw new Error(`Falha ao salvar o capítulo ${mi + 1}.`);
+    modIdsMantidos.push(mod.id);
+    for (const [li, l] of m.lessons.entries()) {
+      const yt = String(l.youtube_id || "").match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/)?.[1] || l.youtube_id || "";
+      const lp = { module_id: mod.id, title: l.title, kind: l.kind, body: l.body || "", youtube_id: yt, external_url: l.external_url || "", is_preview: Boolean(l.is_preview), position: li };
+      let lesson = l.id ? (await supabase.from("lessons").update(lp).eq("id", l.id).select().single()).data
+        : (await supabase.from("lessons").insert(lp).select().single()).data;
+      if (!lesson) throw new Error(`Falha ao salvar a aula ${li + 1}.`);
+      lessonIdsMantidos.push(lesson.id);
+      for (const [qi, qq] of (l.questions || []).entries()) {
+        const qp = { lesson_id: lesson.id, question: qq.question, options: qq.options, correct_index: qq.correct_index, position: qi };
+        let questao = qq.id ? (await supabase.from("quiz_questions").update(qp).eq("id", qq.id).select().single()).data
+          : (await supabase.from("quiz_questions").insert(qp).select().single()).data;
+        if (!questao) throw new Error("Falha ao salvar uma questão.");
+        questionIdsMantidos.push(questao.id);
+      }
+    }
+  }
+  const idsAntigos = (arr, fn) => (arr || []).flatMap(fn).filter(Boolean);
+  const qAntigas = idsAntigos(inicial.modules, (m) => (m.lessons || []).flatMap((l) => (l.questions || []).map((qq) => qq.id)));
+  const lAntigas = idsAntigos(inicial.modules, (m) => (m.lessons || []).map((l) => l.id));
+  const mAntigos = idsAntigos(inicial.modules, (m) => [m.id]);
+  const apagar = async (tabela, antigos, mantidos) => { const fora = antigos.filter((id) => !mantidos.includes(id)); if (fora.length) await supabase.from(tabela).delete().in("id", fora); };
+  await apagar("quiz_questions", qAntigas, questionIdsMantidos);
+  await apagar("lessons", lAntigas, lessonIdsMantidos);
+  await apagar("modules", mAntigos, modIdsMantidos);
+  return course;
+}
+
+async function viewPrevia(id) {
+  if (!session) return (location.hash = "#/entrar");
+  if (!["professor", "admin"].includes(profile?.role)) { app.innerHTML = `<div class="panel"><h2>Prévia</h2><p>Só o professor dono e a administração veem a prévia de rascunho.</p></div>`; return; }
+  try {
+    const { course, modules } = await carregarCursoEditor(id);
+    app.innerHTML = `<div class="teste-banner"><strong>PRÉVIA DO ALUNO</strong><span>${statusRotulo(course.status)} — isto não publica nem matricula ninguém.</span></div>
+    ${imagemLink(`#/editor/${course.id}`, `<img class="panel-img" src="${esc(course.cover_url || "assets/paginas/pagina-professores.svg")}" alt="Capa de ${esc(course.title)}" />`, "Voltar ao editor", "Editar →")}
+    <h1>${esc(course.title)}</h1><p><strong>${esc(course.subtitle || "")}</strong></p><p>${esc(course.description || "")}</p>
+    <p><span class="badge">${esc(course.category || "")}</span> <span class="badge">${money(course.price_cents || 0)}</span></p>
+    ${modules.map((m, mi) => `<h2>${mi + 1}. ${esc(m.title)}</h2>${m.lessons.map((l) => `<div class="lesson-row"><span>${esc(l.title)} <small class="muted">(${esc(l.kind)})</small></span></div>${l.body ? `<p>${esc(l.body)}</p>` : ""}${(l.questions || []).map((qq) => `<fieldset class="quiz-q"><legend>${esc(qq.question)}</legend>${(qq.options || []).map((op, oi) => `<label class="quiz-opt"><span class="quiz-letter">${"ABCD"[oi]}</span>${esc(op)}</label>`).join("")}</fieldset>`).join("")}`).join("")}`).join("")}
+    <div class="actions"><a class="btn" href="#/editor/${course.id}">Voltar ao editor</a><a class="btn secondary" href="#/teste">Página /teste</a></div>`;
+  } catch (e) { app.innerHTML = `<div class="panel"><h2>Prévia indisponível</h2><p class="error">${esc(e.message)}</p></div>`; }
+}
+
+
 // ---------- Roteador ----------
 function route() {
   const hash = location.hash || "#/";
@@ -2785,6 +3078,9 @@ function route() {
     case "planos": return configured ? viewPlans() : viewCatalog();
     case "minha-area": return viewMyArea();
     case "professor": return viewTeacher();
+    case "editor": return viewEditor(param);
+    case "teste": return viewTeste();
+    case "previa": return viewPrevia(param);
     case "instituicao": return viewInstitution();
     case "admin": return viewAdmin();
     case "suporte": return viewSuporte();
