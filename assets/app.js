@@ -1978,7 +1978,12 @@ function viewLogin() {
     const btn = e.currentTarget; btn.disabled = true;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: location.origin + location.pathname + "#/minha-area" },
+      // ava69: redirectTo SEM rota hash. O Supabase devolve os tokens no
+      // fragmento (#access_token=...); com "#/minha-area" antes, o token
+      // vira parte da rota, detectSessionInUrl não o encontra e a pessoa
+      // volta para Entrar sem sessão. O destino vai na query e o init
+      // leva para Minha área depois de ler a sessão.
+      options: { redirectTo: location.origin + location.pathname + "?retorno=google" },
     });
     if (error) {
       btn.disabled = false;
@@ -3507,6 +3512,11 @@ function route() {
 }
 
 async function init() {
+  // ava69: retorno do Google (?retorno=google + tokens no fragmento).
+  // O cliente Supabase lê os tokens sozinho (detectSessionInUrl padrão);
+  // aqui só tratamos destino e erro, sem tocar nos tokens.
+  const retornoGoogle = new URLSearchParams(location.search).get("retorno") === "google";
+  const erroRetorno = new URLSearchParams(location.hash.replace(/^#/, "")).get("error_description");
   if (configured) {
     const { data } = await supabase.auth.getSession();
     session = data.session;
@@ -3518,11 +3528,26 @@ async function init() {
       if (session && _event === "SIGNED_IN") document.dispatchEvent(new Event("pwa:logado"));
       renderNav();
       if (_event === "PASSWORD_RECOVERY") { location.hash = "#/nova-senha"; return; }
+      if (retornoGoogle && session && _event === "SIGNED_IN") {
+        history.replaceState(null, "", location.pathname + "#/minha-area");
+      }
       route();
     });
   }
   renderNav();
+  if (retornoGoogle && session) {
+    history.replaceState(null, "", location.pathname + "#/minha-area");
+  }
   route();
+  if (retornoGoogle && !session) {
+    // Erro ou cancelamento no retorno: mostra na tela de Entrar em vez de
+    // voltar em silêncio. Sem sessão após o retorno, rota é Entrar.
+    location.hash = "#/entrar";
+    setTimeout(() => {
+      const msg = document.getElementById("form-msg");
+      if (msg) msg.innerHTML = `<span class="error">O Google não concluiu a entrada${erroRetorno ? `: ${esc(erroRetorno)}` : ""}. Tente de novo ou entre com e-mail e senha abaixo.</span>`;
+    }, 300);
+  }
 }
 
 document.addEventListener("click", (e) => {
