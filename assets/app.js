@@ -2565,6 +2565,10 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     .select("id, nome, email, telefone, cpf, nota, codigo, curso, carga_horas, inicio_em, criado_em, emitido_em").order("criado_em", { ascending: false }).limit(200);
   registrarErro("respostas do diagnóstico", diagRes.error);
   registrarErro("conclusões do introdutório", introRes.error);
+  const introProgRes = await supabase.from("intro_progresso")
+    .select("aluno_chave, nome, email, telefone, modulo_atual, etapa, respondidas, percentual, nota, inicio_em, ultima_atividade, concluido_em")
+    .order("ultima_atividade", { ascending: false }).limit(1000);
+  registrarErro("progresso do introdutório", introProgRes.error);
   const idososRes = await supabase.from("pesquisa_idosos_respostas")
     .select("id, criado_em, modo, respostas, scores, versao").order("criado_em", { ascending: false }).limit(1000);
   registrarErro("respostas da pesquisa dos idosos", idososRes.error);
@@ -2724,7 +2728,39 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     : modeloSocio(socioRes.data || []);
   const modelosDash = [modeloDiag, modeloIntroDash, modeloIdososDash, modeloIADash, modeloSocioDash];
   diagnosticoHtml = dashboardHtml(modeloDiag) + diagnosticoHtml;
-  introHtml = dashboardHtml(modeloIntroDash) + introHtml;
+
+  // Iniciantes do introdutório: todos que começaram, concluíram ou não.
+  let introProgressoHtml;
+  if (introProgRes.error) {
+    introProgressoHtml = `<div class="card"><h3>Quem iniciou o curso introdutório</h3>
+      <p class="muted">O registro de progresso ainda não está ativo (${esc(introProgRes.error.message)}).</p>
+      <p>Execute no SQL Editor do Supabase o arquivo <code>supabase/migracao-intro-progresso.sql</code>. Depois disso, cada início autorizado passa a aparecer aqui com percentual, última atividade e status. Quem começou antes dessa ativação não pode ser recuperado, pois o progresso ficava só no aparelho.</p></div>`;
+  } else {
+    const linhas = introProgRes.data || [];
+    const agora = Date.now();
+    const statusDe = (r) => r.percentual >= 100 || r.concluido_em ? "Concluído"
+      : agora - new Date(r.ultima_atividade).getTime() >= 7*24*3600000 ? "Parado há 7+ dias"
+      : r.percentual > 0 ? "Em andamento" : "Iniciou";
+    const concluidos = linhas.filter((r) => statusDe(r) === "Concluído").length;
+    const andamento = linhas.filter((r) => statusDe(r) === "Em andamento" || statusDe(r) === "Iniciou").length;
+    const parados = linhas.filter((r) => statusDe(r) === "Parado há 7+ dias").length;
+    const mediaPct = linhas.length ? Math.round(linhas.reduce((a,r)=>a+(r.percentual||0),0)/linhas.length) : 0;
+    introProgressoHtml = `<div class="card"><h3>Quem iniciou o curso introdutório</h3>
+      <p><strong>${linhas.length}</strong> iniciante(s) · <strong>${concluidos}</strong> concluído(s) · <strong>${andamento}</strong> em andamento/iniciando · <strong>${parados}</strong> parado(s) há 7+ dias · progresso médio <strong>${mediaPct}%</strong></p>
+      ${linhas.length ? `<div style="overflow-x:auto"><table>
+        <tr><th>Aluno</th><th>Progresso</th><th>Módulo</th><th>Início</th><th>Última atividade</th><th>Status</th></tr>
+        ${linhas.map((r) => `<tr>
+          <td><strong>${esc(r.nome || "—")}</strong><br><small>${esc(r.email || "—")} · ${esc(r.telefone || "—")}</small></td>
+          <td><strong>${r.percentual || 0}%</strong> <small>(${r.respondidas || 0}/25 questões)</small><div class="barra" style="min-width:130px"><i style="width:${Math.min(100,r.percentual||0)}%"></i></div></td>
+          <td>Módulo ${r.modulo_atual || 1} de 5<br><small>${esc(r.etapa || "")}${r.nota !== null && r.nota !== undefined ? ` · nota parcial ${r.nota}` : ""}</small></td>
+          <td>${r.inicio_em ? new Date(r.inicio_em).toLocaleString("pt-BR") : "—"}</td>
+          <td>${r.ultima_atividade ? new Date(r.ultima_atividade).toLocaleString("pt-BR") : "—"}</td>
+          <td><span class="badge ${statusDe(r)==="Concluído"?"ok":statusDe(r).startsWith("Parado")?"warn":""}">${statusDe(r)}</span></td>
+        </tr>`).join("")}
+      </table></div>` : '<p class="muted">Nenhum início registrado ainda. A lista começa a preencher quando alguém iniciar o curso e autorizar o registro do progresso.</p>'}
+      <p class="muted">Registro com consentimento no início do curso, sem CPF. Progresso calculado pelas questões respondidas (25 no total).</p></div>`;
+  }
+  introHtml = introProgressoHtml + dashboardHtml(modeloIntroDash) + introHtml;
   const idososHtml = dashboardHtml(modeloIdososDash);
   const semColetaHtml = dashboardHtml(modelosDash[3]) + dashboardHtml(modelosDash[4]);
 
@@ -2863,7 +2899,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     ${alunosHtml}
     <h2 id="admin-diagnostico">Diagnóstico — respostas <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${diagnosticoHtml}
-    <h2 id="admin-intro">Curso introdutório — conclusões <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
+    <h2 id="admin-intro">Curso introdutório — iniciantes, progresso e conclusões <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${introHtml}
     <h2 id="admin-idosos">Pesquisa com Idosos — dashboard <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${idososHtml}

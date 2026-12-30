@@ -172,9 +172,13 @@ const MODULOS=[
 ];
 let estado=carregar();
 let velocidade=1, falando=false;
-function padrao(){return{nome:"",email:"",telefone:"",cpf:"",modulo:0,etapa:"inicio",respostas:{},confirmadas:{},font:18,concluido:false,inicio_em:"",certificadoSolicitadoCodigo:""}}
+function padrao(){return{nome:"",email:"",telefone:"",cpf:"",modulo:0,etapa:"inicio",respostas:{},confirmadas:{},font:18,concluido:false,inicio_em:"",certificadoSolicitadoCodigo:"",alunoChave:"",consentimentoProgresso:false}}
 function carregar(){try{const s=JSON.parse(localStorage.getItem(CHAVE));return s?Object.assign(padrao(),s):padrao()}catch(e){return padrao()}}
-function salvar(){localStorage.setItem(CHAVE,JSON.stringify(estado))}
+function salvar(){localStorage.setItem(CHAVE,JSON.stringify(estado));agendarProgresso()}
+let progressoTimer=null;
+function chaveAluno(){if(!estado.alunoChave){estado.alunoChave=(crypto.randomUUID?crypto.randomUUID():"aluno-"+Date.now()+"-"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem(CHAVE,JSON.stringify(estado))}return estado.alunoChave}
+function agendarProgresso(){if(!estado.consentimentoProgresso||!estado.nome)return;clearTimeout(progressoTimer);progressoTimer=setTimeout(enviarProgresso,700)}
+async function enviarProgresso(){try{await fetch("https://obwkbvdvizjuijaxsjlo.supabase.co/rest/v1/rpc/registrar_intro_progresso",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk","Authorization":"Bearer sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk"},body:JSON.stringify({p_aluno_chave:chaveAluno(),p_nome:estado.nome,p_email:estado.email,p_telefone:estado.telefone,p_modulo_atual:estado.modulo+1,p_etapa:estado.etapa,p_respondidas:respondidas(),p_nota:respondidas()?nota():null,p_consentimento:true,p_inicio_em:estado.inicio_em||null})})}catch(e){}}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function gabarito(i,j){const q=MODULOS[i].questoes[j],rot=(i*2+j)%4,idx=q.a.map((_,k)=>(k+rot)%4);return idx.indexOf(q.c)}
 function acertos(){let n=0;MODULOS.forEach((m,i)=>{m.questoes.forEach((q,j)=>{if(estado.respostas[i]&&estado.respostas[i][j]===gabarito(i,j))n++})});return n}
@@ -226,6 +230,7 @@ function telaInicio(){
   <label for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" value="${esc(estado.email)}">
   <label for="tel">Telefone (WhatsApp)</label><input id="tel" type="tel" autocomplete="tel" placeholder="(00) 00000-0000" value="${esc(estado.telefone)}">
   <p class="meta">O CPF só será pedido no final, na hora de emitir o certificado.</p>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input id="consentimento-progresso" type="checkbox" style="width:24px;height:24px;flex:0 0 24px" ${estado.consentimentoProgresso?"checked":""}><span>Autorizo registrar meu nome, contato e percentual de progresso para a administração acompanhar minha participação e oferecer apoio. O CPF não entra nesse registro.</span></label>
   <p class="erro" id="erro"></p>
   <button class="btn verde" id="comecar">${tem?"Salvar dados e continuar":"Começar o curso"}</button>
  </section>
@@ -237,7 +242,8 @@ function telaInicio(){
   if(nome.split(/\s+/).length<2)return erro.textContent="Informe seu nome completo (nome e sobrenome).";
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return erro.textContent="Informe um e-mail válido.";
   if(telefone.replace(/\D/g,"").length<10)return erro.textContent="Informe um telefone válido com DDD.";
-  Object.assign(estado,{nome,email,telefone});
+  if(!document.getElementById("consentimento-progresso").checked)return erro.textContent="Marque a autorização de registro do progresso para começar.";
+  Object.assign(estado,{nome,email,telefone,consentimentoProgresso:true});chaveAluno();
   if(!estado.inicio_em)estado.inicio_em=new Date().toISOString();
   if(estado.etapa==="inicio")estado.etapa="modulo";
   salvar();render();window.scrollTo(0,0)};
