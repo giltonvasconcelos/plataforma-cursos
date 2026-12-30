@@ -219,7 +219,7 @@ export const CURSOS_EM_BREVE = [
  {
   "slug": "inteligencia-emocional-dia-a-dia",
   "titulo": "Inteligência Emocional no Dia a Dia",
-  "programa": "Competências Socioemocionais",
+  "programa": "Competências Socioemocionais no Trabalho",
   "horas": 20,
   "capa": "assets/capas-novas/curso-inteligencia-emocional.svg",
   "desc": "Reconhecer emoções e escutar antes de responder.",
@@ -240,7 +240,7 @@ export const CURSOS_EM_BREVE = [
  {
   "slug": "comunicacao-relacionamento-servico-publico",
   "titulo": "Comunicação e Relacionamento no Serviço Público",
-  "programa": "Competências Socioemocionais",
+  "programa": "Competências Socioemocionais no Trabalho",
   "horas": 20,
   "capa": "assets/capas-novas/curso-comunicacao-relacionamento.svg",
   "desc": "Atendimento difícil e dizer não sem romper a relação.",
@@ -261,7 +261,7 @@ export const CURSOS_EM_BREVE = [
  {
   "slug": "gestao-estresse-prevencao-esgotamento",
   "titulo": "Gestão do Estresse e Prevenção do Esgotamento",
-  "programa": "Competências Socioemocionais",
+  "programa": "Competências Socioemocionais no Trabalho",
   "horas": 20,
   "capa": "assets/capas-novas/curso-gestao-estresse.svg",
   "desc": "Sinais de esgotamento, limites e recuperação no trabalho.",
@@ -282,7 +282,7 @@ export const CURSOS_EM_BREVE = [
  {
   "slug": "lideranca-trabalho-equipe",
   "titulo": "Liderança e Trabalho em Equipe",
-  "programa": "Competências Socioemocionais",
+  "programa": "Competências Socioemocionais no Trabalho",
   "horas": 20,
   "capa": "assets/capas-novas/curso-lideranca-equipe.svg",
   "desc": "Feedback, delegação e reuniões com perfis diferentes.",

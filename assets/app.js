@@ -168,7 +168,7 @@ async function viewCatalog() {
           <div class="slide-texto">
             <p class="eyebrow">Programas</p>
             <h1>Programas completos, do introdutório ao aprofundamento</h1>
-            <p>Servidor Digital, IA na Prática, Competências Socioemocionais, Autonomia Digital 60+ e Saúde e Cuidado.</p>
+            <p>Servidor Digital, IA na Prática, Competências Socioemocionais no Trabalho, Autonomia Digital 60+ e Saúde e Cuidado.</p>
             <a class="btn light big" href="#/trilhas">Ver todos os programas</a>
           </div>
           ${imagemLink("#/trilhas", `<img class="slide-img" src="assets/hero/hero-programas.svg" alt="Trilha de aprendizagem com cinco paradas: serviço público, IA, bem-estar, autonomia 60+ e saúde" loading="lazy" decoding="async" />`, "Ver todos os programas", "Ver todos os programas →")}
@@ -738,7 +738,7 @@ const PROGRAMAS = [
     chamada: "Os cursos estão em breve. Faça o diagnóstico agora e crie sua conta gratuita para ser avisado na abertura.",
   },
   {
-    slug: "competencias-socioemocionais", nome: "Competências Socioemocionais", capa: "assets/capas-novas/programa-competencias-socioemocionais.svg",
+    slug: "competencias-socioemocionais", nome: "Competências Socioemocionais no Trabalho", capa: "assets/capas-novas/programa-competencias-socioemocionais.svg",
     meta: "4 cursos · 80h no total", selo: "Em breve",
     breve: "Emoção, comunicação, estresse e equipe: cuidado com você na rotina de trabalho.",
     promessa: "Cuide da sua relação com o trabalho: emoção, comunicação, estresse e equipe — com linguagem acolhedora e prática possível na rotina real.",
@@ -3189,7 +3189,7 @@ function viewVerify() {
 
 
 // ---------- Editor do professor + página /teste (ava61-local) ----------
-const PROGRAMAS_EDITOR = ["Servidor Digital", "IA na Prática", "Competências Socioemocionais", "Autonomia Digital 60+", "Saúde e Cuidado", "Outro"];
+const PROGRAMAS_EDITOR = ["Servidor Digital", "IA na Prática", "Competências Socioemocionais no Trabalho", "Autonomia Digital 60+", "Saúde e Cuidado", "Outro"];
 const CAPAS_EDITOR = [
   ["assets/paginas/pagina-professores.svg", "Professor gravando aula (padrão)"],
   ["assets/capas-novas/curso-competencias-digitais.svg", "Competências digitais"],
