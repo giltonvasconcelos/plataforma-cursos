@@ -107,6 +107,7 @@ const BLOCOS=[
    {q:"Um encontro toda semana para praticar ajudaria você?",opts:[["Ajudaria muito",0],["Ajudaria um pouco",1,"Encontros regulares de prática"],["Não poderia ir toda semana",2,"Formato flexível: presencial + apoio à distância"]]}]}];
 const TOTAL=BLOCOS.reduce((s,b)=>s+b.perguntas.length,0);
 const CHAVE="pesquisa-idosos-triunfo-v1";
+const COLETA={url:"https://obwkbvdvizjuijaxsjlo.supabase.co/rest/v1/pesquisa_idosos_respostas",chavePublica:"sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk"};
 const app=document.getElementById("app");
 function padrao(){return{etapa:"inicio",bloco:0,respostas:{},font:20,modo:"sozinho",consentiu:false}}
 let estado=padrao();
@@ -124,7 +125,7 @@ function telaInicio(){
   <h2>Antes de começar</h2>
   <p>• <b>Objetivo:</b> ouvir idosos de Triunfo para melhorar treinamentos de vida digital, memória, prática e convivência.</p>
   <p>• <b>Voluntária:</b> você pode parar a qualquer momento, sem prejuízo nenhum.</p>
-  <p>• <b>Anônima:</b> sem nome, sem documento e sem telefone. As respostas ficam salvas só neste aparelho.</p>
+  <p>• <b>Anônima:</b> sem nome, sem documento e sem telefone. No final, você pode tocar em “Enviar respostas anonimamente”: vão só as respostas e o modo de resposta, sem nome, documento ou telefone. Sem esse toque, nada é enviado.</p>
   <p>• <b>Não é exame de saúde:</b> não diagnostica doença nem avalia sua memória clinicamente.</p>
   <p>• <b>Tempo:</b> cerca de 10 minutos. Letra grande: use os botões A− e A+ no topo.</p>
   <p>• <b>No final:</b> um resumo das suas necessidades e sugestão de treinamento contínuo.</p>
@@ -201,9 +202,21 @@ function telaFim(){
    <p>🤝 Convivência, confiança e ponte para outros cursos</p>
   </div>
   ${aplicadorHTML("Leia o resumo com a pessoa, sem interpretar como exame. Pergunte se ela quer ser convidada para o treinamento contínuo e registre o interesse fora desta pesquisa anônima, em lista separada e com consentimento próprio.")}
+  <div class="aviso" id="status-envio">${estado.enviado?"✅ Respostas já enviadas anonimamente. Obrigado!":"Suas respostas ainda estão só neste aparelho. Para a pesquisa contar, toque no botão abaixo — sem nome, documento ou telefone."}</div>
+  <button class="btn verde" id="enviar" ${estado.enviado?"disabled":""}>${estado.enviado?"Respostas enviadas ✅":"Enviar respostas anonimamente"}</button>
   <button class="btn amarelo" id="imprimir">Imprimir / salvar este resumo</button>
   <button class="btn claro" id="recomecar">Apagar respostas e encerrar</button>
  </section>`;
+ document.getElementById("enviar").onclick=async()=>{
+  const btn=document.getElementById("enviar"),st=document.getElementById("status-envio");
+  if(COLETA.chavePublica.startsWith("PREENCHER")){st.textContent="Envio ainda não ativado nesta versão de teste.";return}
+  btn.disabled=true;btn.textContent="Enviando…";
+  try{
+   const r=await fetch(COLETA.url,{method:"POST",headers:{apikey:COLETA.chavePublica,Authorization:"Bearer "+COLETA.chavePublica,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({modo:estado.modo,respostas:estado.respostas,scores:scores,versao:"pesquisa-idosos-v1"})});
+   if(!r.ok)throw new Error(r.status);
+   estado.enviado=true;salvar();render();window.scrollTo(0,0);
+  }catch(e){btn.disabled=false;btn.textContent="Tentar enviar de novo";st.textContent="Não foi possível enviar agora. Suas respostas continuam salvas neste aparelho; tente de novo com internet."}
+ };
  document.getElementById("imprimir").onclick=()=>window.print();
  document.getElementById("recomecar").onclick=()=>{
   if(confirm("Apagar as respostas salvas neste aparelho?")){
