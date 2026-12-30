@@ -3,6 +3,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from
 import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava52";
 import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava52";
 import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava52";
+import { DIAG_ORDEM, modeloDiagnostico, modeloIntro, modeloIdosos, modeloSemColeta, modeloErroLeitura, dashboardHtml, ligarBotoesDashboard } from "./dashboards-admin.js?v=20261230-dash1";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -2564,6 +2565,9 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     .select("id, nome, email, telefone, cpf, nota, codigo, curso, carga_horas, inicio_em, criado_em, emitido_em").order("criado_em", { ascending: false }).limit(200);
   registrarErro("respostas do diagnóstico", diagRes.error);
   registrarErro("conclusões do introdutório", introRes.error);
+  const idososRes = await supabase.from("pesquisa_idosos_respostas")
+    .select("id, criado_em, modo, respostas, scores, versao").order("criado_em", { ascending: false }).limit(1000);
+  registrarErro("respostas da pesquisa dos idosos", idososRes.error);
   // Duplicidade do introdutório (ava67): a tela e a fila contam pessoas,
   // não envios. Mesmo código vira uma linha, com selo de envios repetidos;
   // a linha mais antiga é a canônica (a mesma mantida pelo SQL guiado).
@@ -2611,7 +2615,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     diagRes.data.forEach((r) => { const c = r.conceito || "(sem conceito)"; porConceito[c] = (porConceito[c] || 0) + 1; });
     // Ordem canonica das perguntas e gabarito (do diagnostico/index.html);
     // o jsonb do Postgres nao preserva a ordem das chaves.
-    const DIAG = {"perfil": ["Seu local de atuação?", "Há quanto tempo você trabalha no serviço público?", "Sua secretaria ou setor de atuação", "Sua escolaridade/formação", "Sua área de atuação principal", "Tipo de Vínculo:"], "questoes": [{"titulo": "1. Confidencialidade: dados acessíveis só a pessoas autorizadas.", "modulo": 0, "correta": "Certo"}, {"titulo": "2. Usar a mesma senha forte em todos os sistemas e no e-mail pessoal é:", "modulo": 0, "correta": "Arriscada: um vazamento expõe todos"}, {"titulo": "3. E-mail de conhecido pedindo senhas: o servidor deve enviar para não prejudicar o serviço.", "modulo": 0, "correta": "Errado"}, {"titulo": "4. Acessar o sistema da prefeitura pelo Wi-Fi público de um hotel. Conduta mais segura:", "modulo": 0, "correta": "Usar VPN corporativa ou rede móvel própria"}, {"titulo": "5. Menor privilégio: cada usuário só com as permissões necessárias ao seu trabalho.", "modulo": 0, "correta": "Certo"}, {"titulo": "6. Manter o antivírus atualizado protege o computador.", "modulo": 0, "correta": "Certo"}, {"titulo": "7. LAI: prazo de resposta de 20 dias, prorrogável por mais 10.", "modulo": 1, "correta": "Certo"}, {"titulo": "8. Transparência ativa: o órgão divulga informações por conta própria, sem pedido.", "modulo": 1, "correta": "Certo"}, {"titulo": "9. Compartilhar planilha com dados de saúde de cidadãos com outra secretaria. Pela LGPD:", "modulo": 1, "correta": "Dado sensível: só o necessário, com finalidade e proteção"}, {"titulo": "10. Pela LAI, dados de intimidade, vida privada, honra e imagem têm acesso restrito e só são divulgados com consentimento do titular.", "modulo": 1, "correta": "Certo"}, {"titulo": "11. Cidadão pede gastos de um programa sem explicar o motivo. Pela LAI, o órgão deve:", "modulo": 1, "correta": "Atender: a LAI não exige justificativa"}, {"titulo": "12. LGPD permite usar dados pessoais sem consentimento para cumprir obrigação legal.", "modulo": 1, "correta": "Certo"}, {"titulo": "13. Computação em nuvem reduz custos de TI e amplia os serviços.", "modulo": 2, "correta": "Certo"}, {"titulo": "14. IA para triar mensagens de cidadãos e sugerir respostas. Uso adequado:", "modulo": 2, "correta": "IA sugere; servidor revisa e decide"}, {"titulo": "15. IA na análise de dados públicos ajuda a achar fraudes e melhorar serviços.", "modulo": 2, "correta": "Certo"}, {"titulo": "16. Processo eletrônico na administração pública:", "modulo": 2, "correta": "Validade jurídica se assinado e tramitado conforme a lei"}, {"titulo": "17. Sistemas do governo conversando entre si (interoperabilidade) é essencial ao governo digital.", "modulo": 2, "correta": "Certo"}, {"titulo": "18. Governo digital é só colocar serviços em sites e aplicativos.", "modulo": 2, "correta": "Errado"}, {"titulo": "19. Chatbot no atendimento ao cidadão é uso de IA no setor público.", "modulo": 3, "correta": "Certo"}, {"titulo": "20. Princípio 'once-only': cidadão já deu seus dados a um órgão. E depois?", "modulo": 3, "correta": "Órgãos reaproveitam os dados já fornecidos"}, {"titulo": "21. A Estratégia de Governo Digital busca serviços digitais simples e integrados.", "modulo": 3, "correta": "Certo"}, {"titulo": "22. Serviço digital automatizado, mas confuso: cidadãos desistem de usar. O problema é:", "modulo": 3, "correta": "Ignorou o usuário: serviço que ninguém usa não cumpre o objetivo"}, {"titulo": "23. Assinatura eletrônica avançada/qualificada (ex.: ICP-Brasil) dá validade jurídica ao documento.", "modulo": 3, "correta": "Certo"}, {"titulo": "24. O Gov.br serve só para notícias, sem serviços ao cidadão.", "modulo": 3, "correta": "Errado"}, {"titulo": "25. Registro incompleto pode gerar relatórios errados e decisões equivocadas.", "modulo": 4, "correta": "Certo"}, {"titulo": "26. Quem tem experiência pode dispensar conferir os dados antes de salvar.", "modulo": 4, "correta": "Errado"}, {"titulo": "27. Qualidade da informação inclui dados completos, consistentes e atualizados.", "modulo": 4, "correta": "Certo"}, {"titulo": "28. Dois sistemas com números diferentes: qualquer um serve, sem conferir.", "modulo": 4, "correta": "Errado"}, {"titulo": "29. Saber para que serve o dado ajuda a registrar com precisão.", "modulo": 4, "correta": "Certo"}, {"titulo": "30. Corrigir dado já consolidado é sempre simples, sem retrabalho.", "modulo": 4, "correta": "Errado"}], "escala": [{"secao": "Módulo 1 – Segurança da Informação", "titulo": "Como você avalia o seu conhecimento em Segurança da Informação?", "modulo": 0}, {"secao": "Módulo 2", "titulo": "Como você avalia o seu conhecimento em LGPD, LAI e Transparência?", "modulo": 1}, {"secao": "Módulo 3 - Novas Tecnologias no Setor Público (IA)", "titulo": "Como você avalia o seu conhecimento em Novas Tecnologias no Setor Público (IA)?", "modulo": 2}, {"secao": "Módulo 4 - Governo Digital e transformação no Serviço Público", "titulo": "Como você avalia o seu conhecimento em Governo Digital e Transformação no Serviço Público?", "modulo": 3}, {"secao": "Módulo 5 – Qualidade e Consolidação da Informação", "titulo": "Como você avalia o seu conhecimento em Qualidade e Consolidação da Informação?", "modulo": 4}], "pratica": ["Sistemas que você usa no trabalho:", "Com que frequência você alimenta sistemas com informações?", "Suas maiores dificuldades ao registrar informações:"], "capacitacao": ["Você tem interesse em participar da capacitação on-line do projeto?", "Temas que você quer estudar:", "Qual o melhor formato para você?"], "temas": ["Segurança da Informação", "LGPD, LAI e Transparência", "Novas Tecnologias e IA", "Governo Digital", "Qualidade e Consolidação da Informação"]};
+    const DIAG = DIAG_ORDEM;
     window.__diagDados = { linhas: diagRes.data, ordem: DIAG };
     // Media de acertos por modulo: respostas guarda o TEXTO da alternativa;
     // compara com o texto da alternativa correta. So conta quem respondeu.
@@ -2684,6 +2688,35 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
       </table></div>`;
     window.__introConclusoes = introAgrupadas;
   }
+
+  // Dashboards analíticos (30/12/2026): análises calculadas das linhas já
+  // lidas acima; erro de leitura vira painel orientado, nunca zero silencioso.
+  const modeloDiag = diagRes.error
+    ? modeloErroLeitura("diagnostico", "Diagnóstico de Competências Digitais", "30 questões, 5 módulos, respostas anônimas",
+        "Tabela diagnostico_respostas (Supabase)", diagRes.error.message,
+        "Confira se a tabela diagnostico_respostas existe e se a política de leitura do admin (diagnostico_select_admin) foi criada — ver supabase/migracao-diagnostico-respostas.sql.")
+    : modeloDiagnostico(diagRes.data || []);
+  const modeloIntroDash = introRes.error
+    ? modeloErroLeitura("intro", "Curso Introdutório — conclusões", "Notas, prazos e emissões",
+        "Tabela intro_conclusoes (Supabase)", introRes.error.message,
+        "Confira se a tabela intro_conclusoes existe e se a política de leitura do admin (intro_select_admin) foi criada — ver supabase/migracao-intro-conclusoes.sql.")
+    : modeloIntro(introAgrupadas, { totalEnvios: (introRes.data || []).length, prazoHoras: PRAZO_CERTIFICADO_HORAS });
+  const modeloIdososDash = idososRes.error
+    ? modeloErroLeitura("idosos", "Pesquisa com Idosos de Triunfo", "Autonomia Digital 60+ — 20 perguntas, 4 blocos, anônima",
+        "Tabela pesquisa_idosos_respostas (Supabase)", idososRes.error.message,
+        "A tabela é insert-only (anon só insere; authenticated sem leitura). Para liberar a leitura só do admin, execute no SQL Editor do Supabase o arquivo supabase/migracao-pesquisa-idosos-leitura-admin.sql e recarregue esta página. Nenhum dado é mostrado antes disso.")
+    : modeloIdosos(idososRes.data || []);
+  const modelosDash = [
+    modeloDiag, modeloIntroDash, modeloIdososDash,
+    modeloSemColeta("diagnostico-ia", "Diagnóstico de IA", "Uso de inteligência artificial no trabalho",
+      "Sem dados coletados: a coleta remota deste diagnóstico não está ativada (respostas ficam no aparelho de quem responde). Quando a coleta for ligada e testada gravando, o dashboard passa a ler da tabela própria — até lá, nenhum número é estimado."),
+    modeloSemColeta("socioemocional", "Diagnóstico Socioemocional", "Competências Socioemocionais no Trabalho — 20 questões, 4 dimensões",
+      "Sem dados coletados: este questionário ainda não tem coleta remota (construído localmente, sem publicar). Quando for publicado com coleta testada, o dashboard passa a mostrar os dados reais — até lá, nenhum número é estimado."),
+  ];
+  diagnosticoHtml = dashboardHtml(modeloDiag) + diagnosticoHtml;
+  introHtml = dashboardHtml(modeloIntroDash) + introHtml;
+  const idososHtml = dashboardHtml(modeloIdososDash);
+  const semColetaHtml = dashboardHtml(modelosDash[3]) + dashboardHtml(modelosDash[4]);
 
   // Alunos matriculados e progresso (admin)
   const { data: enrollsAll, error: enrollsErr } = await supabase
@@ -2794,7 +2827,7 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   box.innerHTML = `
     ${filaHtml}
     <nav class="admin-nav" aria-label="Seções da administração">
-      ${[["admin-pessoas","Pessoas"],["admin-instituicoes","Instituições"],["admin-alunos-progresso","Progresso"],["admin-diagnostico","Diagnóstico"],["admin-intro","Introdutório"],["admin-pedidos-vagas","Pedidos"],["admin-matriculas-pendentes","Matrículas"],["admin-programas-lista","Programas"]].map(([id,rot]) => `<a href="#/admin" data-rolar-para="${id}">${rot} ↓</a>`).join("")}
+      ${[["admin-pessoas","Pessoas"],["admin-instituicoes","Instituições"],["admin-alunos-progresso","Progresso"],["admin-diagnostico","Diagnóstico"],["admin-intro","Introdutório"],["admin-idosos","Idosos"],["admin-outros-questionarios","Outros questionários"],["admin-pedidos-vagas","Pedidos"],["admin-matriculas-pendentes","Matrículas"],["admin-programas-lista","Programas"]].map(([id,rot]) => `<a href="#/admin" data-rolar-para="${id}">${rot} ↓</a>`).join("")}
       <a href="#/suporte">Suporte →</a><a href="#/teste">Rascunhos →</a><a href="#/cursos">Catálogo →</a>
     </nav>
     <div class="grid">
@@ -2822,6 +2855,10 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
     ${diagnosticoHtml}
     <h2 id="admin-intro">Curso introdutório — conclusões <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${introHtml}
+    <h2 id="admin-idosos">Pesquisa com Idosos — dashboard <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
+    ${idososHtml}
+    <h2 id="admin-outros-questionarios">Outros questionários <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
+    ${semColetaHtml}
     <h2 id="admin-pedidos-vagas">Pedidos de vagas de instituições <a class="admin-voltar" href="#/admin" data-rolar-para="admin-fila">↑ Fila</a></h2>
     ${seatOrders?.length
       ? `<table><tr><th>Instituição</th><th>Curso/Trilha</th><th>Vagas</th><th>Data</th><th></th></tr>${seatOrders
@@ -2945,6 +2982,10 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
       document.getElementById("o-msg").innerHTML = error ? `<span class="error">${esc(error.message)}</span>` : `<span class="success">Ficha atualizada.</span>`;
     });
   }));
+  ligarBotoesDashboard(box, modelosDash, {
+    url: location.origin + location.pathname + "#/admin",
+    geradoPor: profile?.full_name || "",
+  });
   const busca = document.getElementById("busca-aluno");
   if (busca) busca.addEventListener("input", () => {
     const q = busca.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
