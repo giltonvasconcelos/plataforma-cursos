@@ -5,15 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Transformação Digital no Serviço Público: Diagnóstico de Conhecimento</title>
 <meta name="description" content="Diagnóstico gratuito e anônimo de competências digitais no serviço público. Não é prova: sem nota, sem ranking.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Diagnóstico de Competências Digitais">
-<meta property="og:description" content="Diagnóstico gratuito e anônimo de competências digitais no serviço público.">
-<meta property="og:url" content="https://giltonvasconcelos.github.io/plataforma-cursos/diagnostico/">
-<meta property="og:image" content="https://giltonvasconcelos.github.io/plataforma-cursos/assets/og/og-diagnostico.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://giltonvasconcelos.github.io/plataforma-cursos/assets/og/og-diagnostico.png">
 <style>
 :root{--azul:#16324f;--verde:#2e9e63;--amarelo:#ffc857;--fundo:#eef3f9;--texto:#16324f;--borda:#c9d8ea;--fs:18px}
 *{box-sizing:border-box}
@@ -245,10 +236,25 @@ function telaFim(){
  <h2>${(conceito.charAt(0).toUpperCase()+conceito.slice(1)).replace(/ /g,"&nbsp;")}</h2>
  <p>${frase}</p>
  <p class="meta">Sem nota e sem ranking: é um retrato para o seu desenvolvimento. Obrigado por participar! 🎉</p>
+ <h3>E agora, dois caminhos gratuitos</h3>
+ <p>Pode aproveitar os dois, na ordem que preferir.</p>
+ <div class="forte"><small>🎁 BÔNUS DO DIAGNÓSTICO</small>
+ <h2>Guia Digital — Serviço Público</h2>
+ <p>Segurança da informação, LGPD, LAI, inovação e qualidade da informação, para consultar no celular.</p>
+ <button class="btn verde" id="abrir-guia">Retirar Guia Digital grátis</button>
+ <div id="cadastro-guia" hidden>
+  <p><b>Cadastro separado:</b> suas respostas seguem anônimas — nome, e-mail e telefone não são ligados ao diagnóstico.</p>
+  <label>Nome<input id="g-nome" autocomplete="name"></label>
+  <label>E-mail<input id="g-email" type="email" autocomplete="email"></label>
+  <label>Telefone (WhatsApp)<input id="g-tel" type="tel" autocomplete="tel" placeholder="(87) 99999-9999"></label>
+  <label style="display:block;margin:10px 0"><input type="checkbox" id="g-consent" style="width:auto"> Quero receber o acesso ao Guia Digital por e-mail. Posso cancelar quando quiser.</label>
+  <button class="btn verde" id="enviar-guia">Receber acesso por e-mail</button>
+  <p class="meta" id="g-msg" role="status"></p>
+ </div></div>
  <div class="forte"><small>CURSO ON-LINE GRATUITO · CERTIFICADO DE 10H</small>
  <h2>Introdução à Transformação Digital no Serviço Público</h2>
  <p>5 módulos pelo celular, no seu ritmo, com atividade prática e certificado de <b>10 horas</b>.</p>
- <a class="btn amarelo" href="${LINK_INTRO}">Começar o curso agora →</a></div>
+ <a class="btn amarelo" href="${LINK_INTRO}">Fazer curso gratuito 10h →</a></div>
  <button class="btn claro" id="saiba-mais" aria-expanded="false">Saiba mais ▾</button>
  <div id="mais" hidden>
   <h3>O que estudar mais</h3>
@@ -265,6 +271,20 @@ function telaFim(){
  <a class="btn verde" target="_blank" rel="noopener" href="${LINK_GRUPO}">💬 Grupo de dúvidas no WhatsApp</a>
  <button class="btn claro" id="recomecar">Refazer o diagnóstico</button>
  </section>`;
+ document.getElementById("abrir-guia").onclick=()=>{document.getElementById("cadastro-guia").hidden=false};
+ document.getElementById("enviar-guia").onclick=async()=>{
+  const msg=document.getElementById("g-msg");
+  const nome=document.getElementById("g-nome").value.trim(),email=document.getElementById("g-email").value.trim(),
+   telefone=document.getElementById("g-tel").value.trim(),consentimento=document.getElementById("g-consent").checked;
+  if(nome.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||telefone.replace(/\D/g,"").length<10||!consentimento){
+   msg.textContent="Confira nome, e-mail, telefone e o aceite.";return}
+  msg.textContent="Enviando…";
+  try{const r=await fetch("https://obwkbvdvizjuijaxsjlo.supabase.co/functions/v1/guia-register",
+   {method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({nome,email,telefone,consentimento})});
+   msg.textContent=r.ok?"Pronto! Seu acesso está a caminho do seu e-mail. Confira também o spam."
+    :"Não consegui enviar agora. Confira os dados e tente de novo.";
+  }catch(e){msg.textContent="Sem conexão. Tente de novo."}};
  const sm=document.getElementById("saiba-mais");
  sm.onclick=()=>{const m=document.getElementById("mais");m.hidden=!m.hidden;
   sm.setAttribute("aria-expanded",String(!m.hidden));

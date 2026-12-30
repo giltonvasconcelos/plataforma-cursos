@@ -1,0 +1,10 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f6f9;color:#16324f;font-size:var(--fs,18px);line-height:1.6}
+body.escuro{background:#101820;color:#e8eef4}header{display:flex;gap:8px;align-items:center;padding:12px 16px;background:#16324f;color:#fff;position:sticky;top:0}
+header .sp{flex:1}header button{border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}.card{background:#fff;border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+body.escuro .card{background:#1a2634}.btn{display:block;width:100%;border:0;border-radius:999px;padding:15px;font-weight:800;font-size:1rem;cursor:pointer;text-align:center;text-decoration:none;margin:10px 0;background:#24507e;color:#fff}
+.btn.verde{background:#2e9e63}.btn.claro{background:#eef3f8;color:#16324f}input{width:100%;padding:13px;border:2px solid #c9d4df;border-radius:12px;font-size:1rem;margin:6px 0 12px}
+.mod{color:#24507e;font-weight:800;text-transform:uppercase;font-size:.8rem}body.escuro .mod{color:#9fc3e8}
+.item{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 4px;border-bottom:1px solid #e2e8f0;font-size:1rem;cursor:pointer;color:inherit}
+table{border-collapse:collapse;width:100%;overflow-x:auto;display:block}td,th{border:1px solid #c9d4df;padding:8px}blockquote{border-left:4px solid #ffc857;margin:12px 0;padding:4px 14px;background:#fff8e6;color:#16324f}
+code{background:#eef3f8;padding:2px 6px;border-radius:6px;color:#16324f}.meta{opacity:.75;font-size:.9rem}
