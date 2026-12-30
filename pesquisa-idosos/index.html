@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa com Idosos de Triunfo: Vida Digital e Aprendizado</title>
+<meta name="description" content="Pesquisa anônima e voluntária com idosos de Triunfo sobre vida digital, treinamentos e necessidades de aprendizado. Não é exame de saúde nem diagnóstico clínico.">
+<style>
+:root{--azul:#16324f;--verde:#2e9e63;--amarelo:#ffc857;--fundo:#eef3f9;--texto:#16324f;--borda:#c9d8ea;--fs:20px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:var(--fs);line-height:1.6}
+header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marca{background:var(--azul);color:#fff;border-radius:12px;padding:7px 10px;font-weight:900}
+.topo strong{font-size:1rem}
+.acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acess button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:1rem;min-height:48px}
+.hero{background:linear-gradient(120deg,#16324f,#24507e 58%,#2e9e63 135%);color:#fff;padding:42px 6%}
+.hero p{font-size:1.08rem;max-width:760px}
+.hero small{color:#ffd97a;font-weight:800;letter-spacing:.12em}
+.hero h1{margin:10px 0;font-size:1.9rem;line-height:1.25}
+main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(22,50,79,.06)}
+.aviso{background:#fff7e0;border:2px solid var(--amarelo);border-radius:16px;padding:14px 16px;font-weight:600}
+.aplicador{background:#eef4ff;border:2px dashed var(--azul);border-radius:16px;padding:14px 16px;margin:14px 0}
+.aplicador b{color:var(--azul)}
+.sintese{background:#e7f6ee;border-left:6px solid var(--verde);border-radius:12px;padding:12px 16px;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:18px 20px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;margin:12px 0;background:var(--azul);color:#fff;min-height:60px}
+.btn.verde{background:var(--verde)}
+.btn.amarelo{background:var(--amarelo);color:var(--azul)}
+.btn.claro{background:#e3ebf5;color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.barra{height:14px;background:#e3ebf5;border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .3s}
+.meta{color:#2c4a6b;font-weight:700}
+.alt{display:block;width:100%;text-align:left;border:3px solid var(--borda);background:#fff;color:var(--texto);border-radius:16px;padding:18px;margin:10px 0;font-size:1.02rem;cursor:pointer;min-height:64px}
+.alt.sel{border-color:var(--verde);background:#e7f6ee;font-weight:800}
+.nav{display:flex;gap:10px}.nav .btn{flex:1}
+.q{border-top:2px solid #e3ebf5;padding-top:14px;margin-top:18px}
+.q h3{margin:6px 0 10px;font-size:1.12rem}
+.forte{background:linear-gradient(135deg,var(--azul),var(--verde));color:#fff;border-radius:20px;padding:22px;margin:16px 0}
+.forte small{color:#ffd97a;font-weight:800;letter-spacing:.1em}
+.forte h2{color:#fff;margin:8px 0}
+.dim{margin:18px 0}
+footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
+@media(max-width:480px){.hero h1{font-size:1.55rem}.card{padding:18px}}
+@media print{header.topo,.nav,.acess{display:none}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <span class="marca">GV</span><strong>Plataforma de Cursos</strong>
+  <div class="acess" aria-label="Acessibilidade">
+    <button type="button" id="btn-a-menos" aria-label="Diminuir a letra">A−</button>
+    <button type="button" id="btn-a-mais" aria-label="Aumentar a letra">A+</button>
+  </div>
+</header>
+<section class="hero">
+  <small>PESQUISA COM IDOSOS DE TRIUNFO · VOLUNTÁRIA · ANÔNIMA · CERCA DE 10 MINUTOS</small>
+  <h1>Como está sua vida digital?</h1>
+  <p>Queremos ouvir você para melhorar os treinamentos para idosos. Não é prova e não é exame de saúde: não há certo ou errado.</p>
+</section>
+<main id="app" aria-live="polite"></main>
+<footer>GV Plataforma de Cursos · Pesquisa com Idosos de Triunfo · Autonomia Digital 60+</footer>
+<script>
+"use strict";
+/* Cada opção: [texto, necessidade 0-2, necessidade nomeada (opcional)].
+   Necessidade alta = mais apoio/treinamento contínuo indicado. */
+const BLOCOS=[
+ {titulo:"Bloco 1 – Sua vida digital hoje",descricao:"Celular, WhatsApp, serviços e segurança no dia a dia.",
+  aplicador:"Leia devagar, uma pergunta por vez. Não sugira resposta. Se a pessoa não usa celular, marque a opção correspondente sem constranger.",
+  perguntas:[
+   {q:"Você tem celular próprio?",opts:[["Sim, uso todos os dias",0],["Sim, mas uso pouco",1,"Prática guiada com o próprio celular"],["Não tenho, uso o de outra pessoa",2,"Acesso assistido a aparelho e prática acompanhada"]]},
+   {q:"Você usa o WhatsApp sozinho(a)?",opts:[["Sim, sem ajuda",0],["Uso com ajuda de alguém",1,"Prática de WhatsApp com acompanhamento"],["Não uso",2,"Primeiros passos no WhatsApp, com apoio"]]},
+   {q:"Você usa serviços pelo celular, como Gov.br, banco ou agendamento?",opts:[["Sim, consigo sozinho(a)",0],["Só com ajuda",1,"Apoio para serviços digitais (Gov.br, banco, agendamentos)"],["Não uso, tenho medo ou não sei",2,"Treinamento de serviços digitais com segurança"]]},
+   {q:"Você tem medo de golpe pelo celular?",opts:[["Não, sei me proteger",0],["Às vezes fico em dúvida",1,"Orientação prática contra golpes"],["Sim, tenho muito medo",2,"Treinamento de segurança e golpes, com exemplos reais"]]},
+   {q:"Quando trava no celular, quem ajuda você?",opts:[["Resolvo sozinho(a)",0],["Família ou vizinho ajuda",1,"Ponto de apoio regular para dúvidas"],["Ninguém, fico sem resolver",2,"Rede de apoio contínuo para dúvidas do dia a dia"]]}]},
+ {titulo:"Bloco 2 – Treinamentos e oficinas que você já tem",descricao:"Grupos, oficinas e cursos: acesso, qualidade e o que falta.",
+  aplicador:"Pergunte pela experiência real da pessoa. Não avalie o serviço por ela: registre a percepção dela.",
+  perguntas:[
+   {q:"Você participa de algum grupo, oficina ou curso?",opts:[["Sim, regularmente",0],["Às vezes, quando dá",1,"Regularidade e lembretes dos encontros"],["Não participo",2,"Convite e inclusão em grupo/oficina"]]},
+   {q:"Chegar ao local é fácil para você?",opts:[["Sim, é perto ou tenho transporte",0],["É difícil, mas vou",1,"Transporte ou local mais perto"],["Não consigo ir por distância/custo",2,"Transporte, custo ou encontro no bairro"]]},
+   {q:"O que você aprende nesses encontros ajuda no dia a dia?",opts:[["Ajuda muito",0],["Ajuda um pouco",1,"Conteúdo mais ligado ao dia a dia"],["Ajuda pouco ou nada",2,"Rever conteúdo e jeito de ensinar"]]},
+   {q:"Você consegue acompanhar o ritmo de quem ensina?",opts:[["Sim, acompanho bem",0],["Às vezes fico para trás",1,"Ritmo mais lento e repetição"],["Não acompanho, é rápido demais",2,"Turma menor, ritmo próprio e prática assistida"]]},
+   {q:"O que mais falta nos treinamentos de hoje?",opts:[["Nada, está bom",0],["Mais prática e repetição",1,"Mais prática repetida, não só explicação"],["Mais atenção para mim / turma menor",2,"Atenção individual e turma menor"]]}]},
+ {titulo:"Bloco 3 – Memória, atenção e prática",descricao:"Como você percebe seu aprendizado. Não é exame de saúde.",
+  aplicador:"Reforce: não é teste de memória nem exame. É só como a pessoa percebe. Não comente resultado clínico.",
+  perguntas:[
+   {q:"Você esquece rápido o que aprende?",opts:[["Não, lembro bem",0],["Às vezes esqueço",1,"Revisão e repetição espaçada do aprendido"],["Esqueço quase tudo logo",2,"Treinamento contínuo com manutenção frequente"]]},
+   {q:"Prestar atenção por muito tempo é difícil?",opts:[["Não, consigo bem",0],["Canso depois de um tempo",1,"Encontros curtos com pausas"],["É muito difícil",2,"Encontros curtos, uma coisa por vez"]]},
+   {q:"Mexer no celular com os dedos é fácil?",opts:[["Sim, sem dificuldade",0],["Às vezes erro o toque",1,"Prática de toque, letra grande e paciência"],["É difícil, erro muito",2,"Ajustes de acessibilidade e prática motora guiada"]]},
+   {q:"Você precisa repetir várias vezes para aprender?",opts:[["Não, aprendo rápido",0],["Preciso repetir algumas vezes",1,"Repetição planejada em cada encontro"],["Preciso repetir muitas vezes, com ajuda",2,"Manutenção contínua com acompanhamento"]]},
+   {q:"Praticar junto com outras pessoas ajuda você?",opts:[["Prefiro sozinho(a)",0],["Ajuda um pouco",1,"Prática em dupla ou grupo pequeno"],["Ajuda muito",2,"Prática em grupo como parte fixa do treinamento"]]}]},
+ {titulo:"Bloco 4 – Convivência e vontade de aprender",descricao:"Como você se sente e o que deseja para os próximos meses.",
+  aplicador:"Tom acolhedor. Se houver choro ou desconforto, pause, acolha e ofereça parar. Participação é voluntária.",
+  perguntas:[
+   {q:"Você se sente sozinho(a) no dia a dia?",opts:[["Não, tenho companhia",0],["Às vezes",1,"Convivência regular em grupo"],["Sim, quase sempre",2,"Grupo de convivência e vínculo contínuo"]]},
+   {q:"Você tem vergonha de perguntar quando não sabe?",opts:[["Não, pergunto sem problema",0],["Um pouco",1,"Ambiente seguro para perguntar"],["Muita vergonha",2,"Acolhimento e turma sem constrangimento"]]},
+   {q:"Você se sente capaz de aprender coisas novas?",opts:[["Sim, confio em mim",0],["Mais ou menos",1,"Vitórias pequenas para ganhar confiança"],["Não me sinto capaz",2,"Começo bem simples, com sucesso garantido"]]},
+   {q:"Você quer aprender mais sobre celular e internet?",opts:[["Quero muito",0],["Quero, se for devagar",1,"Aprendizado no ritmo próprio"],["Não quero / tenho medo",2,"Aproximação suave, sem pressão"]]},
+   {q:"Um encontro toda semana para praticar ajudaria você?",opts:[["Ajudaria muito",0],["Ajudaria um pouco",1,"Encontros regulares de prática"],["Não poderia ir toda semana",2,"Formato flexível: presencial + apoio à distância"]]}]}];
+const TOTAL=BLOCOS.reduce((s,b)=>s+b.perguntas.length,0);
+const CHAVE="pesquisa-idosos-triunfo-v1";
+const app=document.getElementById("app");
+function padrao(){return{etapa:"inicio",bloco:0,respostas:{},font:20,modo:"sozinho",consentiu:false}}
+let estado=padrao();
+try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&s.respostas)estado=Object.assign(padrao(),s)}catch(e){}
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(estado))}catch(e){}}
+function respondidas(){return Object.keys(estado.respostas).filter(k=>/^\d+-\d+$/.test(k)).length}
+function blocoCompleto(b){return BLOCOS[b].perguntas.every((_,j)=>estado.respostas[b+"-"+j]!==undefined)}
+function aplicadorHTML(texto){return estado.modo==="assistido"?`<div class="aplicador"><b>Para quem aplica:</b> ${texto}</div>`:""}
+function progressoHTML(){const resp=respondidas(),p=Math.round(resp/TOTAL*100);
+ return `<div class="card"><p class="meta">${resp} de ${TOTAL} perguntas respondidas (${p}%)</p>
+ <div class="barra"><i style="width:${p}%"></i></div></div>`}
+function telaInicio(){
+ const tem=respondidas()>0;
+ app.innerHTML=`<section class="card">
+  <h2>Antes de começar</h2>
+  <p>• <b>Objetivo:</b> ouvir idosos de Triunfo para melhorar treinamentos de vida digital, memória, prática e convivência.</p>
+  <p>• <b>Voluntária:</b> você pode parar a qualquer momento, sem prejuízo nenhum.</p>
+  <p>• <b>Anônima:</b> sem nome, sem documento e sem telefone. As respostas ficam salvas só neste aparelho.</p>
+  <p>• <b>Não é exame de saúde:</b> não diagnostica doença nem avalia sua memória clinicamente.</p>
+  <p>• <b>Tempo:</b> cerca de 10 minutos. Letra grande: use os botões A− e A+ no topo.</p>
+  <p>• <b>No final:</b> um resumo das suas necessidades e sugestão de treinamento contínuo.</p>
+  <div class="aviso">Consentimento simples: ao tocar em “Aceito participar”, você concorda em responder a esta pesquisa anônima.</div>
+  <h3>Como você vai responder?</h3>
+  <button type="button" class="alt${estado.modo==="sozinho"?" sel":""}" id="modo-sozinho">📱 Sozinho(a), no meu celular</button>
+  <button type="button" class="alt${estado.modo==="assistido"?" sel":""}" id="modo-assistido">🤝 Com ajuda de uma pessoa (oficina/grupo)</button>
+  ${aplicadorHTML("Explique o objetivo com calma, leia o consentimento em voz alta e só comece com o aceite da pessoa. Não responda por ela.")}
+  ${tem?`<div class="aviso">Você já começou e parou no <b>bloco ${estado.bloco+1} de ${BLOCOS.length}</b>.</div>
+  <button class="btn verde" id="continuar">Continuar de onde parei</button>
+  <button class="btn claro" id="recomecar">Apagar e recomeçar</button>`
+  :`<button class="btn verde" id="comecar">Aceito participar e começar</button>`}
+ </section>`;
+ document.getElementById("modo-sozinho").onclick=()=>{estado.modo="sozinho";salvar();render()};
+ document.getElementById("modo-assistido").onclick=()=>{estado.modo="assistido";salvar();render()};
+ const c=document.getElementById("comecar");
+ if(c)c.onclick=()=>{estado.consentiu=true;estado.etapa="blocos";estado.bloco=0;salvar();render();window.scrollTo(0,0)};
+ const ct=document.getElementById("continuar");
+ if(ct)ct.onclick=()=>{estado.etapa="blocos";salvar();render();window.scrollTo(0,0)};
+ const r=document.getElementById("recomecar");
+ if(r)r.onclick=()=>{if(confirm("Apagar as respostas salvas e recomeçar?")){estado=Object.assign(padrao(),{font:estado.font,modo:estado.modo});salvar();render();window.scrollTo(0,0)}};
+}
+function telaBloco(){
+ const b=Math.min(estado.bloco,BLOCOS.length-1),bloco=BLOCOS[b],ultimo=b===BLOCOS.length-1;
+ let n=0;for(let i=0;i<b;i++)n+=BLOCOS[i].perguntas.length;
+ app.innerHTML=progressoHTML()+`<section class="card">
+  <small class="meta">BLOCO ${b+1} DE ${BLOCOS.length}</small>
+  <h2>${bloco.titulo}</h2><p>${bloco.descricao}</p>
+  ${aplicadorHTML(bloco.aplicador)}
+  ${bloco.perguntas.map((item,j)=>`<div class="q"><h3>${n+j+1}. ${item.q}</h3>`+
+   item.opts.map(o=>`<button type="button" class="alt${estado.respostas[b+"-"+j]===o[1]&&estado.respostas[b+"-"+j+"-txt"]===o[0]?" sel":""}" data-b="${b}" data-j="${j}" data-v="${o[1]}" data-txt="${o[0].replace(/"/g,"&quot;")}">${o[0]}</button>`).join("")+
+   `</div>`).join("")}
+  <div class="nav">
+   ${b>0?`<button class="btn claro" id="voltar">← Voltar</button>`:""}
+   <button class="btn verde" id="continuar" ${blocoCompleto(b)?"":"disabled"}>${ultimo?"Ver o resumo →":"Continuar →"}</button>
+  </div>
+ </section>`;
+ app.querySelectorAll(".alt").forEach(btn=>btn.onclick=()=>{
+  estado.respostas[btn.dataset.b+"-"+btn.dataset.j]=Number(btn.dataset.v);
+  estado.respostas[btn.dataset.b+"-"+btn.dataset.j+"-txt"]=btn.dataset.txt;
+  salvar();render();});
+ const v=document.getElementById("voltar");
+ if(v)v.onclick=()=>{estado.bloco--;salvar();render();window.scrollTo(0,0)};
+ document.getElementById("continuar").onclick=()=>{
+  if(ultimo){estado.etapa="fim"}else{estado.bloco++}
+  salvar();render();window.scrollTo(0,0)};
+}
+function nivelNecessidade(p){return p>=60?"Precisa de bastante apoio 🌿":p>=30?"Precisa de algum apoio 🌱":"Está bem neste ponto 💪"}
+function telaFim(){
+ const scores=BLOCOS.map((bloco,b)=>{
+  let s=0;bloco.perguntas.forEach((_,j)=>{s+=estado.respostas[b+"-"+j]||0});
+  return{nome:bloco.titulo.replace(/^Bloco \d+ – /,""),p:Math.round(s/(bloco.perguntas.length*2)*100)}});
+ const necessidades=[];
+ BLOCOS.forEach((bloco,b)=>bloco.perguntas.forEach((item,j)=>{
+  const v=estado.respostas[b+"-"+j]||0;
+  const opt=item.opts.find(o=>o[0]===estado.respostas[b+"-"+j+"-txt"]);
+  if(v>=1&&opt&&opt[2])necessidades.push({v,texto:opt[2]});
+ }));
+ necessidades.sort((a,b)=>b.v-a.v);
+ const principais=[...new Set(necessidades.map(n=>n.texto))].slice(0,5);
+ app.innerHTML=`<section class="card">
+  <small class="meta">RESUMO DAS SUAS NECESSIDADES</small>
+  <h2>Obrigado por participar! 🎉</h2>
+  <p class="meta">Este resumo não é exame de saúde nem diagnóstico. É um mapa do apoio que pode ajudar você.</p>
+  ${scores.map(s=>`<div class="dim"><b>${s.nome}</b> — ${nivelNecessidade(s.p)}
+   <div class="barra"><i style="width:${s.p}%"></i></div></div>`).join("")}
+  ${principais.length?`<h3>O que mais pode ajudar você</h3>${principais.map(t=>`<p>🌿 ${t}</p>`).join("")}`:`<p class="sintese">Você está bem nos pontos pesquisados. Manter a prática e a convivência ajuda a continuar assim.</p>`}
+  <div class="forte"><small>AUTONOMIA DIGITAL 60+ · TREINAMENTO CONTÍNUO</small>
+   <h2>Aprender e manter, sem pressa</h2>
+   <p>Para idosos, aprender uma vez não basta: é preciso <b>praticar, repetir e ter apoio</b> ao longo do tempo.</p>
+   <p>📅 Encontros regulares de prática e manutenção</p>
+   <p>📱 Celular seguro: WhatsApp, Gov.br, banco e golpes</p>
+   <p>🧠 Memória, atenção e coordenação com atividades leves</p>
+   <p>🤝 Convivência, confiança e ponte para outros cursos</p>
+  </div>
+  ${aplicadorHTML("Leia o resumo com a pessoa, sem interpretar como exame. Pergunte se ela quer ser convidada para o treinamento contínuo e registre o interesse fora desta pesquisa anônima, em lista separada e com consentimento próprio.")}
+  <button class="btn amarelo" id="imprimir">Imprimir / salvar este resumo</button>
+  <button class="btn claro" id="recomecar">Apagar respostas e encerrar</button>
+ </section>`;
+ document.getElementById("imprimir").onclick=()=>window.print();
+ document.getElementById("recomecar").onclick=()=>{
+  if(confirm("Apagar as respostas salvas neste aparelho?")){
+   estado=Object.assign(padrao(),{font:estado.font,modo:estado.modo});salvar();render();window.scrollTo(0,0)}};
+}
+function render(){
+ document.documentElement.style.setProperty("--fs",estado.font+"px");
+ if(estado.etapa==="blocos")telaBloco();
+ else if(estado.etapa==="fim")telaFim();
+ else telaInicio();
+}
+document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(28,estado.font+2);salvar();render()};
+document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(16,estado.font-2);salvar();render()};
+render();
+</script>
+</body>
+</html>
