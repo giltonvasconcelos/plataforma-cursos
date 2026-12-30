@@ -541,6 +541,96 @@ export function modeloIdosos(linhas) {
   };
 }
 
+
+const IA_DIMS = [["conhecimento","Conhecimento de IA"],["habilidades","Habilidades práticas"],["logica","Lógica e raciocínio"],["uso_critico","Uso real e crítico"]];
+export function modeloIA(linhas) {
+  const rows = linhas || [];
+  const dims = IA_DIMS.map(([id, nome]) => ({
+    nome,
+    pct: media(rows.map((r) => num(((r.resultado || {}).dimensoes || {})[id]?.pct)).filter((v) => v !== null)),
+    auto: media(rows.map((r) => num((r.autoavaliacoes || {})[id])).filter((v) => v !== null)),
+  }));
+  const geral = media(rows.map((r) => num((r.resultado || {}).pctGeral)).filter((v) => v !== null));
+  const niveis = contar(rows.map((r) => (r.resultado || {}).nivelGeral || "(sem nível)"));
+  const cursos = contar(rows.map((r) => r.curso_recomendado || "(sem recomendação)"));
+  const comDados = dims.filter((d) => d.pct !== null);
+  const fraca = comDados.length ? [...comDados].sort((a, b) => a.pct - b.pct)[0] : null;
+  const forte = comDados.length ? [...comDados].sort((a, b) => b.pct - a.pct)[0] : null;
+  const insights = [];
+  if (rows.length && rows.length < 5) insights.push(`Amostra pequena (${rows.length} resposta(s)): sinal inicial, não retrato do grupo.`);
+  if (fraca && forte && fraca.nome !== forte.nome) insights.push(`Dimensão mais fraca: ${fraca.nome} (${fmtPct(fraca.pct)}). Mais forte: ${forte.nome} (${fmtPct(forte.pct)}). Começar a capacitação pela mais fraca.`);
+  if (cursos.length) insights.push(`Curso mais recomendado pelo diagnóstico: “${cursos[0][0]}” (${cursos[0][1]} de ${rows.length}).`);
+  return {
+    id: "diagnostico-ia", prefixo: "IA",
+    titulo: "Diagnóstico de IA e Novas Tecnologias",
+    subtitulo: "32 questões, 4 dimensões, anônimo — coleta ativada em 30/12/2026",
+    fonte: "Tabela diagnostico_ia_respostas (Supabase) · até 1.000 envios mais recentes · leitura só do admin",
+    estado: rows.length ? "ok" : "vazio",
+    kpis: [
+      { rotulo: "Respostas", valor: String(rows.length), detalhe: periodo(rows) },
+      { rotulo: "Acertos médios", valor: fmtPct(geral), detalhe: "das 32 questões, por pessoa" },
+      { rotulo: "Nível predominante", valor: niveis.length ? niveis[0][0] : "—", detalhe: niveis.length ? `${niveis[0][1]} de ${rows.length}` : "" },
+      { rotulo: "Dimensão mais fraca", valor: fraca ? fmtPct(fraca.pct) : "—", detalhe: fraca ? fraca.nome : "" },
+    ],
+    secoes: [
+      { titulo: "Acertos médios por dimensão", barras: dims.map((d) => ({ rotulo: d.nome, valor: fmtPct(d.pct), pct: d.pct || 0, cor: fraca && d.nome === fraca.nome ? "alerta" : "ok" })) },
+      { titulo: "Autoavaliação média por dimensão (1–5)", barras: dims.map((d) => ({ rotulo: d.nome, valor: d.auto === null ? "—" : `${fmt1(d.auto)}/5`, pct: d.auto === null ? 0 : (d.auto / 5) * 100, cor: "azul" })) },
+      { titulo: "Nível geral", barras: barrasContagem(niveis, rows.length, "azul") },
+      { titulo: "Curso recomendado", barras: barrasContagem(cursos, rows.length, "ok") },
+    ],
+    insights,
+    brutos: rows.map((r, i) => ({
+      titulo: `Envio ${rows.length - i} · ${fmtDataHora(r.criado_em)} · ${(r.resultado || {}).nivelGeral || "—"} · ${fmtPct(num((r.resultado || {}).pctGeral))}`,
+      linhas: [
+        ...Object.entries(r.perfil || {}).map(([k, v]) => [`Perfil — ${k}`, textoValor(v)]),
+        ...IA_DIMS.map(([id, nome]) => [nome, `${fmtPct(num(((r.resultado || {}).dimensoes || {})[id]?.pct))} · autoavaliação ${textoValor((r.autoavaliacoes || {})[id])}/5`]),
+        ["Curso recomendado", r.curso_recomendado || "—"],
+        ...Object.entries(r.pratica || {}).map(([k, v]) => [`Prática — ${k}`, textoValor(v)]),
+      ],
+    })),
+    brutoNota: "Respostas anônimas, sem nome nem contato — só perfil, respostas, autoavaliações e resultado.",
+  };
+}
+
+export function modeloSocio(linhas) {
+  const rows = linhas || [];
+  const nomes = ["Inteligência emocional", "Comunicação e relacionamento", "Estresse e esgotamento", "Liderança e equipe"];
+  const score = (r, b) => { const s = Array.isArray(r.scores) ? r.scores[b] : null; return s ? num(s.p) : null; };
+  const dims = nomes.map((nome, b) => ({ nome, media: media(rows.map((r) => score(r, b)).filter((v) => v !== null)) }));
+  const geral = media(rows.map((r) => media(nomes.map((_, b) => score(r, b)).filter((v) => v !== null))).filter((v) => v !== null));
+  const comDados = dims.filter((d) => d.media !== null);
+  const fraca = comDados.length ? [...comDados].sort((a, b) => a.media - b.media)[0] : null;
+  const forte = comDados.length ? [...comDados].sort((a, b) => b.media - a.media)[0] : null;
+  const insights = [];
+  if (rows.length && rows.length < 5) insights.push(`Amostra pequena (${rows.length} resposta(s)): sinal inicial, não retrato do grupo. Não é avaliação clínica.`);
+  if (fraca && forte && fraca.nome !== forte.nome) insights.push(`Tema que mais merece atenção: ${fraca.nome} (${fmtPct(fraca.media)}). Força do grupo: ${forte.nome} (${fmtPct(forte.media)}). O curso do tema mais fraco é a porta de entrada sugerida.`);
+  return {
+    id: "socioemocional", prefixo: "SOCIO",
+    titulo: "Diagnóstico Socioemocional",
+    subtitulo: "Competências Socioemocionais no Trabalho — 20 questões, 4 temas, anônimo, sem nota",
+    fonte: "Tabela diagnostico_socioemocional_respostas (Supabase) · até 1.000 envios mais recentes · leitura só do admin",
+    estado: rows.length ? "ok" : "vazio",
+    kpis: [
+      { rotulo: "Respostas", valor: String(rows.length), detalhe: periodo(rows) },
+      { rotulo: "Média geral", valor: fmtPct(geral), detalhe: "dos 4 temas, por pessoa" },
+      { rotulo: "Tema p/ atenção", valor: fraca ? fmtPct(fraca.media) : "—", detalhe: fraca ? fraca.nome : "" },
+      { rotulo: "Força do grupo", valor: forte ? fmtPct(forte.media) : "—", detalhe: forte ? forte.nome : "" },
+    ],
+    secoes: [
+      { titulo: "Média por tema", nota: "100% = “quase sempre” em tudo do tema. Não é nota nem avaliação clínica.", barras: dims.map((d) => ({ rotulo: d.nome, valor: fmtPct(d.media), pct: d.media || 0, cor: fraca && d.nome === fraca.nome ? "alerta" : "ok" })) },
+    ],
+    insights,
+    brutos: rows.map((r, i) => ({
+      titulo: `Envio ${rows.length - i} · ${fmtDataHora(r.criado_em)} · média ${fmtPct(media(nomes.map((_, b) => score(r, b)).filter((v) => v !== null)))}`,
+      linhas: [
+        ...nomes.map((nome, b) => [nome, fmtPct(score(r, b))]),
+        ["Versão do instrumento", r.versao || "—"],
+      ],
+    })),
+    brutoNota: "Respostas anônimas, sem nome nem contato — só respostas e resultados por tema.",
+  };
+}
+
 export function modeloSemColeta(id, titulo, subtitulo, explicacao) {
   return {
     id, prefixo: id.toUpperCase().replace(/[^A-Z0-9]/g, ""),

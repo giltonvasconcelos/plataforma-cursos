@@ -3,7 +3,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, PLATFORM_NAME, PLATFORM_TAGLINE } from
 import { EXTRA_QUESTIONS, FIXACAO } from "./quiz-extra.js?v=20261226-ava52";
 import { CURSOS_EM_BREVE } from "./catalogo.js?v=20261226-ava52";
 import { MODELO_DETALHE } from "./modelo-detalhe.js?v=20261226-ava52";
-import { DIAG_ORDEM, modeloDiagnostico, modeloIntro, modeloIdosos, modeloSemColeta, modeloErroLeitura, dashboardHtml, ligarBotoesDashboard } from "./dashboards-admin.js?v=20261230-dash1";
+import { DIAG_ORDEM, modeloDiagnostico, modeloIntro, modeloIdosos, modeloIA, modeloSocio, modeloErroLeitura, dashboardHtml, ligarBotoesDashboard } from "./dashboards-admin.js?v=20261230-dash2";
 
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
@@ -2568,6 +2568,12 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
   const idososRes = await supabase.from("pesquisa_idosos_respostas")
     .select("id, criado_em, modo, respostas, scores, versao").order("criado_em", { ascending: false }).limit(1000);
   registrarErro("respostas da pesquisa dos idosos", idososRes.error);
+  const iaRes = await supabase.from("diagnostico_ia_respostas")
+    .select("id, criado_em, perfil, respostas, autoavaliacoes, pratica, resultado, curso_recomendado, versao").order("criado_em", { ascending: false }).limit(1000);
+  registrarErro("respostas do diagnóstico de IA", iaRes.error);
+  const socioRes = await supabase.from("diagnostico_socioemocional_respostas")
+    .select("id, criado_em, respostas, scores, versao").order("criado_em", { ascending: false }).limit(1000);
+  registrarErro("respostas do diagnóstico socioemocional", socioRes.error);
   // Duplicidade do introdutório (ava67): a tela e a fila contam pessoas,
   // não envios. Mesmo código vira uma linha, com selo de envios repetidos;
   // a linha mais antiga é a canônica (a mesma mantida pelo SQL guiado).
@@ -2706,13 +2712,17 @@ const PRAZO_CERTIFICADO_HORAS = (cargaHoras) => (cargaHoras <= 10 ? 12 : Math.ce
         "Tabela pesquisa_idosos_respostas (Supabase)", idososRes.error.message,
         "A tabela é insert-only (anon só insere; authenticated sem leitura). Para liberar a leitura só do admin, execute no SQL Editor do Supabase o arquivo supabase/migracao-pesquisa-idosos-leitura-admin.sql e recarregue esta página. Nenhum dado é mostrado antes disso.")
     : modeloIdosos(idososRes.data || []);
-  const modelosDash = [
-    modeloDiag, modeloIntroDash, modeloIdososDash,
-    modeloSemColeta("diagnostico-ia", "Diagnóstico de IA", "Uso de inteligência artificial no trabalho",
-      "Sem dados coletados: a coleta remota deste diagnóstico não está ativada (respostas ficam no aparelho de quem responde). Quando a coleta for ligada e testada gravando, o dashboard passa a ler da tabela própria — até lá, nenhum número é estimado."),
-    modeloSemColeta("socioemocional", "Diagnóstico Socioemocional", "Competências Socioemocionais no Trabalho — 20 questões, 4 dimensões",
-      "Sem dados coletados: este questionário ainda não tem coleta remota (construído localmente, sem publicar). Quando for publicado com coleta testada, o dashboard passa a mostrar os dados reais — até lá, nenhum número é estimado."),
-  ];
+  const modeloIADash = iaRes.error
+    ? modeloErroLeitura("diagnostico-ia", "Diagnóstico de IA e Novas Tecnologias", "32 questões, 4 dimensões, anônimo",
+        "Tabela diagnostico_ia_respostas (Supabase)", iaRes.error.message,
+        "Execute no SQL Editor do Supabase o arquivo supabase/migracao-coleta-socioemocional-ia.sql (cria as tabelas de IA e socioemocional, insert anônimo e leitura só do admin) e recarregue esta página. Nenhum dado é mostrado antes disso.")
+    : modeloIA(iaRes.data || []);
+  const modeloSocioDash = socioRes.error
+    ? modeloErroLeitura("socioemocional", "Diagnóstico Socioemocional", "Competências Socioemocionais no Trabalho — 20 questões, 4 temas, anônimo",
+        "Tabela diagnostico_socioemocional_respostas (Supabase)", socioRes.error.message,
+        "Execute no SQL Editor do Supabase o arquivo supabase/migracao-coleta-socioemocional-ia.sql (cria as tabelas de IA e socioemocional, insert anônimo e leitura só do admin) e recarregue esta página. Nenhum dado é mostrado antes disso.")
+    : modeloSocio(socioRes.data || []);
+  const modelosDash = [modeloDiag, modeloIntroDash, modeloIdososDash, modeloIADash, modeloSocioDash];
   diagnosticoHtml = dashboardHtml(modeloDiag) + diagnosticoHtml;
   introHtml = dashboardHtml(modeloIntroDash) + introHtml;
   const idososHtml = dashboardHtml(modeloIdososDash);

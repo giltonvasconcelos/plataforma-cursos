@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competências Socioemocionais no Trabalho: Diagnóstico</title>
+<meta name="description" content="Diagnóstico gratuito e anônimo de competências socioemocionais no trabalho. Não é prova: sem nota, sem ranking.">
+<style>
+:root{--azul:#16324f;--verde:#2e9e63;--amarelo:#ffc857;--fundo:#eef3f9;--texto:#16324f;--borda:#c9d8ea;--fs:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:var(--fs);line-height:1.55}
+header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marca{background:var(--azul);color:#fff;border-radius:12px;padding:7px 10px;font-weight:900}
+.topo strong{font-size:1rem}
+.acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acess button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:.92rem}
+.hero{background:linear-gradient(120deg,#16324f,#24507e 58%,#2e9e63 135%);color:#fff;padding:42px 6%}
+.hero p{font-size:1.08rem;max-width:760px}
+.hero small{color:#ffd97a;font-weight:800;letter-spacing:.12em}
+.hero h1{margin:10px 0;font-size:1.9rem;line-height:1.2}
+main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(22,50,79,.06)}
+.aviso{background:#fff7e0;border:2px solid var(--amarelo);border-radius:16px;padding:14px 16px;font-weight:600}
+.sintese{background:#e7f6ee;border-left:6px solid var(--verde);border-radius:12px;padding:12px 16px;font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px 20px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;margin:12px 0;background:var(--azul);color:#fff}
+.btn.verde{background:var(--verde)}
+.btn.amarelo{background:var(--amarelo);color:var(--azul)}
+.btn.claro{background:#e3ebf5;color:var(--azul)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.barra{height:12px;background:#e3ebf5;border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .3s}
+.meta{color:#2c4a6b;font-weight:700}
+.alt{display:block;width:100%;text-align:left;border:2px solid var(--borda);background:#fff;color:var(--texto);border-radius:14px;padding:15px 16px;margin:9px 0;font-size:1rem;cursor:pointer}
+.alt.sel{border-color:var(--verde);background:#e7f6ee;font-weight:800}
+.nav{display:flex;gap:10px}.nav .btn{flex:1}
+.q{border-top:2px solid #e3ebf5;padding-top:14px;margin-top:18px}
+.q h3{margin:6px 0 10px;font-size:1.08rem}
+.forte{background:linear-gradient(135deg,var(--azul),var(--verde));color:#fff;border-radius:20px;padding:22px;margin:16px 0}
+.forte small{color:#ffd97a;font-weight:800;letter-spacing:.1em}
+.forte h2{color:#fff;margin:8px 0}
+.dim{margin:18px 0}
+footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
+@media(max-width:480px){.hero h1{font-size:1.5rem}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <span class="marca">GV</span><strong>Plataforma de Cursos</strong>
+  <div class="acess" aria-label="Acessibilidade">
+    <button type="button" id="btn-a-menos" aria-label="Diminuir a letra">A−</button>
+    <button type="button" id="btn-a-mais" aria-label="Aumentar a letra">A+</button>
+  </div>
+</header>
+<section class="hero">
+  <small>PROGRAMA COMPETÊNCIAS SOCIOEMOCIONAIS NO TRABALHO · DIAGNÓSTICO GRATUITO · ANÔNIMO · CERCA DE 5 MINUTOS</small>
+  <h1>Como você está no trabalho?</h1>
+  <p>Não é uma prova: não há nota, ranking ou punição. É um diagnóstico para você enxergar suas forças e onde vale fortalecer.</p>
+</section>
+<main id="app" aria-live="polite"></main>
+<footer>GV Plataforma de Cursos · Programa Competências Socioemocionais no Trabalho</footer>
+<script>
+"use strict";
+const BLOCOS=[
+ {titulo:"Bloco 1 – Inteligência emocional",descricao:"Perceber e cuidar das próprias emoções no dia a dia do trabalho.",
+  curso:"Inteligência Emocional no Dia a Dia (20h)",
+  perguntas:[
+   "Quando algo dá errado no trabalho, percebo o que estou sentindo antes de reagir.",
+   "Consigo esperar a raiva passar antes de responder uma mensagem difícil.",
+   "Sei dizer o que me incomoda sem explodir nem guardar tudo.",
+   "Recebo crítica sem levar para o lado pessoal o dia inteiro.",
+   "Percebo quando um colega está mal, mesmo sem ele falar."]},
+ {titulo:"Bloco 2 – Comunicação e relacionamento",descricao:"Falar, escutar e conviver bem com colegas e com o público.",
+  curso:"Comunicação e Relacionamento no Serviço Público (20h)",
+  perguntas:[
+   "Explico o que preciso de forma clara, sem rodeio.",
+   "Escuto até o fim antes de responder.",
+   "Consigo discordar de um colega sem virar briga.",
+   "Peço ajuda quando não sei, sem vergonha.",
+   "Atendo pessoas difíceis sem perder a calma."]},
+ {titulo:"Bloco 3 – Estresse e esgotamento",descricao:"Energia, descanso e limites para não adoecer trabalhando.",
+  curso:"Gestão do Estresse e Prevenção do Esgotamento (20h)",
+  perguntas:[
+   "Termino o dia com energia para minha vida fora do trabalho.",
+   "Durmo bem, sem ficar remoendo o trabalho.",
+   "Consigo dizer não quando estou sobrecarregado.",
+   "Faço pausas de verdade durante o dia.",
+   "Sinto que meu trabalho tem sentido, não só cansaço."]},
+ {titulo:"Bloco 4 – Liderança e equipe",descricao:"Ajudar a equipe a funcionar, com ou sem cargo de chefia.",
+  curso:"Liderança e Trabalho em Equipe (20h)",
+  perguntas:[
+   "Ajudo colegas novos a aprender o serviço.",
+   "Divido tarefas sem querer fazer tudo sozinho.",
+   "Dou retorno sobre o trabalho dos outros com respeito.",
+   "Quando há conflito na equipe, ajudo a resolver.",
+   "As pessoas me procuram quando precisam de orientação."]}];
+const OPTS=[["Quase nunca",0],["Às vezes",1],["Quase sempre",2]];
+const TOTAL=BLOCOS.reduce((s,b)=>s+b.perguntas.length,0);
+const CHAVE="diagnostico-socioemocional-v1";
+const app=document.getElementById("app");
+const COLETA={url:"https://obwkbvdvizjuijaxsjlo.supabase.co/rest/v1/diagnostico_socioemocional_respostas",chavePublica:"sb_publishable_RGYiLCy9NCswVCGG47qX5w_rlp5Mvbk"};
+function padrao(){return{etapa:"inicio",bloco:0,respostas:{},font:18,enviado:false}}
+let estado=padrao();
+try{const s=JSON.parse(localStorage.getItem(CHAVE));if(s&&s.respostas)estado=Object.assign(padrao(),s)}catch(e){}
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(estado))}catch(e){}}
+function respondidas(){return Object.keys(estado.respostas).length}
+function blocoCompleto(b){return BLOCOS[b].perguntas.every((_,j)=>estado.respostas[b+"-"+j]!==undefined)}
+function progressoHTML(){const resp=respondidas(),p=Math.round(resp/TOTAL*100);
+ return `<div class="card"><p class="meta">${resp} de ${TOTAL} perguntas respondidas (${p}%)</p>
+ <div class="barra"><i id="prog-barra" style="width:${p}%"></i></div></div>`}
+function telaInicio(){
+ const tem=respondidas()>0;
+ app.innerHTML=`<section class="card">
+  <h2>Antes de começar</h2>
+  <p>• <b>Objetivo:</b> mapear seu perfil socioemocional no trabalho e indicar por onde começar a se fortalecer.</p>
+  <p>• <b>Não é prova:</b> sem nota, ranking ou punição. Não há certo ou errado.</p>
+  <p>• <b>Anônimo:</b> sem nome, e-mail, documento ou telefone. No final, você pode tocar em “Enviar respostas anonimamente”: vão só as respostas e os resultados por tema. Sem esse toque, nada é enviado.</p>
+  <p>• <b>Tempo:</b> cerca de 5 minutos, direto pelo celular.</p>
+  <p>• <b>Temas:</b> inteligência emocional, comunicação, estresse e liderança em equipe.</p>
+  <p>• <b>No final:</b> seu retrato por tema e sugestão de cursos do programa.</p>
+  ${tem?`<div class="aviso">Você já começou e parou no <b>bloco ${estado.bloco+1} de ${BLOCOS.length}</b>. Suas respostas estão salvas neste aparelho.</div>
+  <button class="btn verde" id="continuar">Continuar de onde parei</button>
+  <button class="btn claro" id="recomecar">Apagar e recomeçar</button>`
+  :`<button class="btn verde" id="comecar">Começar o diagnóstico</button>`}
+ </section>`;
+ const c=document.getElementById("comecar");
+ if(c)c.onclick=()=>{estado.etapa="blocos";estado.bloco=0;salvar();render();window.scrollTo(0,0)};
+ const ct=document.getElementById("continuar");
+ if(ct)ct.onclick=()=>{estado.etapa="blocos";salvar();render();window.scrollTo(0,0)};
+ const r=document.getElementById("recomecar");
+ if(r)r.onclick=()=>{if(confirm("Apagar as respostas salvas e recomeçar?")){estado=Object.assign(padrao(),{font:estado.font});salvar();render();window.scrollTo(0,0)}};
+}
+function telaBloco(){
+ const b=Math.min(estado.bloco,BLOCOS.length-1),bloco=BLOCOS[b],ultimo=b===BLOCOS.length-1;
+ app.innerHTML=progressoHTML()+`<section class="card">
+  <small class="meta">BLOCO ${b+1} DE ${BLOCOS.length}</small>
+  <h2>${bloco.titulo}</h2><p>${bloco.descricao}</p>
+  <p class="meta">Responda como você é de verdade: quase nunca, às vezes ou quase sempre.</p>
+  ${bloco.perguntas.map((q,j)=>`<div class="q"><h3>${b*5+j+1}. ${q}</h3>`+
+   OPTS.map(o=>`<button type="button" class="alt${estado.respostas[b+"-"+j]===o[1]?" sel":""}" data-b="${b}" data-j="${j}" data-v="${o[1]}">${o[0]}</button>`).join("")+
+   `</div>`).join("")}
+  <div class="nav">
+   ${b>0?`<button class="btn claro" id="voltar">← Voltar</button>`:""}
+   <button class="btn verde" id="continuar" ${blocoCompleto(b)?"":"disabled"}>${ultimo?"Ver meu resultado →":"Continuar →"}</button>
+  </div>
+ </section>`;
+ app.querySelectorAll(".alt").forEach(btn=>btn.onclick=()=>{
+  estado.respostas[btn.dataset.b+"-"+btn.dataset.j]=Number(btn.dataset.v);
+  salvar();render();});
+ const v=document.getElementById("voltar");
+ if(v)v.onclick=()=>{estado.bloco--;salvar();render();window.scrollTo(0,0)};
+ document.getElementById("continuar").onclick=()=>{
+  if(ultimo){estado.etapa="fim"}else{estado.bloco++}
+  salvar();render();window.scrollTo(0,0)};
+}
+function nivel(p){return p>=75?"Força sua 💪":p>=45?"Em desenvolvimento 🌱":"Merece atenção 🌿"}
+function telaFim(){
+ const scores=BLOCOS.map((bloco,b)=>{
+  let s=0;bloco.perguntas.forEach((_,j)=>{s+=estado.respostas[b+"-"+j]||0});
+  return{nome:bloco.titulo.replace(/^Bloco \d+ – /,""),curso:bloco.curso,p:Math.round(s/(bloco.perguntas.length*2)*100)}});
+ const fracas=[...scores].sort((a,b)=>a.p-b.p).slice(0,2);
+ app.innerHTML=`<section class="card">
+  <small class="meta">SEU RESULTADO</small>
+  <h2>Seu retrato de hoje</h2>
+  <p class="meta">Sem nota e sem ranking: é um mapa para escolher onde começar. Obrigado por participar! 🎉</p>
+  ${scores.map(s=>`<div class="dim"><b>${s.nome}</b> — ${nivel(s.p)}
+   <div class="barra"><i style="width:${s.p}%"></i></div></div>`).join("")}
+  <div class="forte"><small>PROGRAMA COMPETÊNCIAS SOCIOEMOCIONAIS NO TRABALHO</small>
+   <h2>Comece por aqui</h2>
+   <p>Os dois temas que mais merecem sua atenção agora:</p>
+   ${fracas.map(s=>`<p>🎓 <b>${s.curso}</b></p>`).join("")}
+  </div>
+  <p class="sintese">Força reconhecida também conta: use o que você já tem de bom para sustentar o que vai desenvolver.</p>
+  <div class="aviso" id="status-envio">${estado.enviado?"✅ Respostas já enviadas anonimamente. Obrigado!":"Suas respostas ainda estão só neste aparelho. Para ajudar a melhorar os treinamentos, toque no botão abaixo — sem nome, e-mail, documento ou telefone."}</div>
+  <button class="btn verde" id="enviar" ${estado.enviado?"disabled":""}>${estado.enviado?"Respostas enviadas ✅":"Enviar respostas anonimamente"}</button>
+  <button class="btn claro" id="recomecar">Refazer o diagnóstico</button>
+ </section>`;
+ const env=document.getElementById("enviar");
+ if(env)env.onclick=async()=>{env.disabled=true;env.textContent="Enviando…";
+  try{const r=await fetch(COLETA.url,{method:"POST",headers:{apikey:COLETA.chavePublica,Authorization:"Bearer "+COLETA.chavePublica,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({respostas:estado.respostas,scores:scores,versao:"socioemocional-v1"})});
+   if(!r.ok)throw new Error(r.status);
+   estado.enviado=true;salvar();render();
+  }catch(e){env.disabled=false;env.textContent="Enviar respostas anonimamente";
+   document.getElementById("status-envio").textContent="Não foi possível enviar agora. Suas respostas continuam salvas neste aparelho; tente de novo com internet."}};
+ document.getElementById("recomecar").onclick=()=>{
+  if(confirm("Apagar as respostas salvas e refazer?")){
+   estado=Object.assign(padrao(),{font:estado.font});salvar();render();window.scrollTo(0,0)}};
+}
+function render(){
+ document.documentElement.style.setProperty("--fs",estado.font+"px");
+ if(estado.etapa==="blocos")telaBloco();
+ else if(estado.etapa==="fim")telaFim();
+ else telaInicio();
+}
+document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(24,estado.font+1);salvar();render()};
+document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(15,estado.font-1);salvar();render()};
+render();
+</script>
+</body>
+</html>
