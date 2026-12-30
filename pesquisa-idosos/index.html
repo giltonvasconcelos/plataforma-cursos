@@ -6,50 +6,57 @@
 <title>Pesquisa com Idosos de Triunfo: Vida Digital e Aprendizado</title>
 <meta name="description" content="Pesquisa anônima e voluntária com idosos de Triunfo sobre vida digital, treinamentos e necessidades de aprendizado. Não é exame de saúde nem diagnóstico clínico.">
 <style>
-:root{--azul:#16324f;--verde:#2e9e63;--amarelo:#ffc857;--fundo:#eef3f9;--texto:#16324f;--borda:#c9d8ea;--fs:20px}
+/* Tema Autonomia Digital 60+ (celular-seguro-60): teal/laranja, alto contraste */
+:root{--teal:#0E7C86;--teal-d:#0A5A63;--teal-l:#E3F2F3;--laranja:#E8862E;--laranja-l:#FDEEDD;--verde:#1E8449;--verde-l:#E8F6EE;--ink:#1F2A2E;--muted:#40565C;--fundo:#F7FAFA;--borda:#7FA8AD;--fs:20px}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:var(--fs);line-height:1.6}
-header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.marca{background:var(--azul);color:#fff;border-radius:12px;padding:7px 10px;font-weight:900}
-.topo strong{font-size:1rem}
-.acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.acess button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:1rem;min-height:48px}
-.hero{background:linear-gradient(120deg,#16324f,#24507e 58%,#2e9e63 135%);color:#fff;padding:42px 6%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--ink);font-size:var(--fs);line-height:1.65}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible{outline:4px solid var(--laranja);outline-offset:3px}
+header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 2px 12px rgba(10,90,99,.18);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.marca{background:var(--teal-d);color:#fff;border-radius:12px;padding:8px 12px;font-weight:900}
+.topo strong{font-size:1rem;color:var(--teal-d)}
+.acess{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acess .rotulo{font-weight:800;color:var(--teal-d);font-size:.95rem}
+.acess button{border:3px solid var(--teal-d);background:#fff;color:var(--teal-d);border-radius:16px;padding:12px 20px;font-weight:900;cursor:pointer;font-size:1.15rem;min-height:60px;min-width:72px}
+.acess button:active{background:var(--teal-l)}
+.hero{background:linear-gradient(120deg,var(--teal-d),var(--teal) 70%);color:#fff;padding:42px 6%}
 .hero p{font-size:1.08rem;max-width:760px}
-.hero small{color:#ffd97a;font-weight:800;letter-spacing:.12em}
+.hero small{color:var(--laranja-l);font-weight:800;letter-spacing:.08em}
 .hero h1{margin:10px 0;font-size:1.9rem;line-height:1.25}
 main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
-.card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(22,50,79,.06)}
-.aviso{background:#fff7e0;border:2px solid var(--amarelo);border-radius:16px;padding:14px 16px;font-weight:600}
-.aplicador{background:#eef4ff;border:2px dashed var(--azul);border-radius:16px;padding:14px 16px;margin:14px 0}
-.aplicador b{color:var(--azul)}
-.sintese{background:#e7f6ee;border-left:6px solid var(--verde);border-radius:12px;padding:12px 16px;font-weight:700}
-.btn{display:block;width:100%;border:0;border-radius:999px;padding:18px 20px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;margin:12px 0;background:var(--azul);color:#fff;min-height:60px}
-.btn.verde{background:var(--verde)}
-.btn.amarelo{background:var(--amarelo);color:var(--azul)}
-.btn.claro{background:#e3ebf5;color:var(--azul)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.barra{height:14px;background:#e3ebf5;border-radius:99px;overflow:hidden}
-.barra i{display:block;height:100%;background:var(--verde);border-radius:99px;transition:width .3s}
-.meta{color:#2c4a6b;font-weight:700}
-.alt{display:block;width:100%;text-align:left;border:3px solid var(--borda);background:#fff;color:var(--texto);border-radius:16px;padding:18px;margin:10px 0;font-size:1.02rem;cursor:pointer;min-height:64px}
-.alt.sel{border-color:var(--verde);background:#e7f6ee;font-weight:800}
-.nav{display:flex;gap:10px}.nav .btn{flex:1}
-.q{border-top:2px solid #e3ebf5;padding-top:14px;margin-top:18px}
-.q h3{margin:6px 0 10px;font-size:1.12rem}
-.forte{background:linear-gradient(135deg,var(--azul),var(--verde));color:#fff;border-radius:20px;padding:22px;margin:16px 0}
-.forte small{color:#ffd97a;font-weight:800;letter-spacing:.1em}
+.card{background:#fff;border:2px solid var(--borda);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 2px 10px rgba(10,90,99,.08)}
+.aviso{background:var(--laranja-l);border:3px solid var(--laranja);border-radius:16px;padding:14px 16px;font-weight:700;color:var(--ink)}
+.aplicador{background:var(--teal-l);border:3px dashed var(--teal-d);border-radius:16px;padding:14px 16px;margin:14px 0}
+.aplicador b{color:var(--teal-d)}
+.sintese{background:var(--verde-l);border-left:8px solid var(--verde);border-radius:12px;padding:12px 16px;font-weight:700}
+.btn{display:block;width:100%;border:3px solid var(--teal-d);border-radius:18px;padding:18px 20px;font-size:1.08rem;font-weight:900;cursor:pointer;text-align:center;text-decoration:none;margin:12px 0;background:var(--teal-d);color:#fff;min-height:68px}
+.btn.verde{background:var(--verde);border-color:var(--verde)}
+.btn.amarelo{background:var(--laranja);border-color:var(--laranja);color:var(--ink)}
+.btn.claro{background:#fff;color:var(--teal-d)}
+.btn:disabled{background:#D8E2E2;border-color:#D8E2E2;color:var(--muted);cursor:not-allowed}
+.barra{height:18px;background:#D8E2E2;border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.meta{color:var(--muted);font-weight:700}
+.alt{display:block;width:100%;text-align:left;border:3px solid var(--borda);background:#fff;color:var(--ink);border-radius:16px;padding:20px;margin:12px 0;font-size:1.05rem;cursor:pointer;min-height:72px;line-height:1.5}
+.alt.sel{border:4px solid var(--teal-d);background:var(--teal-l);font-weight:900}
+.alt.sel::before{content:"✓ "}
+.nav{display:flex;gap:10px;flex-wrap:wrap}.nav .btn{flex:1;min-width:160px}
+.q{border-top:2px solid var(--teal-l);padding-top:14px;margin-top:18px}
+.q h3{margin:6px 0 10px;font-size:1.15rem}
+.forte{background:linear-gradient(135deg,var(--teal-d),var(--teal));color:#fff;border-radius:20px;padding:22px;margin:16px 0}
+.forte small{color:var(--laranja-l);font-weight:800;letter-spacing:.08em}
 .forte h2{color:#fff;margin:8px 0}
 .dim{margin:18px 0}
-footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
-@media(max-width:480px){.hero h1{font-size:1.55rem}.card{padding:18px}}
+footer{background:var(--teal-d);color:#fff;padding:30px 6%;text-align:center}
+@media(max-width:480px){.hero h1{font-size:1.55rem}.card{padding:18px}.topo strong{display:none}}
+@media(prefers-reduced-motion:reduce){.barra i{transition:none}}
 @media print{header.topo,.nav,.acess{display:none}}
 </style>
 </head>
 <body>
 <header class="topo">
   <span class="marca">GV</span><strong>Plataforma de Cursos</strong>
-  <div class="acess" aria-label="Acessibilidade">
+  <div class="acess" aria-label="Acessibilidade"><span class="rotulo">Letra:</span>
     <button type="button" id="btn-a-menos" aria-label="Diminuir a letra">A−</button>
     <button type="button" id="btn-a-mais" aria-label="Aumentar a letra">A+</button>
   </div>
@@ -208,8 +215,8 @@ function render(){
  else if(estado.etapa==="fim")telaFim();
  else telaInicio();
 }
-document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(28,estado.font+2);salvar();render()};
-document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(16,estado.font-2);salvar();render()};
+document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(30,estado.font+2);salvar();render()};
+document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(18,estado.font-2);salvar();render()};
 render();
 </script>
 </body>
