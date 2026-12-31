@@ -8,3 +8,38 @@ body.escuro .card{background:#1a2634}.btn{display:block;width:100%;border:0;bord
 .item{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 4px;border-bottom:1px solid #e2e8f0;font-size:1rem;cursor:pointer;color:inherit}
 table{border-collapse:collapse;width:100%;overflow-x:auto;display:block}td,th{border:1px solid #c9d4df;padding:8px}blockquote{border-left:4px solid #ffc857;margin:12px 0;padding:4px 14px;background:#fff8e6;color:#16324f}
 code{background:#eef3f8;padding:2px 6px;border-radius:6px;color:#16324f}.meta{opacity:.75;font-size:.9rem}
+
+/* ===== Padrão acessibilidade leitura (31/12/2026) ===== */
+.ap-barra{position:sticky!important;top:0;z-index:60;background:#101b2b!important;color:#fff;
+ display:flex;align-items:center;gap:8px;flex-wrap:nowrap!important;padding:8px 10px!important;
+ box-shadow:0 2px 12px rgba(0,0,0,.25);transition:transform .25s ease}
+.ap-barra.ap-oculta{transform:translateY(-115%)}
+.ap-barra>button,.ap-barra .acess{display:none!important}
+.ap-barra .ap-marca{font-weight:800;white-space:nowrap}
+.ap-barra a{color:#fff!important}
+.ap-controles{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.ap-barra .ap-btn{min-height:48px;min-width:48px;padding:8px 14px;border:2px solid #fff;border-radius:999px;
+ background:transparent;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;line-height:1}
+.ap-barra .ap-btn.ap-grande{font-size:1.7rem;padding:4px 16px}
+.ap-barra .ap-btn[aria-pressed="true"]{background:#fff;color:#101b2b}
+.ap-barra .ap-btn.ap-ouvir{background:#fffdf8;border-color:#fffdf8;color:#101b2b}
+.ap-painel{position:absolute;top:calc(100% + 8px);right:8px;left:8px;max-width:560px;margin-left:auto;
+ background:#fffdf8;color:#101b2b;border:2px solid #d8cdb4;border-radius:18px;padding:14px;
+ box-shadow:0 10px 30px rgba(0,0,0,.3);display:none;z-index:61}
+.ap-painel.ap-aberto{display:block}
+.ap-painel .ap-linha{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ap-painel .ap-linha+.ap-linha{margin-top:10px}
+.ap-painel button{min-height:52px;padding:10px 16px;border:2px solid #101b2b;border-radius:999px;
+ background:#fff;color:#101b2b;font-weight:800;font-size:1.05rem;cursor:pointer}
+.ap-painel button[aria-pressed="true"],.ap-painel button.ativo{background:#101b2b;color:#fff}
+.ap-painel .ap-nota{text-align:center;margin:10px 0 0;font-size:.92rem;color:#5a4a2a}
+html.ap-escuro body>*:not(.ap-barra):not(script){filter:invert(1) hue-rotate(180deg)}
+html.ap-escuro img,html.ap-escuro video{filter:invert(1) hue-rotate(180deg)}
+html.ap-contraste body>*:not(.ap-barra):not(script){filter:contrast(1.28)}
+html.ap-escuro.ap-contraste body>*:not(.ap-barra):not(script){filter:invert(1) hue-rotate(180deg) contrast(1.2)}
+html.ap-contraste a{text-decoration:underline!important}
+html.ap-espaco body :is(p,li,label,td,th){line-height:1.95!important;letter-spacing:.015em}
+@media(max-width:640px){.ap-barra>strong,.ap-barra.ap-com-ouvir .marca{display:none}
+ .ap-barra{gap:5px;padding:7px 7px!important}.ap-controles{gap:4px}
+ .ap-barra .ap-btn{min-height:44px;min-width:42px;padding:6px 9px;font-size:.92rem}
+ .ap-barra .ap-btn.ap-grande{font-size:1.5rem;padding:2px 11px}}
