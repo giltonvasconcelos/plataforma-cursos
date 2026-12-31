@@ -9,7 +9,7 @@
 :root{--azul:#16324f;--verde:#2e9e63;--amarelo:#ffc857;--fundo:#eef3f9;--texto:#16324f;--borda:#c9d8ea;--fs:18px}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:var(--fs);line-height:1.55}
-header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header.topo{position:static;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .marca{background:var(--azul);color:#fff;border-radius:12px;padding:7px 10px;font-weight:900}
 .topo strong{font-size:1rem}
 .acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -42,15 +42,13 @@ main{max-width:860px;margin:0 auto;padding:22px 4% 60px}
 footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
 @media(max-width:480px){.hero h1{font-size:1.5rem}.card{padding:18px}}
 </style>
+<link rel="stylesheet" href="../assets/leitura-acessivel.css?v=20261231-leitura1">
 </head>
 <body>
 <header class="topo">
   <span class="marca">GV</span><strong>Plataforma de Cursos</strong>
-  <div class="acess" aria-label="Acessibilidade">
-    <button type="button" id="btn-a-menos" aria-label="Diminuir a letra">A−</button>
-    <button type="button" id="btn-a-mais" aria-label="Aumentar a letra">A+</button>
-  </div>
 </header>
+<div id="leitura-barra-montagem" style="margin-top:10px"></div>
 <section class="hero">
   <small>PROGRAMA COMPETÊNCIAS SOCIOEMOCIONAIS NO TRABALHO · DIAGNÓSTICO GRATUITO · ANÔNIMO · CERCA DE 5 MINUTOS</small>
   <h1>Como você está no trabalho?</h1>
@@ -58,6 +56,7 @@ footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
 </section>
 <main id="app" aria-live="polite"></main>
 <footer>GV Plataforma de Cursos · Programa Competências Socioemocionais no Trabalho</footer>
+<script src="../assets/leitura-acessivel.js?v=20261231-leitura1"></script>
 <script>
 "use strict";
 const BLOCOS=[
@@ -186,13 +185,30 @@ function telaFim(){
    estado=Object.assign(padrao(),{font:estado.font});salvar();render();window.scrollTo(0,0)}};
 }
 function render(){
- document.documentElement.style.setProperty("--fs",estado.font+"px");
+ document.documentElement.style.setProperty("--fs",estado.font+"px");if(window.__leituraAplicar)window.__leituraAplicar();
  if(estado.etapa==="blocos")telaBloco();
  else if(estado.etapa==="fim")telaFim();
  else telaInicio();
 }
-document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(24,estado.font+1);salvar();render()};
-document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(15,estado.font-1);salvar();render()};
+/* Acessibilidade de leitura: barra Letra/Rolar (padrão aprovado 31/12/2026) */
+(function(){
+ var appEl=document.getElementById("app");
+ if(appEl)appEl.classList.add("leitura-alvo");
+ var leitura=window.LeituraAcessivel&&window.LeituraAcessivel.montar({
+  montarEm:"#leitura-barra-montagem",
+  temTTS:false,
+  fonteInicial:Math.round((estado.font||18)/18*100),
+  aplicar:function(prefs){
+   estado.font=Math.min(29,Math.max(15,Math.round(18*prefs.fonte/100)));
+   document.documentElement.style.setProperty("--fs",estado.font+"px");
+   document.body.classList.toggle("leitura-escuro",prefs.tema==="escuro");
+   document.body.classList.toggle("leitura-contraste",prefs.contraste);
+   if(appEl)appEl.style.setProperty("--leitura-lh",prefs.espaco==="amplo"?"1.95":"1.55");
+  },
+  obterTexto:function(){return appEl?appEl.innerText.slice(0,8000):""}
+ });
+ if(leitura)window.__leituraAplicar=leitura.aplicar;
+})();
 render();
 </script>
 </body>

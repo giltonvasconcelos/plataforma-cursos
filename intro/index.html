@@ -18,7 +18,7 @@
 :root{--azul:#16324f;--verde:#2e9e63;--amarelo:#ffc857;--fundo:#eef3f9;--texto:#16324f;--borda:#c9d8ea;--fs:18px}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:var(--fs);line-height:1.55}
-header.topo{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header.topo{position:static;top:0;z-index:20;background:#fff;box-shadow:0 1px 10px rgba(22,50,79,.14);padding:10px 4%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .marca{background:var(--azul);color:#fff;border-radius:12px;padding:7px 10px;font-weight:900}
 .topo strong{font-size:1rem}
 .acess{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -72,19 +72,13 @@ footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
 @media print{header.topo,.hero,footer,.nao-imprimir{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;border:0}}
 .imagem-link{position:relative;display:block;overflow:hidden;cursor:pointer;border-radius:18px}.imagem-link img{transition:transform .25s ease}.imagem-link:hover img,.imagem-link:focus-visible img{transform:scale(1.03)}.imagem-link:focus-visible{outline:4px solid #ffc857;outline-offset:3px}.imagem-abrir{position:absolute;right:12px;bottom:12px;background:rgba(13,43,62,.88);color:#fff;font-weight:800;font-size:.88rem;padding:7px 14px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}.imagem-link:hover .imagem-abrir,.imagem-link:focus-visible .imagem-abrir{opacity:1;transform:none}@media(hover:none){.imagem-abrir{opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="../assets/leitura-acessivel.css?v=20261231-leitura1">
 </head>
 <body>
 <header class="topo">
   <span class="marca">GV</span><strong>Plataforma de Cursos</strong>
-  <div class="acess" aria-label="Acessibilidade">
-    <button type="button" id="btn-ouvir">🔊 Ouvir</button>
-    <button type="button" data-vel="0.75">0,75×</button>
-    <button type="button" data-vel="1" class="ativo">1×</button>
-    <button type="button" data-vel="1.25">1,25×</button>
-    <button type="button" id="btn-a-menos" aria-label="Diminuir a letra">A−</button>
-    <button type="button" id="btn-a-mais" aria-label="Aumentar a letra">A+</button>
-  </div>
 </header>
+<div id="leitura-barra-montagem" style="margin-top:10px"></div>
 <section class="hero">
   <div>
   <small>CURSO INTRODUTÓRIO · GRATUITO · INSCRIÇÕES ABERTAS</small>
@@ -96,6 +90,7 @@ footer{background:#0d2b3e;color:#dbe7f5;padding:30px 6%;text-align:center}
 </section>
 <main id="app" aria-live="polite"></main>
 <footer>GV Plataforma de Cursos · Capacitação on-line com certificado verificável</footer>
+<script src="../assets/leitura-acessivel.js?v=20261231-leitura1"></script>
 <script>
 "use strict";
 const CHAVE="intro-transformacao-digital-v1";
@@ -382,32 +377,31 @@ function telaFim(){
  };
 }
 function render(){
- document.documentElement.style.setProperty("--fs",estado.font+"px");
+ document.documentElement.style.setProperty("--fs",estado.font+"px");if(window.__leituraAplicar)window.__leituraAplicar();
  if(estado.etapa==="modulo")telaModulo();
  else if(estado.etapa==="quiz")telaQuiz();
  else if(estado.etapa==="fim")telaFim();
  else telaInicio();
 }
-/* Acessibilidade */
-document.getElementById("btn-a-mais").onclick=()=>{estado.font=Math.min(24,estado.font+1);salvar();render()};
-document.getElementById("btn-a-menos").onclick=()=>{estado.font=Math.max(15,estado.font-1);salvar();render()};
-document.querySelectorAll("[data-vel]").forEach(b=>b.onclick=()=>{
- velocidade=+b.dataset.vel;
- document.querySelectorAll("[data-vel]").forEach(x=>x.classList.toggle("ativo",x===b));
- if(falando)ouvir();});
-function ouvir(){
- if(!("speechSynthesis" in window)){alert("A leitura em voz alta não está disponível neste navegador.");return}
- if(falando){speechSynthesis.cancel();falando=false;document.getElementById("btn-ouvir").textContent="🔊 Ouvir";return}
- const texto=app.innerText.replace(/\s+/g," ").slice(0,4000);
- const u=new SpeechSynthesisUtterance(texto);
- u.lang="pt-BR";u.rate=velocidade;u.pitch=1;
- const voz=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt"));
- if(voz)u.voice=voz;
- u.onend=u.onerror=()=>{falando=false;document.getElementById("btn-ouvir").textContent="🔊 Ouvir"};
- falando=true;document.getElementById("btn-ouvir").textContent="⏹️ Parar";
- speechSynthesis.cancel();speechSynthesis.speak(u);
-}
-document.getElementById("btn-ouvir").onclick=ouvir;
+/* Acessibilidade de leitura: barra Letra/Rolar/Ouvir (padrão aprovado 31/12/2026) */
+(function(){
+ var appEl=document.getElementById("app");
+ if(appEl)appEl.classList.add("leitura-alvo");
+ var leitura=window.LeituraAcessivel&&window.LeituraAcessivel.montar({
+  montarEm:"#leitura-barra-montagem",
+  temTTS:true,
+  fonteInicial:Math.round((estado.font||18)/18*100),
+  aplicar:function(prefs){
+   estado.font=Math.min(29,Math.max(15,Math.round(18*prefs.fonte/100)));
+   document.documentElement.style.setProperty("--fs",estado.font+"px");
+   document.body.classList.toggle("leitura-escuro",prefs.tema==="escuro");
+   document.body.classList.toggle("leitura-contraste",prefs.contraste);
+   if(appEl)appEl.style.setProperty("--leitura-lh",prefs.espaco==="amplo"?"1.95":"1.55");
+  },
+  obterTexto:function(){return appEl?appEl.innerText.slice(0,8000):""}
+ });
+ if(leitura)window.__leituraAplicar=leitura.aplicar;
+})();
 render();
 </script>
 </body>

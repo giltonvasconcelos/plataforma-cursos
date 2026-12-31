@@ -514,7 +514,7 @@ function viewCursoEmBreve(slug) {
         <section class="curso-secao secao-funciona"><h2><span class="secao-icone" aria-hidden="true">▶</span> Como funciona</h2>
           <p>${esc(c.formato)}.</p>
           ${det ? `<p>${esc(det.cargaDetalhe)}.</p>` : ""}
-          <p>Aulas ilustradas pelo celular ou computador, no seu ritmo, com leitura assistida (botão Ouvir, A−/A+), exercício dentro da matéria, fixação comentada ao fim de cada aula e progresso salvo. Depois da inscrição, você entra na <strong>área do aluno</strong>: conteúdo detalhado, sala de aulas e os itens para iniciar o curso.</p>
+          <p>Aulas ilustradas pelo celular ou computador, no seu ritmo, com leitura assistida (barra com Letra, Rolar e Ouvir), exercício dentro da matéria, fixação comentada ao fim de cada aula e progresso salvo. Depois da inscrição, você entra na <strong>área do aluno</strong>: conteúdo detalhado, sala de aulas e os itens para iniciar o curso.</p>
         </section>
         <section class="curso-secao secao-pre"><h2><span class="secao-icone" aria-hidden="true">✓</span> Pré-requisitos</h2><p>${esc(c.preRequisito)}</p></section>
         <section class="curso-secao curso-nao-promete"><h2><span class="secao-icone" aria-hidden="true">!</span> O que este curso não promete</h2><p>${esc(c.naoPromete)}</p></section>
@@ -577,7 +577,7 @@ function viewModeloAluno(slug) {
       <div class="aluno-aula">
         <p class="meta">Módulo 1 · Aula 1</p>
         <h3>${esc(primeira.titulo)}</h3>
-        <div class="read-tools"><span class="btn secondary btn-sm">🔊 Ouvir a aula</span><span class="btn secondary btn-sm">A−</span><span class="btn secondary btn-sm">A+</span></div>
+        <div class="read-tools"><span class="btn secondary btn-sm">Letra</span><span class="btn secondary btn-sm">▶ Rolar</span><span class="btn secondary btn-sm">−</span><span class="btn secondary btn-sm">+</span><span class="btn secondary btn-sm">🔊 Ouvir</span></div>
         <p><strong>Objetivo:</strong> ${esc(primeira.objetivo)}</p>
         <p>Aula ilustrada, explicação completa, exercício dentro da matéria e, ao fim, a <strong>fixação comentada</strong> para conferir o que ficou — antes da avaliação do módulo.</p>
       </div>
@@ -763,7 +763,7 @@ const PROGRAMAS = [
     percurso: [
       ["1 · Primeiros passos (6h)", "O curso de entrada, gratuito na abertura, para perder o medo do aparelho."],
       ["2 · Um tema por vez", "WhatsApp, golpes, serviços, banco e Pix, foto e memória — cursos curtos de 6h."],
-      ["3 · Sem nota e sem pressa", "Prática guiada, leitura assistida (botão Ouvir, A−/A+) e progresso salvo."],
+      ["3 · Sem nota e sem pressa", "Prática guiada, leitura assistida (barra com Letra, Rolar e Ouvir) e progresso salvo."],
     ],
     diag: { texto: "O diagnóstico Autonomia Digital 60+ está sendo preparado em linguagem simples, com letra grande e sem nota, para identificar necessidades e indicar o primeiro curso. Ele entra após avaliação e teste com pessoas 60+.", href: null, botao: null },
     chamada: "Os cursos estão em breve e serão testados com pessoas 60+ antes da abertura. Crie a conta gratuita para ser avisado.",
@@ -1117,7 +1117,7 @@ async function viewCourse(slug) {
         </section>
         <section class="curso-secao secao-funciona"><h2><span class="secao-icone" aria-hidden="true">▶</span> Como funciona</h2>
           <p>${esc(ap.formato)}.</p>
-          <p>Aulas ilustradas com leitura assistida (botão Ouvir, A−/A+), exercício dentro da matéria, fixação comentada ao fim de cada aula e avaliação por módulo com nota mínima 6,0 e refazer liberado. Certificado verificável ao concluir.</p>
+          <p>Aulas ilustradas com leitura assistida (barra com Letra, Rolar e Ouvir), exercício dentro da matéria, fixação comentada ao fim de cada aula e avaliação por módulo com nota mínima 6,0 e refazer liberado. Certificado verificável ao concluir.</p>
           ${course.owner?.school || course.owner?.full_name ? `<p class="meta">Professor: ${esc(course.owner?.school || course.owner?.full_name)}</p>` : ""}
         </section>
         <section class="curso-secao secao-pre"><h2><span class="secao-icone" aria-hidden="true">✓</span> Pré-requisitos</h2><p>${esc(ap.preRequisito)}</p></section>
@@ -1182,76 +1182,28 @@ const MODULE_ART = {
 const COURSE_HOURS = 30; // teto do curso: 5 módulos de 6h
 
 function readingToolbar() {
-  return `<div class="read-tools" role="toolbar" aria-label="Ferramentas de leitura">
-    <button class="btn secondary btn-sm" id="btn-ouvir" type="button">🔊 Ouvir a aula</button>
-    <button class="btn secondary btn-sm" id="btn-parar-ouvir" type="button" hidden>⏹ Parar</button>
-    <span class="read-tools-group" aria-label="Velocidade da leitura">
-      <button class="btn secondary btn-sm" id="btn-vel-menos" type="button" aria-label="Diminuir a velocidade da leitura">−</button>
-      <span class="read-vel-label" id="vel-label">1,0×</span>
-      <button class="btn secondary btn-sm" id="btn-vel-mais" type="button" aria-label="Aumentar a velocidade da leitura">+</button>
-    </span>
-    <span class="read-tools-group" aria-label="Tamanho da letra">
-      <button class="btn secondary btn-sm" id="btn-letra-menos" type="button" aria-label="Diminuir a letra">A−</button>
-      <button class="btn secondary btn-sm" id="btn-letra-mais" type="button" aria-label="Aumentar a letra">A+</button>
-    </span>
-  </div>`;
+  return `<div id="leitura-barra-montagem"></div>`;
 }
 
 function bindReadingTools() {
   const textEl = document.querySelector(".ava-text");
-  if (!textEl) return;
-  let scale = Number(localStorage.getItem("ava-letra") || 100);
-  const apply = () => { textEl.style.fontSize = `${(1.02 * scale) / 100}rem`; localStorage.setItem("ava-letra", scale); };
-  apply();
-  document.getElementById("btn-letra-mais")?.addEventListener("click", () => { scale = Math.min(160, scale + 10); apply(); });
-  document.getElementById("btn-letra-menos")?.addEventListener("click", () => { scale = Math.max(80, scale - 10); apply(); });
-  const btnOuvir = document.getElementById("btn-ouvir");
-  const btnParar = document.getElementById("btn-parar-ouvir");
-  let velocidade = Number(localStorage.getItem("ava-velocidade") || 1);
-  if (!(velocidade >= 0.5 && velocidade <= 2)) velocidade = 1;
-  const velLabel = document.getElementById("vel-label");
-  const mostraVel = () => { if (velLabel) velLabel.textContent = `${velocidade.toFixed(2).replace(/0$/, "").replace(".", ",")}×`; };
-  mostraVel();
-  let partesLeitura = [];
-  let parteAtual = 0;
-  const falarDesde = (inicio) => {
-    speechSynthesis.cancel();
-    parteAtual = inicio;
-    partesLeitura.slice(inicio).forEach((parte, i) => {
-      const u = new SpeechSynthesisUtterance(parte.trim());
-      u.lang = "pt-BR"; u.rate = velocidade;
-      const voz = speechSynthesis.getVoices().find((v) => v.lang?.startsWith("pt"));
-      if (voz) u.voice = voz;
-      u.onend = () => { parteAtual = inicio + i + 1; };
-      speechSynthesis.speak(u);
-    });
-    btnOuvir.textContent = "⏸ Pausar";
-    if (btnParar) btnParar.hidden = false;
-  };
-  const mudaVel = (delta) => {
-    velocidade = Math.min(2, Math.max(0.5, Math.round((velocidade + delta) * 100) / 100));
-    localStorage.setItem("ava-velocidade", velocidade);
-    mostraVel();
-    if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.paused) && partesLeitura.length) {
-      falarDesde(Math.min(parteAtual, partesLeitura.length - 1));
-    }
-  };
-  document.getElementById("btn-vel-mais")?.addEventListener("click", () => mudaVel(0.25));
-  document.getElementById("btn-vel-menos")?.addEventListener("click", () => mudaVel(-0.25));
-  btnOuvir?.addEventListener("click", () => {
-    if (!("speechSynthesis" in window)) { toast("Este navegador não tem leitura em voz alta."); return; }
-    if (speechSynthesis.speaking && !speechSynthesis.paused) { speechSynthesis.pause(); btnOuvir.textContent = "▶ Continuar ouvindo"; return; }
-    if (speechSynthesis.paused) { speechSynthesis.resume(); btnOuvir.textContent = "⏸ Pausar"; return; }
-    const titulo = document.querySelector(".ava-main h2")?.innerText || "";
-    const texto = `${titulo}. ${textEl.innerText}`;
-    partesLeitura = texto.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [texto];
-    falarDesde(0);
-  });
-  btnParar?.addEventListener("click", () => {
-    speechSynthesis.cancel();
-    parteAtual = 0;
-    btnOuvir.textContent = "🔊 Ouvir a aula";
-    btnParar.hidden = true;
+  const montagem = document.getElementById("leitura-barra-montagem");
+  if (!textEl || !montagem || !window.LeituraAcessivel) return;
+  const painel = document.querySelector(".ava-main");
+  textEl.classList.add("leitura-alvo");
+  window.LeituraAcessivel.montar({
+    montarEm: montagem,
+    fonteInicial: Number(localStorage.getItem("ava-letra") || 100),
+    aplicar(prefs) {
+      textEl.style.fontSize = `${(1.02 * prefs.fonte) / 100}rem`;
+      textEl.style.setProperty("--leitura-lh", prefs.espaco === "amplo" ? "1.95" : "1.65");
+      painel?.classList.toggle("leitura-escuro", prefs.tema === "escuro");
+      painel?.classList.toggle("leitura-contraste", prefs.contraste);
+    },
+    obterTexto() {
+      const titulo = document.querySelector(".ava-main h2")?.innerText || "";
+      return `${titulo}. ${textEl.innerText}`;
+    },
   });
 }
 
@@ -1460,7 +1412,7 @@ async function viewClassroom(slug, lessonId) {
       <p class="muted small">${esc(mod?.title || "")} · ${KIND_LABEL[current.kind] || current.kind} ${doneBadge}</p>
       <h2>${esc(current.title)}</h2>
       ${art ? `<figure class="ava-art">${imagemLink(`#/curso/${esc(slug)}`, `<img src="${art.src}" alt="${esc(art.alt)}" loading="lazy" />`, "Ver a página de apresentação do curso", "Página do curso →")}</figure>` : ""}
-      ${current.kind === "texto" || current.kind === "video" ? readingToolbar() : ""}
+      ${["texto", "video", "apostila", "link"].includes(current.kind) ? readingToolbar() : ""}
       ${body}
       ${current.kind === "texto" ? fixacaoHtml(mod?.position ?? 0, current.position) : ""}
       <div class="ava-actions">${completeBtn}</div>`;

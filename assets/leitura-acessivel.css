@@ -1,0 +1,52 @@
+/* Padrão de acessibilidade de leitura aprovado (31/12/2026):
+   barra superior discreta de 1 linha, ícones com rótulo curto, "Letra"
+   (nunca Aa) abre letra/tema claro-escuro/contraste/espaçamento e fecha
+   sozinho, "Rolar" neutro com −/+ grandes, "Ouvir" em destaque no final
+   da mesma linha (quando há TTS), barra some ao descer e volta ao subir,
+   fundo sólido e botões grandes para qualquer idade.
+   Escopo: só aparece onde a barra é montada (leituras de cursos);
+   login e dashboards não recebem estas classes. */
+.leitura-topo{position:sticky;top:8px;z-index:60;margin:0 auto 14px;max-width:860px;padding:0 8px;transition:transform .35s ease,opacity .35s ease;will-change:transform,opacity}
+.leitura-topo.oculta{transform:translateY(-150%);opacity:0;pointer-events:none}
+.leitura-barra{display:flex;flex-wrap:nowrap;gap:.35rem;align-items:stretch;padding:.4rem;background:#101b2b;border:0;border-radius:22px;box-shadow:0 10px 28px rgba(16,27,43,.35);font-size:.9rem}
+.leitura-barra button{flex:1 1 auto;min-height:54px;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;padding:.3rem .45rem;background:transparent;color:#f7f3ea;border:1.5px solid rgba(247,243,234,.55);border-radius:16px;font-weight:700;font-size:.95rem;white-space:nowrap;cursor:pointer;font-family:inherit}
+.leitura-barra button:focus-visible,.leitura-painel button:focus-visible,.leitura-painel input:focus-visible{outline:4px solid #ffc857;outline-offset:2px}
+.leitura-barra .leitura-passo{flex:0 0 52px;font-size:1.6rem;line-height:1}
+.leitura-barra .leitura-rolar{background:transparent;color:#f7f3ea;border-color:rgba(247,243,234,.55)}
+.leitura-barra .leitura-ouvir{background:#fffdf8;color:#101b2b;border-color:#fffdf8;margin-left:auto}
+.leitura-painel{margin-top:.5rem;padding:.8rem;background:#101b2b;color:#f7f3ea;border-radius:20px;box-shadow:0 10px 28px rgba(16,27,43,.35)}
+.leitura-painel.fechada{display:none}
+.leitura-linha{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.leitura-linha+.leitura-linha{margin-top:.6rem}
+.leitura-painel button{min-height:52px;flex:1 1 auto;padding:.35rem .8rem;background:transparent;color:#f7f3ea;border:1.5px solid rgba(247,243,234,.55);border-radius:14px;font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit;white-space:nowrap}
+.leitura-painel button[aria-pressed="true"]{background:#f7f3ea;color:#101b2b}
+.leitura-painel label{font-weight:700;display:flex;align-items:center;gap:.6rem;flex:1 1 220px}
+.leitura-painel input[type="range"]{flex:1;min-height:44px;accent-color:#ffc857}
+.leitura-status{margin:.6rem 0 0;font-size:.92rem;line-height:1.45}
+@media(max-width:560px){
+  .leitura-topo{top:6px;padding:0 4px}
+  .leitura-barra{gap:.25rem;padding:.32rem;border-radius:18px}
+  .leitura-barra button{min-height:52px;padding:.25rem .3rem;border-radius:14px;font-size:.88rem}
+  .leitura-barra .leitura-passo{flex-basis:46px;font-size:1.5rem}
+}
+/* Tema escuro e contraste alto: só no contêiner de leitura que recebe a classe */
+.leitura-escuro{background:#101b2b!important;color:#f2ecdf!important}
+.leitura-escuro .card,.leitura-escuro .panel,.leitura-escuro .fixacao{background:#16283c!important;color:#f2ecdf!important;border-color:#33506e!important}
+.leitura-escuro p,.leitura-escuro li,.leitura-escuro h1,.leitura-escuro h2,.leitura-escuro h3,.leitura-escuro strong,.leitura-escuro label{color:#f2ecdf}
+.leitura-escuro .muted,.leitura-escuro .meta,.leitura-escuro small{color:#c7d3e2!important}
+.leitura-escuro a{color:#ffd97a}
+.leitura-escuro .alt,.leitura-escuro .menu-mod button,.leitura-escuro .fixacao-opt,.leitura-escuro input{background:#16283c;color:#f2ecdf;border-color:#33506e}
+.leitura-escuro .sintese,.leitura-escuro .explica.ok{background:#123324;color:#e7f6ee}
+.leitura-escuro .aviso,.leitura-escuro .explica.nok{background:#3a2f10;color:#fff3d6}
+.leitura-escuro .pratica{background:#16283c}
+.leitura-escuro blockquote{background:#16283c!important}
+.leitura-contraste{--texto:#000;--fundo:#fff;--borda:#000}
+.leitura-contraste p,.leitura-contraste li{color:#000}
+.leitura-contraste a{color:#003399;text-decoration:underline;text-underline-offset:3px}
+.leitura-contraste .card,.leitura-contraste .panel,.leitura-contraste .alt,.leitura-contraste .fixacao{border:2px solid #000!important}
+.leitura-escuro.leitura-contraste{background:#000!important;color:#fff!important}
+.leitura-escuro.leitura-contraste .card,.leitura-escuro.leitura-contraste .panel{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+.leitura-escuro.leitura-contraste p,.leitura-escuro.leitura-contraste li,.leitura-escuro.leitura-contraste h1,.leitura-escuro.leitura-contraste h2,.leitura-escuro.leitura-contraste h3{color:#fff}
+.leitura-escuro.leitura-contraste a{color:#ffe600}
+.leitura-alvo{line-height:var(--leitura-lh,1.65)}
+@media print{.leitura-topo{display:none!important}}
